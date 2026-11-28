@@ -21,11 +21,13 @@ import org.recompile.freej2me.FreeJ2ME;
 
 public class OwnerInfo {
 	
-	public static String getOwnerName() {
+	public static String getOwnerName() 
+	{
 		return "FreeJ2ME-Plus";
 	}
 
-	public static String getOwnerInformation() {
+	public static String getOwnerInformation() 
+	{
 		return "FreeJ2ME-Plus is a free and Open Source J2ME Emulator released under GPL v3";
 	}
 }

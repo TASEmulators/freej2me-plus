@@ -22,27 +22,32 @@ import org.recompile.mobile.Mobile;
 // stub class
 public class AnimationValue {
 
-	public int getChannelCount() {
+	public int getChannelCount() 
+	{
 		Mobile.log(Mobile.LOG_INFO, "net.rim.device.api.animation.AnimationValue.getChannelCount() is a stub!");
 		return 0;
 	}
 	
-	public int getPropertyComponentCount() {
+	public int getPropertyComponentCount() 
+	{
 		Mobile.log(Mobile.LOG_INFO, "net.rim.device.api.animation.AnimationValue.getPropertyComponentCount() is a stub!");
 		return 0;
 	}
 	
-	public int  getInt(int channel,int index) {
+	public int  getInt(int channel,int index) 
+	{
 		Mobile.log(Mobile.LOG_INFO, "net.rim.device.api.animation.AnimationValue.getInt(int,int) is a stub!");
 		return 0;
 	}
 	
-	public int getInt(int index) {
+	public int getInt(int index) 
+	{
 		Mobile.log(Mobile.LOG_INFO, "net.rim.device.api.animation.AnimationValue.getInt(int) is a stub!");
 		return 0;
 	}
 	
-	public void setInt(int index,int value) {
+	public void setInt(int index,int value) 
+	{
 		Mobile.log(Mobile.LOG_INFO, "net.rim.device.api.animation.AnimationValue.setInt(int,int) is a stub!");
 	}
 }

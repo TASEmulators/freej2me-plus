@@ -36,7 +36,8 @@ public class DeviceInfo {
 	public static final int BSTAT_UNKNOWN_BATTERY = 2097152;
 	public static final int INVALID_DEVICE_ID = -1;
 	
-	public static String getDeviceName() {
+	public static String getDeviceName() 
+	{
 		return "9360";
 	}
 	
@@ -44,12 +45,14 @@ public class DeviceInfo {
 		return false;
 	}
 	
-	public static String getSoftwareVersion() {
+	public static String getSoftwareVersion() 
+	{
 		return "7.1.0.342";
 		
 	}
 	
-	public static int getOSVersion() {
+	public static int getOSVersion() 
+	{
 		return 33557790;
 	}
 	
@@ -57,19 +60,23 @@ public class DeviceInfo {
 		return "5.0.0.419";
 	}
 	
-	public static int getBatteryLevel() {
+	public static int getBatteryLevel() 
+	{
 		return 100;
 	}
 	
-	public static int getDeviceId() {
+	public static int getDeviceId() 
+	{
 		return 0x2100000a;
 	}
 	
-	public static boolean isBatteryRemovable() {
+	public static boolean isBatteryRemovable() 
+	{
 		return false;
 	}
 	
-	public static boolean isInHolster() {
+	public static boolean isInHolster() 
+	{
 		return false;
 	}
 	
@@ -77,31 +84,38 @@ public class DeviceInfo {
 		return BSTAT_CHARGING;
 	}
 	
-	public static int getTotalFlashSize() {
+	public static int getTotalFlashSize() 
+	{
 		return 2000000000;
 	}
 	
-	public static long getTotalFlashSizeEx() {
+	public static long getTotalFlashSizeEx() 
+	{
 		return 3000000000l;
 	}
 	
-	public static boolean isPasswordEnabled() {
+	public static boolean isPasswordEnabled() 
+	{
 		return false;
 	}
 	
-	public static String getManufacturerName() {
+	public static String getManufacturerName() 
+	{
 		return "Research In Motion";
 	}
 	
-	public static boolean hasCamera() {
+	public static boolean hasCamera() 
+	{
 		return false;
 	}
 	
-	public static int getBatteryVoltage() {
+	public static int getBatteryVoltage() 
+	{
 		return 5;
 	}
 	
-	public static int getBatteryTemperature() {
+	public static int getBatteryTemperature() 
+	{
 		return 10;
 	}
 	

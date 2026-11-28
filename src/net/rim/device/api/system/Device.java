@@ -26,20 +26,24 @@ public final class Device {
 
 	public static long DEFAULT_DEVICE_TIME = System.currentTimeMillis();
 	
-	public static boolean requestPowerOff(boolean allowAutoOn) {
+	public static boolean requestPowerOff(boolean allowAutoOn) 
+	{
 		return true;
 	}
 	
-	public static boolean requestStorageMode() {
+	public static boolean requestStorageMode() 
+	{
 		return true;
 	}
 
-	public static boolean setDateTime(long dateTimeMillis) {
+	public static boolean setDateTime(long dateTimeMillis) 
+	{
 		DEFAULT_DEVICE_TIME = dateTimeMillis;
 		return true;
 	}
 	
-    public static void setTimeZone(TimeZone timeZone) {
+    public static void setTimeZone(TimeZone timeZone) 
+    {
     	Mobile.log(Mobile.LOG_INFO, "net.rim.device.api.system.Device.setTimeZone(TimeZone) is a stub!");
     }
 }

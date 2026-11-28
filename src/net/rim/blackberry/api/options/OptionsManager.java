@@ -22,11 +22,13 @@ import org.recompile.mobile.Mobile;
 //stub class
 public class OptionsManager {
 
-	public static void registerOptionsProvider(OptionsProvider optionsProvider) {
+	public static void registerOptionsProvider(OptionsProvider optionsProvider) 
+	{
 		Mobile.log(Mobile.LOG_INFO, "net.rim.blackberry.api.options.OptionsManager.registerOptionsProvider(OptionsProvider) is a stub!");
 	}
 	
-	public static void registerOptionsProvider(ExtendedOptionsProvider p) {
+	public static void registerOptionsProvider(ExtendedOptionsProvider p) 
+	{
 		Mobile.log(Mobile.LOG_INFO, "net.rim.blackberry.api.options.OptionsManager.registerOptionsProvider(ExtendedOptionsProvider) is a stub!");
 	}
 }

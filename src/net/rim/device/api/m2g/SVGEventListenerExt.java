@@ -14,7 +14,6 @@
 	You should have received a copy of the GNU General Public License
 	along with FreeJ2ME.  If not, see http://www.gnu.org/licenses/
 */
-
 package net.rim.device.api.m2g;
 
 import javax.microedition.m2g.SVGEventListener;

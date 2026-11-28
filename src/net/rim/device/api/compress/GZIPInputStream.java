@@ -39,7 +39,8 @@ public class GZIPInputStream extends java.util.zip.GZIPInputStream
 		super(inputStream, Math.max(1024, workingBufferSize));
 	}
 	
-    public GZIPInputStream(InputStream in, boolean noHeader) throws IOException {
+    public GZIPInputStream(InputStream in, boolean noHeader) throws IOException 
+    {
     	super(in, 1024);
     }
     
