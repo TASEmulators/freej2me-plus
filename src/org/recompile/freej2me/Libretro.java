@@ -434,8 +434,7 @@ public class Libretro
 			catch (Exception e) { System.exit(0); }
 		} // run()
 	} // LibretroIO
-
-
+	
 	// When a key is released, this is called to find if any other key is currently pressed for repeats
 	protected static int findPressedKey()
 	{
