@@ -871,7 +871,7 @@ public abstract class PlatformGraphics implements DirectGraphics,
 			{
 				throw new IllegalArgumentException("Invalid horizontal anchor: " + hAlign);
 			}
-			if (vAlign != TOP && vAlign != BOTTOM && vAlign != BASELINE && !Mobile.compatJphoneQuirks)
+			if (vAlign != TOP && vAlign != BOTTOM && vAlign != BASELINE && !Mobile.compatNightBikeFix)
 			{
 				throw new IllegalArgumentException("Invalid vertical anchor for text (VCENTER is not allowed): " + vAlign);
 			}
