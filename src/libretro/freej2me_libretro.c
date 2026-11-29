@@ -216,7 +216,7 @@ unsigned int compatOverridePlatCheck       = 1; // Boolean
 unsigned int compatSiemensFriendlyDraw     = 0; // Boolean
 unsigned int compatIgnoreVolumeChanges     = 0; // Boolean
 unsigned int compatMCV3HorFovFix           = 0; // Boolean
-
+unsigned int compatNightBikeFix            = 0; // Boolean
 /* Libretro exposed config variables END */
 
 /* First byte is the identifier, next four are width and height */
@@ -713,6 +713,13 @@ static void check_variables()
 	{
 		if (!strcmp(var.value, "off"))       { compatMCV3HorFovFix = 0; }
 		else if (!strcmp(var.value, "on"))   { compatMCV3HorFovFix = 1; }
+	}
+
+	var.key = "freej2me_compatNightBikeFix";
+	if (Environ(RETRO_ENVIRONMENT_GET_VARIABLE, &var) && var.value)
+	{
+		if (!strcmp(var.value, "off"))       { compatNightBikeFix = 0; }
+		else if (!strcmp(var.value, "on"))   { compatNightBikeFix = 1; }
 	}
 
 	var.key = "freej2me_m3grenderuntextured";

@@ -941,11 +941,11 @@ struct retro_core_option_v2_definition core_options[] =
 		"off"
 	},
 	{
-		"freej2me_compatignorevolumechanges",
-		"Compatibility Settings > Ignore volume changes",
-		"Ignore volume changes",
-		"Media playback is probably the J2ME subsystem whose implementation and utilization varies the most by vendor. Some applications go as far as setting volume changes to streams they already stopped beforehand, which can cause playback issues on other media that's currently playing. Sonic 2's MIDP versions are some such cases... enabling this option helps them.",
-		"Media playback is probably the J2ME subsystem whose implementation and utilization varies the most by vendor. Some applications go as far as setting volume changes to streams they already stopped beforehand, which can cause playback issues on other media that's currently playing. Sonic 2's MIDP versions are some such cases... enabling this option helps them.",
+		"freej2me_compatNightBikeFix",
+		"Compatibility Settings > NightBike(yorunobaiku) Fix",
+		"NightBike(yorunobaiku) Fix",
+		"allows vcenter on strings.",
+		"allows vcenter on strings.",
 		"compat_settings",
 		{
 			{ "on",  "Enabled"            },
