@@ -317,7 +317,6 @@ public class Libretro
 
 								Mobile.config.sysSettings.put("numsynths", "" + Integer.parseInt(cfgtokens[42]));
 
-
 								Mobile.config.saveConfig();
 								settingsChanged();
 							break;
