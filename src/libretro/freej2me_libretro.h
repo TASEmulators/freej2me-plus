@@ -955,6 +955,20 @@ struct retro_core_option_v2_definition core_options[] =
 		"off"
 	},
 	{
+		"freej2me_compatignorevolumechanges",
+		"Compatibility Settings > Ignore volume changes",
+		"Ignore volume changes",
+		"Media playback is probably the J2ME subsystem whose implementation and utilization varies the most by vendor. Some applications go as far as setting volume changes to streams they already stopped beforehand, which can cause playback issues on other media that's currently playing. Sonic 2's MIDP versions are some such cases... enabling this option helps them.",
+		"Media playback is probably the J2ME subsystem whose implementation and utilization varies the most by vendor. Some applications go as far as setting volume changes to streams they already stopped beforehand, which can cause playback issues on other media that's currently playing. Sonic 2's MIDP versions are some such cases... enabling this option helps them.",
+		"compat_settings",
+		{
+			{ "on",  "Enabled"            },
+			{ "off", "Disabled (Default)" },
+			{ NULL, NULL },
+		},
+		"off"
+	},
+	{
 		"freej2me_compatmcv3horfovfix",
 		"Compatibility Settings > MascotCapsuleV3 Horizontal FOV Fix",
 		"MascotCapsuleV3 Horizontal FOV Fix",
@@ -1648,6 +1662,17 @@ struct retro_core_option_definition core_options_v1 [] =
 		"off"
 	},
 	{
+		"freej2me_compatNightBikeFix",
+		"allow vcenter on strings",
+		"allows vcenter on strings",
+		{
+			{ "on",  "Enabled"            },
+			{ "off", "Disabled (Default)" },
+			{ NULL, NULL },
+		},
+		"off"
+	},
+	{
 		"freej2me_m3grenderwireframe",
 		"Draw Wireframe",
 		"Enabling this makes M3G render only wireframes. Useful for debugging triangle clipping and culling.",
@@ -1860,6 +1885,10 @@ static const struct retro_variable vars[] =
 	{ /* MascotCapsuleV3 Horizontal FOV Fix */
 		"freej2me_compatmcv3horfovfix",
 		"MascotCapsuleV3 Horizontal FOV Fix; off|on"
+	},
+	{ /* MascotCapsuleV3 Horizontal FOV Fix */
+		"freej2me_compatNightBikeFix",
+		"NightBike Fix; off|on"
 	},
 	{ /* M3G draw only vertex colors */
 		"freej2me_m3grenderuntextured",
