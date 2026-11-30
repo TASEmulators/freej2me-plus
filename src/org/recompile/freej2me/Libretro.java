@@ -312,9 +312,10 @@ public class Libretro
 
 								Mobile.config.settings.put("m3gdisablefog", Integer.parseInt(cfgtokens[38]) == 1 ? "on" : "off");
 								Mobile.config.settings.put("compatrepaintonsetcurrent", Integer.parseInt(cfgtokens[39]) == 1 ? "on" : "off");
-								Mobile.config.settings.put("compatnotranslatedrawrgb", Integer.parseInt(cfgtokens[40]) == 1 ? "on" : "off");
+								Mobile.config.settings.put("compatnotranslatedrawrgb", Integer.parseInt(cfgtokens[41]) == 1 ? "on" : "off");
+								Mobile.config.settings.put("compatNightBikeFix", Integer.parseInt(cfgtokens[40]) == 1 ? "on" : "off");
 
-								Mobile.config.sysSettings.put("numsynths", "" + Integer.parseInt(cfgtokens[41]));
+								Mobile.config.sysSettings.put("numsynths", "" + Integer.parseInt(cfgtokens[42]));
 
 								Mobile.config.saveConfig();
 								settingsChanged();
@@ -432,7 +433,7 @@ public class Libretro
 			catch (Exception e) { System.exit(0); }
 		} // run()
 	} // LibretroIO
-
+	
 	// When a key is released, this is called to find if any other key is currently pressed for repeats
 	protected static int findPressedKey()
 	{

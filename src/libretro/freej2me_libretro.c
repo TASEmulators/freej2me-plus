@@ -216,7 +216,7 @@ unsigned int compatOverridePlatCheck       = 1; // Boolean
 unsigned int compatSiemensFriendlyDraw     = 0; // Boolean
 unsigned int compatIgnoreVolumeChanges     = 0; // Boolean
 unsigned int compatMCV3HorFovFix           = 0; // Boolean
-
+unsigned int compatNightBikeFix            = 0; // Boolean
 /* Libretro exposed config variables END */
 
 /* First byte is the identifier, next four are width and height */
@@ -715,6 +715,13 @@ static void check_variables()
 		else if (!strcmp(var.value, "on"))   { compatMCV3HorFovFix = 1; }
 	}
 
+	var.key = "freej2me_compatNightBikeFix";
+	if (Environ(RETRO_ENVIRONMENT_GET_VARIABLE, &var) && var.value)
+	{
+		if (!strcmp(var.value, "off"))       { compatNightBikeFix = 0; }
+		else if (!strcmp(var.value, "on"))   { compatNightBikeFix = 1; }
+	}
+
 	var.key = "freej2me_m3grenderuntextured";
 	if (Environ(RETRO_ENVIRONMENT_GET_VARIABLE, &var) && var.value)
 	{
@@ -756,8 +763,7 @@ static void check_variables()
 	snprintf(options_update, PIPE_MAX_LEN, "FJ2ME_LR_OPTS:|%lux%lu|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d", screenRes[0], screenRes[1],
 		rotateScreen, phoneType, gameFPS, soundEnabled, customMidi, dumpAudioStreams, loggingLevel, spdHackNoAlpha, backlightColor, compatFantasyZoneFix,
 		compatTransToOriginOnGFXReset, customFont, fontOffset, dumpGraphicsData, deleteTemporaryKJXFiles, m3gUntextured, m3gWireframe, spdFrameRateUnlock, compatImmediateRepaintCalls,
-		compatOverridePlatCheck, compatSiemensFriendlyDraw, spdHackM3GHalfRes, dojaVersion, compatIgnoreVolumeChanges, spdHackMCV3HalfRes, spdHackMCV3NoLight, compatMCV3HorFovFix, mcv3Heap, mcv3TimeStats,
-		M3GAntiAliasMode, M3GBilinearMode, M3GDitheringMode, M3GPerspCorrMode, M3GPerspCorrFact, M3GMipmapMode, M3GDisableFog, compatRepaintOnSetCurrent, compatNoTranslateDrawRGB, numSynths);
+		compatOverridePlatCheck, compatSiemensFriendlyDraw, spdHackM3GHalfRes, dojaVersion, compatIgnoreVolumeChanges, spdHackMCV3HalfRes, spdHackMCV3NoLight, compatMCV3HorFovFix, mcv3Heap, mcv3TimeStats,M3GAntiAliasMode, M3GBilinearMode, M3GDitheringMode, M3GPerspCorrMode, M3GPerspCorrFact, M3GMipmapMode, M3GDisableFog, compatRepaintOnSetCurrent,compatNightBikeFix, compatNoTranslateDrawRGB, numSynths);
 	optstrlen = strlen(options_update);
 
 	/* 0xC = 12, which is the special case where the java app will receive the updated configs */
