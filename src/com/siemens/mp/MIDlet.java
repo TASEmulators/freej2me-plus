@@ -23,13 +23,13 @@ public abstract class MIDlet
 
 	public MIDlet() { }
 
-	public String getAppProperty(String key) { return Mobile.midlet.getAppProperty(key); }
+	public static String getAppProperty(String key) { return Mobile.midlet.getAppProperty(key); }
 
-	public final void notifyDestroyed() { Mobile.midlet.notifyDestroyed(); }
+	public static void notifyDestroyed() { Mobile.midlet.notifyDestroyed(); }
 
-	public final void notifyPaused() { Mobile.midlet.notifyPaused(); }
+	public static void notifyPaused() { Mobile.midlet.notifyPaused(); }
 
-	public final boolean platformRequest(String URL) { return Mobile.midlet.platformRequest(URL); }
+	public static final boolean platformRequest(String URL) { return Mobile.midlet.platformRequest(URL); }
 
 	public static String[] getSupportedProtocols() { return new String[0]; }
 }
