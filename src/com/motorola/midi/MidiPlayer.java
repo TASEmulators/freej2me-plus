@@ -14,7 +14,8 @@ public class MidiPlayer {
     public static final int PLAY_CONTINUOUS = 1;
     public static final int PLAY_ONCE = 0;
 
-	public MidiPlayer() {
+	public MidiPlayer() 
+	{
 		// TODO Auto-generated constructor stub
 	}
 
@@ -28,7 +29,8 @@ public class MidiPlayer {
 	  {
 		   InputStream mid = Mobile.getPlatform().loader.getMIDletResourceAsStream(filename);
   
-		if (mid != null) {
+		if (mid != null) 
+		{
 		   player = Manager.createPlayer(mid, "audio/midi");
 		   player.prefetch();
 		   if (mode == PLAY_CONTINUOUS)
