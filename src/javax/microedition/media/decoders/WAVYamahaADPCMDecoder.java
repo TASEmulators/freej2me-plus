@@ -97,9 +97,9 @@ public final class WAVYamahaADPCMDecoder
 	{
 		int[] history    = {0, 0};
 		int[] stepHist   = {0, 0};
-		byte[] outBuffer = new byte[buffer.length * 4]; // 4 bytes for each input byte (yamaha and ima adpcm go from 4 bits to 16)
+		byte[] outBuffer = new byte[WAVTools.PCMHEADERSIZE + (buffer.length << 2)]; // 4 bytes per input byte
 
-		int outputIndex = 0, step = 0, decodedSample = 0, ch = 0;
+		int outputIndex = WAVTools.PCMHEADERSIZE, step = 0, decodedSample = 0, ch = 0;
 
 		for (int i = 0; i < buffer.length; i++)
 		{
@@ -108,14 +108,14 @@ public final class WAVYamahaADPCMDecoder
 			decodedSample = ADPCMAStep(step, history, stepHist, ch) << 4;
 			outBuffer[outputIndex++] = (byte) (decodedSample & 0xFF);        // LSB
 			outBuffer[outputIndex++] = (byte) ((decodedSample >> 8) & 0xFF); // MSB
-			if (numChannels > 1) { ch = (ch + 1) % numChannels; }
+			if (numChannels > 1) { ch ^= 1; }
 
 			// upper nibble
 			step = (buffer[i] >> 4) & 0x0F;
 			decodedSample = ADPCMAStep(step, history, stepHist, ch) << 4;
 			outBuffer[outputIndex++] = (byte) (decodedSample & 0xFF);        // LSB
 			outBuffer[outputIndex++] = (byte) ((decodedSample >> 8) & 0xFF); // MSB
-			if (numChannels > 1) { ch = (ch + 1) % numChannels; }
+			if (numChannels > 1) { ch ^= 1; }
 		}
 
 		return WAVTools.upsample(outBuffer, originalSampleRate, WAVTools.hostSampleRate, (short) numChannels, (short) 16, outBuffer.length);
@@ -125,9 +125,9 @@ public final class WAVYamahaADPCMDecoder
 	{
 		int[] history    = {0, 0};
 		int[] stepSize   = {127, 127};
-		byte[] outBuffer = new byte[buffer.length * 4]; // 4 bytes per input byte
+		byte[] outBuffer = new byte[WAVTools.PCMHEADERSIZE + (buffer.length << 2)]; // 4 bytes per input byte
 
-		int outputIndex = 0, step = 0, decodedSample = 0, ch = 0;
+		int outputIndex = WAVTools.PCMHEADERSIZE, step = 0, decodedSample = 0, ch = 0;
 
 		for (int i = 0; i < buffer.length; i++)
 		{
@@ -136,14 +136,14 @@ public final class WAVYamahaADPCMDecoder
 			decodedSample = ADPCMBStep(step, history, stepSize, ch);
 			outBuffer[outputIndex++] = (byte) (decodedSample & 0xFF);        // LSB
 			outBuffer[outputIndex++] = (byte) ((decodedSample >> 8) & 0xFF); // MSB
-			if (numChannels > 1) { ch = (ch + 1) % numChannels; }
+			if (numChannels > 1) { ch ^= 1; }
 
 			// upper nibble
 			step = (buffer[i] >> 4) & 0x0F;
 			decodedSample = ADPCMBStep(step, history, stepSize, ch);
 			outBuffer[outputIndex++] = (byte) (decodedSample & 0xFF);        // LSB
 			outBuffer[outputIndex++] = (byte) ((decodedSample >> 8) & 0xFF); // MSB
-			if (numChannels > 1) { ch = (ch + 1) % numChannels; }
+			if (numChannels > 1) { ch ^= 1; }
 		}
 
 		return WAVTools.upsample(outBuffer, originalSampleRate, WAVTools.hostSampleRate, (short) numChannels, (short) 16, outBuffer.length);
@@ -153,9 +153,9 @@ public final class WAVYamahaADPCMDecoder
 	{
 		int[] history    = {0, 0};
 		int[] stepSize   = {127, 127};
-		byte[] outBuffer = new byte[buffer.length * 4]; // 4 bytes per input byte
+		byte[] outBuffer = new byte[WAVTools.PCMHEADERSIZE + (buffer.length << 2)]; // 4 bytes per input byte
 
-		int outputIndex = 0, step = 0, decodedSample = 0, ch = 0;
+		int outputIndex = WAVTools.PCMHEADERSIZE, step = 0, decodedSample = 0, ch = 0;
 
 		// TODO: The Yamaha YMZ/AICA chips perform low-pass filtering (not implemented at all)
 		// and interpolation (done by upsample) to smooth out the resulting audio waves.
@@ -170,14 +170,14 @@ public final class WAVYamahaADPCMDecoder
 			decodedSample = ADPCMZStep(step, history, stepSize, ch) * 128 / 255;
 			outBuffer[outputIndex++] = (byte) (decodedSample & 0xFF);        // LSB
 			outBuffer[outputIndex++] = (byte) ((decodedSample >> 8) & 0xFF); // MSB
-			if (numChannels > 1) { ch = (ch + 1) % numChannels; }
+			if (numChannels > 1) { ch ^= 1; }
 
 			// upper nibble
 			step = (buffer[i] >> 4) & 0x0F;
 			decodedSample = ADPCMZStep(step, history, stepSize, ch) * 128 / 255;
 			outBuffer[outputIndex++] = (byte) (decodedSample & 0xFF);        // LSB
 			outBuffer[outputIndex++] = (byte) ((decodedSample >> 8) & 0xFF); // MSB
-			if (numChannels > 1) { ch = (ch + 1) % numChannels; }
+			if (numChannels > 1) { ch ^= 1; }
 		}
 
 		return WAVTools.upsample(outBuffer, originalSampleRate, WAVTools.hostSampleRate, (short) numChannels, (short) 16, outBuffer.length);

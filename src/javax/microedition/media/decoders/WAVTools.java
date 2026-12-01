@@ -413,7 +413,15 @@ public final class WAVTools
 
 	public static final byte[] upsample(byte[] input, int originalSampleRate, int newSampleRate, short numChannels, short numBits, int inputLength)
 	{
-		inputLength = Math.min(input.length, inputLength); // Some wav files might report a sample length bigger than the actual data (Shadow Shoot)
+		// Some wav files might report a sample length bigger than the actual data (Shadow Shoot)
+		inputLength = Math.min(input.length-WAVTools.PCMHEADERSIZE, inputLength);
+
+		// No upsampling needed, just prepend a header to the data (this method is used as the final output of other PCM decoders)
+		if(originalSampleRate == newSampleRate || Mobile.noPCMUpsampling)
+		{
+			buildHeader(input, numChannels, originalSampleRate, numBits, inputLength);
+			return input;
+		}
 
 		final int newLength = (int) (inputLength * ((double) newSampleRate / originalSampleRate));
 		final byte[] upsampled = new byte[PCMHEADERSIZE + newLength]; // Allocate for header + upsampled audio data
@@ -421,20 +429,11 @@ public final class WAVTools
 		double cosineFraction;
 		int originalIndex, sample1, sample2, interpolatedValue;
 
-		// No upsampling needed, just prepend a header to the data (this method is used as the final output of other PCM decoders)
-		if(originalSampleRate == newSampleRate)
-		{
-			System.arraycopy(input, 0, upsampled, PCMHEADERSIZE, newLength);
-			buildHeader(upsampled, numChannels, newSampleRate, numBits, newLength);
-
-			return upsampled;
-		}
-
 		// Upsample the audio data based on how many bits per sample it has
 		for (int i = 0; i < newLength; i++)
 		{
-			originalIndex = (int) (i * ratio);
-			cosineFraction = (1 - Math.cos(((i * ratio) - originalIndex) * Math.PI)) / 2;
+			originalIndex = WAVTools.PCMHEADERSIZE + (int) (i * ratio);
+			cosineFraction = (1 - Math.cos(((WAVTools.PCMHEADERSIZE + (i * ratio)) - originalIndex) * Math.PI)) / 2;
 
 			if (numBits == 8)
 			{
@@ -446,7 +445,7 @@ public final class WAVTools
 			}
 			else if (numBits == 16)  // For 16-bit PCM WAV, each sample takes 2 bytes
 			{
-				int baseIdx = originalIndex * 2;
+				int baseIdx = originalIndex << 1;
 
 				if (baseIdx + 1 >= inputLength) { break; }
 
@@ -455,7 +454,7 @@ public final class WAVTools
 				else { sample2 = sample1; }
 
 				interpolatedValue = (int) (sample1 + (sample2 - sample1) * cosineFraction);
-				int outIdx = PCMHEADERSIZE + i * 2;
+				int outIdx = PCMHEADERSIZE + (i << 1);
 			    if (outIdx + 1 < upsampled.length)
 				{
 			        upsampled[outIdx]     = (byte) (interpolatedValue & 0xFF);         // Low byte

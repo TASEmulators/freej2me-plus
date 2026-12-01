@@ -35,7 +35,7 @@ public final class WAVLawDecoder
 
 		// A-Law is also 1/2 compression, so each 8-bit sample is decompressed
 		// to a 16-bit PCM one.
-		final byte[] output = new byte[input.length * 2];
+		final byte[] output = new byte[WAVTools.PCMHEADERSIZE + (input.length << 1)];
 
 		boolean isNegative = false;
 		int decodedSample;
@@ -45,7 +45,6 @@ public final class WAVLawDecoder
 
 		for (int i = 0; i < input.length; i++)
 		{
-
 			// Most of the logic here is pretty similar for u-law.
 			aLawSample = input[i];
 
@@ -67,16 +66,16 @@ public final class WAVLawDecoder
 
 			// Based on 'Equation 25' from the PDF.
 			if (position != 4)
-				decodedSample = (2 * step + 33) * (1 << position - 32) << 2;
+				decodedSample = ((step << 1) + 33) * (1 << position - 32) << 2;
 			else
-				decodedSample = (2 * step + 33) * (1 << position) << 2;
+				decodedSample = ((step << 1) + 33) * (1 << position) << 2;
 
 			// Instead of multiplying by the sign, we invert it here instead
 			if(isNegative)
 				decodedSample = -decodedSample;
 
-            output[i * 2] = (byte) (decodedSample & 0xFF);
-			output[i * 2 + 1] = (byte) ((decodedSample >> 8) & 0xFF);
+            output[(i << 1) + WAVTools.PCMHEADERSIZE] = (byte) (decodedSample & 0xFF);
+			output[(i << 1) + WAVTools.PCMHEADERSIZE + 1] = (byte) ((decodedSample >> 8) & 0xFF);
         }
 
         return WAVTools.upsample(output, wavHeaderData[1], WAVTools.hostSampleRate,
@@ -92,7 +91,7 @@ public final class WAVLawDecoder
 
 		// u-Law is 1/2 compression, so each 8-bit sample is decompressed to
 		// a 16-bit PCM one.
-		final byte[] output = new byte[input.length * 2];
+		final byte[] output = new byte[WAVTools.PCMHEADERSIZE + (input.length << 1)];
 
 		boolean isNegative = false;
 		int decodedSample;
@@ -121,14 +120,14 @@ public final class WAVLawDecoder
 			position = (uLawSample & 0xF0) >> 4;
 
 			// This is 'Equation 17' from the PDF above.
-			decodedSample = ((2 * step + 33) * (1 << position - 33)) << 3;
+			decodedSample = (((step << 1) + 33) * (1 << position - 33)) << 3;
 
 			// Instead of multiplying by the sign, we invert it here instead
 			if(isNegative)
 				decodedSample = -decodedSample;
 
-            output[i * 2] = (byte) (decodedSample & 0xFF);
-			output[i * 2 + 1] = (byte) ((decodedSample >> 8) & 0xFF);
+			output[(i << 1) + WAVTools.PCMHEADERSIZE] = (byte) (decodedSample & 0xFF);
+			output[(i << 1) + WAVTools.PCMHEADERSIZE + 1] = (byte) ((decodedSample >> 8) & 0xFF);
         }
 
 		return WAVTools.upsample(output, wavHeaderData[1], WAVTools.hostSampleRate, (short) wavHeaderData[2], (short) 16, output.length);

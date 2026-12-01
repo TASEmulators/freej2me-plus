@@ -162,6 +162,7 @@ public class Config
 				settings.put("fps", "60");
 				settings.put("fontoffset", "0");
 				settings.put("spdhacknoalpha", "off");
+				settings.put("spdhacknopcmupsample", "off");
 				settings.put("compatfantasyzonefix", "off");
 				settings.put("compattranstooriginonreset", "off");
 				settings.put("compatimmediaterepaints", "off");
@@ -246,6 +247,7 @@ public class Config
 		if (!settings.containsKey("fps")) { settings.put("fps", "" + Mobile.limitFPS); }
 		if (!settings.containsKey("fontoffset")) { settings.put("fontoffset", "" + Mobile.fontSizeOffset); }
 		if (!settings.containsKey("spdhacknoalpha")) { settings.put("spdhacknoalpha", Mobile.noAlphaOnBlankImages ? "on" : "off"); }
+		if (!settings.containsKey("spdhacknopcmupsample")) { settings.put("spdhacknopcmupsample", Mobile.noPCMUpsampling ? "on" : "off"); }
 		if (!settings.containsKey("compatfantasyzonefix")) { settings.put("compatfantasyzonefix", "off"); }
 		if (!settings.containsKey("compattranstooriginonreset")) { settings.put("compattranstooriginonreset", "off"); }
 		if (!settings.containsKey("compatimmediaterepaints")) { settings.put("compatimmediaterepaints", "off"); }

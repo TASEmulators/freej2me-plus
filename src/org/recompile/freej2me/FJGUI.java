@@ -417,6 +417,7 @@ public final class FJGUI
 
 	// Speedhacks
 	final JCheckBoxMenuItem noAlphaOnBlankImages = new JCheckBoxMenuItem("No alpha on blank images", false);
+	final JCheckBoxMenuItem noPCMUpsampling = new JCheckBoxMenuItem("Disable PCM Upsampling", false);
 	final JCheckBoxMenuItem MCV3HalfRes = new JCheckBoxMenuItem("Render MascotCapsuleV3 at Half Res", false);
 	final JCheckBoxMenuItem MCV3NoLighting = new JCheckBoxMenuItem("Disable MascotCapsuleV3's lighting", false);
 
@@ -1068,6 +1069,7 @@ public final class FJGUI
 
 		// Per-App Toggleable settings
 		setToggle(noAlphaOnBlankImages, "spdhacknoalpha", true);
+		setToggle(noPCMUpsampling, "spdhacknopcmupsample", false);
 		setToggle(M3GHalfRes, "spdhackm3ghalfres", false);
 		setToggle(M3GDisableFog, "m3gdisablefog", false);
 		setToggle(MCV3HalfRes, "spdhackmcv3halfres", true);
@@ -1324,6 +1326,7 @@ public final class FJGUI
 		for(int i = 0; i < fontOffsets.length; i++) { fontOffset.add(fontOffsets[i]); }
 
 		speedHackMenu.add(noAlphaOnBlankImages);
+		speedHackMenu.add(noPCMUpsampling);
 		speedHackMenu.add(MCV3HalfRes);
 		speedHackMenu.add(MCV3NoLighting);
 
@@ -1521,6 +1524,7 @@ public final class FJGUI
 		updateToggle(M3GHalfRes, "spdhackm3ghalfres");
 		updateToggle(M3GDisableFog, "m3gdisablefog");
 		updateToggle(noAlphaOnBlankImages, "spdhacknoalpha");
+		updateToggle(noPCMUpsampling, "spdhacknopcmupsample");
 		updateToggle(MCV3HalfRes, "spdhackmcv3halfres");
 		updateToggle(MCV3NoLighting, "spdhackmcv3nolighting");
 		updateToggle(fantasyZoneFix, "compatfantasyzonefix");

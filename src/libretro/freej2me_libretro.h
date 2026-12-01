@@ -799,6 +799,20 @@ struct retro_core_option_v2_definition core_options[] =
 		"off"
 	},
 	{
+		"freej2me_spdhacknopcmupsampling",
+		"Speed Hacks > Disable PCM Upsampling",
+		"Disable PCM Upsampling",
+		"FreeJ2ME-Plus upsamples all PCM audio internally to match your device's sampling rate. This however, increases memory usage a bit and has a performance impact. Enable this if SFX playback causes stutters on your device.",
+		"FreeJ2ME-Plus upsamples all PCM audio internally to match your device's sampling rate. This however, increases memory usage a bit and has a performance impact. Enable this if SFX playback causes stutters on your device.",
+		"speed_hacks",
+		{
+			{ "on",  "Enabled"            },
+			{ "off", "Disabled (Default)" },
+			{ NULL, NULL },
+		},
+		"off"
+	},
+	{
 		"freej2me_spdhackmcv3halfres",
 		"Speed Hacks > Render MascotCapsuleV3 at Half Resolution",
 		"Render MascotCapsuleV3 at Half Resolution",
@@ -941,20 +955,6 @@ struct retro_core_option_v2_definition core_options[] =
 		"off"
 	},
 	{
-		"freej2me_compatNightBikeFix",
-		"Compatibility Settings > NightBike(yorunobaiku) Fix",
-		"NightBike(yorunobaiku) Fix",
-		"allows vcenter on strings.",
-		"allows vcenter on strings.",
-		"compat_settings",
-		{
-			{ "on",  "Enabled"            },
-			{ "off", "Disabled (Default)" },
-			{ NULL, NULL },
-		},
-		"off"
-	},
-	{
 		"freej2me_compatignorevolumechanges",
 		"Compatibility Settings > Ignore volume changes",
 		"Ignore volume changes",
@@ -974,6 +974,20 @@ struct retro_core_option_v2_definition core_options[] =
 		"MascotCapsuleV3 Horizontal FOV Fix",
 		"Might help games meant for portrait resolutions work better in landscape resolutions.",
 		"Might help games meant for portrait resolutions work better in landscape resolutions.",
+		"compat_settings",
+		{
+			{ "on",  "Enabled"            },
+			{ "off", "Disabled (Default)" },
+			{ NULL, NULL },
+		},
+		"off"
+	},
+	{
+		"freej2me_compatNightBikeFix",
+		"Compatibility Settings > Fix for J-Phone/Vodafone's NightBike(yorunobaiku)",
+		"Fix for J-Phone/Vodafone's NightBike(yorunobaiku)",
+		"Allows the VCENTER flag on string rendering, which is not allowed in MIDP spec.",
+		"Allows the VCENTER flag on string rendering, which is not allowed in MIDP spec.",
 		"compat_settings",
 		{
 			{ "on",  "Enabled"            },
@@ -1517,6 +1531,17 @@ struct retro_core_option_definition core_options_v1 [] =
 		"off"
 	},
 	{
+		"freej2me_spdhacknopcmupsampling",
+		"Disable PCM Upsampling",
+		"FreeJ2ME-Plus upsamples all PCM audio internally to match your device's sampling rate. This however, increases memory usage a bit and has a performance impact. Enable this if SFX playback causes stutters on your device.",
+		{
+			{ "on",  "Enabled"            },
+			{ "off", "Disabled (Default)" },
+			{ NULL, NULL },
+		},
+		"off"
+	},
+	{
 		"freej2me_spdhackmcv3halfres",
 		"Render MascotCapsuleV3 at Half Resolution",
 		"FreeJ2ME-Plus also uses a software renderer for MascotCapsuleV3 (courtesy of Roman Lahin, @rmn20), which can be intensive in more complex applications and higher phone resolutions. Use this if your cpu cannot keep up with full resolution rendering.",
@@ -1651,9 +1676,9 @@ struct retro_core_option_definition core_options_v1 [] =
 		"off"
 	},
 	{
-		"freej2me_m3grenderuntextured",
-		"Draw only vertex colors",
-		"Enabling this makes M3G render only vertex colored, untextured polygons. Useful for debugging blending and vertex coloring seams.",
+		"freej2me_compatNightBikeFix",
+		"Fix for J-Phone/Vodafone's NightBike(yorunobaiku)",
+		"Allows the VCENTER flag on string rendering, which is not allowed in MIDP spec.",
 		{
 			{ "on",  "Enabled"            },
 			{ "off", "Disabled (Default)" },
@@ -1662,9 +1687,9 @@ struct retro_core_option_definition core_options_v1 [] =
 		"off"
 	},
 	{
-		"freej2me_compatNightBikeFix",
-		"allow vcenter on strings",
-		"allows vcenter on strings",
+		"freej2me_m3grenderuntextured",
+		"Draw only vertex colors",
+		"Enabling this makes M3G render only vertex colored, untextured polygons. Useful for debugging blending and vertex coloring seams.",
 		{
 			{ "on",  "Enabled"            },
 			{ "off", "Disabled (Default)" },
@@ -1838,6 +1863,10 @@ static const struct retro_variable vars[] =
 		"freej2me_spdhacknoalpha",
 		"No Alpha on Blank Images(SpeedHack); off|on"
 	},
+	{ /* Disable PCM Upsampling */
+		"freej2me_spdhacknopcmupsampling",
+		"Disable PCM Upsampling; off|on"
+	},
 	{ /* Render MascotCapsuleV3 at Half Resolution */
 		"freej2me_spdhackmcv3halfres",
 		"Render MascotCapsuleV3 at Half Resolution(SpeedHack); off|on",
@@ -1886,7 +1915,7 @@ static const struct retro_variable vars[] =
 		"freej2me_compatmcv3horfovfix",
 		"MascotCapsuleV3 Horizontal FOV Fix; off|on"
 	},
-	{ /* MascotCapsuleV3 Horizontal FOV Fix */
+	{ /* Fix for J-Phone/Vodafone's NightBike(yorunobaiku) */
 		"freej2me_compatNightBikeFix",
 		"NightBike Fix; off|on"
 	},

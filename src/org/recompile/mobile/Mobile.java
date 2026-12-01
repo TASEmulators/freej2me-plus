@@ -95,7 +95,8 @@ public class Mobile
 	public static boolean usingMessagingAPI = false;
 
 	// Mobile should contain flags to any and all "speedhacks" present in FreeJ2ME
-	public static boolean noAlphaOnBlankImages = true;
+	public static boolean noAlphaOnBlankImages = false;
+	public static boolean noPCMUpsampling = false;
 	public static boolean halfResMCV3Raster = false;
 	public static boolean MCV3NoLighting = false;
 
@@ -1121,6 +1122,11 @@ public class Mobile
 		String speedHackNoAlpha = config.settings.get("spdhacknoalpha");
 		if(speedHackNoAlpha.equals("on"))        { noAlphaOnBlankImages = true; }
 		else if (speedHackNoAlpha.equals("off")) { noAlphaOnBlankImages = false; }
+
+
+		String speedHackNoPCMUpsample = config.settings.get("spdhacknopcmupsample");
+		if(speedHackNoPCMUpsample.equals("on"))        { noPCMUpsampling = true; }
+		else if (speedHackNoPCMUpsample.equals("off")) { noPCMUpsampling = false; }
 
 		String speedHackMCV3HalfRes = config.settings.get("spdhackmcv3halfres");
 		if(speedHackMCV3HalfRes.equals("on"))        { halfResMCV3Raster = true; }

@@ -317,6 +317,8 @@ public class Libretro
 
 								Mobile.config.sysSettings.put("numsynths", "" + Integer.parseInt(cfgtokens[42]));
 
+								Mobile.config.settings.put("spdhacknopcmupsample", Integer.parseInt(cfgtokens[43]) == 1 ? "on" : "off");
+
 								Mobile.config.saveConfig();
 								settingsChanged();
 							break;

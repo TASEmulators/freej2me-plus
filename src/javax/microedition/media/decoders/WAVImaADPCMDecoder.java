@@ -67,46 +67,42 @@ public final class WAVImaADPCMDecoder
 	/* 
 	 * This method will decode IMA WAV ADPCM into linear PCM_S16LE.
 	 */
-	public static final byte[] decodeADPCM(final byte[] input, final int inputSize, final short numChannels, final int frameSize)
+	public static final byte[] decodeADPCM(final byte[] input, int inputSize, final short numChannels, int frameSize)
 	{
-		byte adpcmSample;
-		byte curChannel;
-		int inputIndex = 0, outputIndex = 0;
-		short decodedSample;
+		inputSize = Math.max(0, Math.min(input.length, inputSize));
+		frameSize = (frameSize > 0) ? frameSize : inputSize;
 
-		if(numChannels == 2) { Mobile.log(Mobile.LOG_WARNING, WAVImaADPCMDecoder.class.getPackage().getName() + "." + WAVImaADPCMDecoder.class.getSimpleName() + ": " + "Stereo IMA ADPCM decoding is untested.");  }
+		int inputIndex = 0, outputIndex = WAVTools.PCMHEADERSIZE;
 
 		/* 
 		 * Make sure that the output size is 4 times as big as input's due to IMA ADPCM being able to pack 4 bytes of standard PCM 
 		 * data into a single one, with 44 additional bytes in place to accomodate for the new header that will be created afterwards.
-		 *
-		 * For this reason, make it so the initial size for output is 4 times the size of the ADPCM input + the space required for the
-		 * header it will have.
 		 */
-		final byte[] output = new byte[inputSize * 4];
+		final byte[] output = new byte[WAVTools.PCMHEADERSIZE + (inputSize << 2)];
 
 		/* Initialize the predictor's sample and step values. */
 		predictedSample[LEFTCHANNEL] = 0;
 		tableIndex[LEFTCHANNEL] = 0;
+		predictedSample[RIGHTCHANNEL] = 0;
+		tableIndex[RIGHTCHANNEL] = 0;
 
-		if(numChannels == 2) 
+		/* 
+		 * In the very rare cases where some j2me app might use stereo IMA ADPCM, 
+		 * we should decode each audio channel. 
+		 * 
+		 * If the format is stereo, it is assumed to be interleaved, which means that
+		 * the stream will have a left channel sample followed by a right channel sample,
+		 * followed by a left... and so on. In ADPCM those samples are setup so that 4 bytes
+		 * from the left channel are followed by 4 bytes of the right channel.
+		 * 
+		 * https://wiki.multimedia.cx/index.php/Microsoft_IMA_ADPCM.
+		 */
+		if (numChannels == 2)
 		{
-			predictedSample[RIGHTCHANNEL] = 0;
-			tableIndex[RIGHTCHANNEL] = 0;
-		}
-
-		while (inputIndex < inputSize) 
-		{
-			// If we don't have enough bytes left to do another stereo run here, return (or else we risk an OOB access and the whole stream gets invalidated). TODO: Check if this is expected behavior.
-			if(numChannels == 2 && (inputSize - inputIndex) < 16) 
+			while (inputIndex + 8 <= inputSize)
 			{
-				Mobile.log(Mobile.LOG_WARNING, WAVImaADPCMDecoder.class.getPackage().getName() + "." + WAVImaADPCMDecoder.class.getSimpleName() + ": " + "Remaining Bytes:" + (inputSize-inputIndex) + " < 16, cannot decode the last few stereo samples. Adding silence instead."); 
-			 	break;
-			} 
+				final int blockEnd = Math.min(inputIndex + frameSize, inputSize);
 
-			/* Check if the decoder is at the beginning of a new chunk to see if the preamble needs to be read. */
-			if (inputIndex % frameSize == 0)
-			{
 				/* 
 				 * For each 4 bits used in IMA ADPCM, 16 must be used for PCM so adjust 
 				 * indices and sizes accordingly. Byte 3 is reserved and has no practical 
@@ -114,77 +110,92 @@ public final class WAVImaADPCMDecoder
 				 */
 
 				/* Bytes 0 and 1 describe the chunk's initial predictor value (little-endian), clamp it even in case of issues such as to try and preserve the decoded stream's quality. */
-				predictedSample[LEFTCHANNEL] = (short) Math.max(Short.MIN_VALUE, Math.min(((input[inputIndex])) | ((input[inputIndex+1]) << 8), Short.MAX_VALUE));
+				predictedSample[LEFTCHANNEL] = (short) ((input[inputIndex] & 0xFF) | ((input[inputIndex + 1] & 0xFF) << 8));
 				/* Byte 2 is the chunk's initial index on the step_size_table. Clamp as well */
-				tableIndex[LEFTCHANNEL] = (byte) Math.max(0, Math.min(input[inputIndex+2], 88));
+				tableIndex[LEFTCHANNEL] = (byte) Math.max(0, Math.min(input[inputIndex + 2] & 0xFF, 88));
 				inputIndex += 4;
-				
-				if (numChannels == 2) /* If we're dealing with stereo IMA ADPCM: */
-				{
-					predictedSample[RIGHTCHANNEL] = (short) Math.max(Short.MIN_VALUE, Math.min(((input[inputIndex])) | ((input[inputIndex+1]) << 8), Short.MAX_VALUE));
-					tableIndex[RIGHTCHANNEL] = (byte) Math.max(0, Math.min(input[inputIndex+2], 88));
-					inputIndex += 4;
-				}
-			}
 
-			/* 
-			 * In the very rare cases where some j2me app might use stereo IMA ADPCM, 
-			 * we should decode each audio channel. 
-			 * 
-			 * If the format is stereo, it is assumed to be interleaved, which means that
-			 * the stream will have a left channel sample followed by a right channel sample,
-			 * followed by a left... and so on. In ADPCM those samples are setup so that 4 bytes
-			 * from the left channel are followed by 4 bytes of the right channel.
-			 * 
-			 * https://wiki.multimedia.cx/index.php/Microsoft_IMA_ADPCM.
-			 */
-			if (numChannels == 2) 
-			{
+				/* Similar to above, but bytes 4 and 5 */
+				predictedSample[RIGHTCHANNEL] = (short) ((input[inputIndex] & 0xFF) | ((input[inputIndex + 1] & 0xFF) << 8));
+				/* Byte 6 */
+				tableIndex[RIGHTCHANNEL] = (byte) Math.max(0, Math.min(input[inputIndex + 2] & 0xFF, 88));
+				inputIndex += 4;
+
 				/* 
-				 * So in the case it's a stereo stream, decode 8 nibbles from both left and right channels, interleaving
+				 * So in the case it's a stereo stream, decode 4 nibbles from both left and right channels, interleaving
 				 * them in the resulting PCM stream.
 				 */
-				for (byte i = 0; i < 8; i++) 
+				
+				while (inputIndex + 8 <= blockEnd && outputIndex + 32 <= output.length)
 				{
-					if(i < 4) { curChannel = LEFTCHANNEL; }
-					else      { curChannel = RIGHTCHANNEL; }
+					// Left channel
+					for (int b = 0; b < 4; b++)
+					{
+						final int nibbles = input[inputIndex + b] & 0xFF;
+						final int baseOutput = outputIndex + (b << 3);
 
-					adpcmSample = (byte) (input[inputIndex] & 0x0f);
-					decodedSample = decodeSample(curChannel, adpcmSample);
-					output[outputIndex + ((i & 3) << 3) + (curChannel << 1)] = (byte) decodedSample;
-					output[outputIndex + ((i & 3) << 3) + (curChannel << 1) + 1] = (byte) (decodedSample >> 8);
+						final short s0 = decodeSample(LEFTCHANNEL, (byte) (nibbles & 0x0F));
+						output[baseOutput] = (byte) (s0 & 0xFF);
+						output[baseOutput + 1] = (byte) ((s0 >> 8) & 0xFF);
 
-					adpcmSample = (byte) ((input[inputIndex] >> 4) & 0x0f);
-					decodedSample = decodeSample(curChannel, adpcmSample);
-					output[outputIndex + ((i & 3) << 3) + (curChannel << 1) + 4] = (byte) decodedSample;
-					output[outputIndex + ((i & 3) << 3) + (curChannel << 1) + 5] = (byte) (decodedSample >> 8);
-					inputIndex++;
+						final short s1 = decodeSample(LEFTCHANNEL, (byte) ((nibbles >> 4) & 0x0F));
+						output[baseOutput + 4] = (byte) (s1 & 0xFF);
+						output[baseOutput + 5] = (byte) ((s1 >> 8) & 0xFF);
+					}
+
+					// Right channel
+					for (int b = 0; b < 4; b++)
+					{
+						final int nibbles = input[inputIndex + 4 + b] & 0xFF;
+						final int baseOutput = outputIndex + (b << 3) + 2;
+
+						final short s0 = decodeSample(RIGHTCHANNEL, (byte) (nibbles & 0x0F));
+						output[baseOutput] = (byte) (s0 & 0xFF);
+						output[baseOutput + 1] = (byte) ((s0 >> 8) & 0xFF);
+
+						final short s1 = decodeSample(RIGHTCHANNEL, (byte) ((nibbles >> 4) & 0x0F));
+						output[baseOutput + 4] = (byte) (s1 & 0xFF);
+						output[baseOutput + 5] = (byte) ((s1 >> 8) & 0xFF);
+					}
+
+					inputIndex += 8;
+					outputIndex += 32;
 				}
-				outputIndex += 32;
+
+				// Advance to the end of the current block in case trailing pad bytes exist
+				inputIndex = blockEnd;
 			}
-			else
+		}
+		else
+		{
+			/* 
+			 * If it's mono, just decode nibbles from ADPCM into PCM data sequentially, there's no sample 
+			 * interleaving to worry about, much less multiple channels, so we only use channel 0.
+			 */
+			while (inputIndex + 4 <= inputSize)
 			{
-				/* 
-				 * If it's mono, just decode nibbles from ADPCM into PCM data sequentially, there's no sample 
-				 * interleaving to worry about, much less multiple channels, so we only use channel 0.
-				 * 
-				 * Decode the entire block here and only get out of the loop for preamble reads, or
-				 * if we reached the end of the stream, because we don't really need
-				 * to keep going back up to check all those if cases for every sample. 
-				 */
-				while(inputIndex % frameSize != 0 && inputIndex < inputSize) 
-				{
-					adpcmSample = (byte)(input[inputIndex] & 0x0f);
-					decodedSample = decodeSample(LEFTCHANNEL, adpcmSample);
-					output[outputIndex++] = (byte) decodedSample;
-					output[outputIndex++] = (byte) (decodedSample >> 8);
+				final int blockEnd = Math.min(inputIndex + frameSize, inputSize);
 
-					adpcmSample = (byte)((input[inputIndex] >> 4) & 0x0f);
-					decodedSample = decodeSample(LEFTCHANNEL, adpcmSample);
-					output[outputIndex++] = (byte) decodedSample;
-					output[outputIndex++] = (byte) (decodedSample >> 8);
-					inputIndex++;
+				predictedSample[LEFTCHANNEL] = (short) ((input[inputIndex] & 0xFF) | ((input[inputIndex + 1] & 0xFF) << 8));
+				tableIndex[LEFTCHANNEL] = (byte) Math.max(0, Math.min(input[inputIndex + 2] & 0xFF, 88));
+				inputIndex += 4;
+
+				while (inputIndex < blockEnd && outputIndex + 4 <= output.length)
+				{
+					final int nibbles = input[inputIndex++] & 0xFF;
+
+					final short s0 = decodeSample(LEFTCHANNEL, (byte) (nibbles & 0x0F));
+					output[outputIndex] = (byte) (s0 & 0xFF);
+					output[outputIndex + 1] = (byte) ((s0 >> 8) & 0xFF);
+					outputIndex += 2;
+
+					final short s1 = decodeSample(LEFTCHANNEL, (byte) ((nibbles >> 4) & 0x0F));
+					output[outputIndex] = (byte) (s1 & 0xFF);
+					output[outputIndex + 1] = (byte) ((s1 >> 8) & 0xFF);
+					outputIndex += 2;
 				}
+
+				inputIndex = blockEnd;
 			}
 		}
 
@@ -215,8 +226,8 @@ public final class WAVImaADPCMDecoder
 		if ((adpcmSample & 8) != 0) { diff = -diff; }
 
 		/* 
-		 * Clamps the value of decodedSample to that of a short data type. At this point, the decoded 
-		 * sample should already fit nicely into a short type value range as per columbia's doc.
+		 * Clamps the value of the decoded sample to that of a short. At this point, it
+		 * should already fit nicely into a short type value range as per columbia's doc.
 		 */
 		predictedSample[channel] = (short) Math.max(Short.MIN_VALUE, Math.min(predictedSample[channel] + diff, Short.MAX_VALUE));
 
