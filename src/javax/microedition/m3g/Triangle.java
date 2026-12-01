@@ -121,6 +121,9 @@ class Triangle
 		// vertex's color will override these anyway.
 		if(hasLighting)
 		{
+			// Cache the normal matrix into a local reference.
+			normalMatrix.get(L_MAT);
+			
 			// Material Colors
 			matAmbient  = material.getColor(Material.AMBIENT);
 			matDiffuse  = material.getColor(Material.DIFFUSE);
@@ -229,7 +232,7 @@ class Triangle
 
 			if (hasLighting)
 			{
-				calculateLighting(eyePos, vertNorms, normalMatrix, material, shadingMode, twoSide && !isFrontFace,
+				calculateLighting(eyePos, vertNorms, material, shadingMode, twoSide && !isFrontFace,
 					localCameraLight, lights, lightEyePos, lightEyeDir, curScope, tris, triOffset,
 					lastIdx0, lastIdx1, lastIdx2, lastColor0, lastColor1, lastColor2, Triangle.inC);
 
@@ -394,15 +397,12 @@ class Triangle
 	}
 
 	private static final void calculateLighting(float[] eyePos, VertexArray vertNorms,
-		Transform normalMatrix, Material material, int shadingMode, boolean flipNormals,
+		Material material, int shadingMode, boolean flipNormals,
 		boolean localCameraLight, ArrayList<Light> lights, float[] lightEyePos,
 		float[] lightEyeDir, int curScope, int[] tris, int triOffset, int prev0,
 		int prev1, int prev2, int color0, int color1, int color2, int[] outColors)
 	{
 		boolean vertColorTrackingEnabled = material.isVertexColorTrackingEnabled();
-
-		// Cache the normal matrix into a local reference.
-		normalMatrix.get(L_MAT);
 
 		// Flat Shading? We calculate only vertex 0 (A) and copy to others
 		int firstVertex = (shadingMode == PolygonMode.SHADE_FLAT) ? 2 : 0;
@@ -770,19 +770,6 @@ class Triangle
 	public static final void transform(Triangle[] triangles, int visibleTris, Transform trVert, Transform[] trTex, boolean hasTexture)
 	{
 		for (int i = 0; i < visibleTris; i++) { trVert.transform(triangles[i].v); }
-
-		if(hasTexture)
-		{
-			for (int i = 0; i < visibleTris; i++)
-			{
-				for(int u = 0; u < Graphics3D.ACTIVE_TEXTURE_UNITS; u++)
-				{
-					// Each trTex transform is bound to a texture unit, so it is
-					// safe to use it as a check to see if we have these coords.
-					trTex[u].transformTexCoords(triangles[i].t[u]);
-				}
-			}
-		}
 	}
 
 	private static final boolean isCounterClockwise(float[] vert, int idx0, int idx1, int idx2)

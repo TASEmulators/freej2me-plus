@@ -933,14 +933,25 @@ public class Graphics3D
 
 		final boolean colorEnabled = compositingMode.isColorWriteEnabled();
 		final int alphaThreshold = (int) (compositingMode.getAlphaThreshold() * 255);
+		boolean usesMipmapping = false;
 
 		if (hasTexture)
 		{
 			for (byte i = 0; i < ACTIVE_TEXTURE_UNITS; i++)
 			{
-				texFilter[i] = getTextureFilter((Mobile.m3gBilinearFilterMode == MODE_FORCE_ENABLE)
+				texFilter[i] = getTextureFilter(i, (Mobile.m3gBilinearFilterMode == MODE_FORCE_ENABLE)
 					|| (Mobile.m3gBilinearFilterMode == MODE_APP_CONTROLLED &&
 					((textures[i].getImageFilter() == Texture2D.FILTER_LINEAR))));
+
+				// Saves some work below, no need for mip derivatives
+				if(mipModes[i] != null) { usesMipmapping = true; }
+
+				// Also if any of the texture units uses REPLACE_FG for blend
+				// mode, we no longer care for vertex colors.
+				if(texBlenders[i] == Graphics3DPipelines.TextureBlenders.REPLACE_FG)
+				{
+					hasColors = false;
+				}
 			}
 		}
 
@@ -1008,48 +1019,52 @@ public class Graphics3D
 					coT[i][0] = tri.tA(i); coT[i][1] = tri.tB(i); coT[i][2] = tri.tC(i);
 				}
 
-				dwdx = 0.0f;
-				dwdy = 0.0f;
-
-				if (perspectiveCorrection)
+				// Mipmap derivatives are only needed when mipmapping is in use
+				if(usesMipmapping)
 				{
-					final float dwB = coW[1] - coW[0];
-					final float dwC = coW[2] - coW[0];
-
-					dwdx = (dwB * dyC - dwC * dyB) * invDet;
-					dwdy = (dwC * dxB - dwB * dxC) * invDet;
-
-					// For perspective correction, we need the actual W of
-					// each vertex as well.
-					final float wA = tri.wA(), wB = tri.wB(), wC = tri.wC();
-
-					for (byte i = 0; i < ACTIVE_TEXTURE_UNITS; i++)
+					dwdx = 0.0f;
+					dwdy = 0.0f;
+	
+					if (perspectiveCorrection)
 					{
-						final float swA = coS[i][0] * wA, swB = coS[i][1] * wB, swC = coS[i][2] * wC;
-						final float twA = coT[i][0] * wA, twB = coT[i][1] * wB, twC = coT[i][2] * wC;
-
-						final float dswB = swB - swA, dswC = swC - swA;
-						final float dtwB = twB - twA, dtwC = twC - twA;
-
-						sStepX[i] = (dswB * dyC - dswC * dyB) * invDet; // d(s/w)/dx
-						tStepX[i] = (dtwB * dyC - dtwC * dyB) * invDet; // d(t/w)/dx
-
-						sStepY[i] = (dswC * dxB - dswB * dxC) * invDet; // d(s/w)/dy
-						tStepY[i] = (dtwC * dxB - dtwB * dxC) * invDet; // d(t/w)/dy
+						final float dwB = coW[1] - coW[0];
+						final float dwC = coW[2] - coW[0];
+	
+						dwdx = (dwB * dyC - dwC * dyB) * invDet;
+						dwdy = (dwC * dxB - dwB * dxC) * invDet;
+	
+						// For perspective correction, we need the actual W of
+						// each vertex as well.
+						final float wA = tri.wA(), wB = tri.wB(), wC = tri.wC();
+	
+						for (byte i = 0; i < ACTIVE_TEXTURE_UNITS; i++)
+						{
+							final float swA = coS[i][0] * wA, swB = coS[i][1] * wB, swC = coS[i][2] * wC;
+							final float twA = coT[i][0] * wA, twB = coT[i][1] * wB, twC = coT[i][2] * wC;
+	
+							final float dswB = swB - swA, dswC = swC - swA;
+							final float dtwB = twB - twA, dtwC = twC - twA;
+							
+							sStepX[i] = (dswB * dyC - dswC * dyB) * invDet; // d(s/w)/dx
+							tStepX[i] = (dtwB * dyC - dtwC * dyB) * invDet; // d(t/w)/dx
+	
+							sStepY[i] = (dswC * dxB - dswB * dxC) * invDet; // d(s/w)/dy
+							tStepY[i] = (dtwC * dxB - dtwB * dxC) * invDet; // d(t/w)/dy
+						}
 					}
-				}
-				else
-				{
-					for (byte i = 0; i < ACTIVE_TEXTURE_UNITS; i++)
+					else
 					{
-						final float dsB = coS[i][1] - coS[i][0], dsC = coS[i][2] - coS[i][0];
-						final float dtB = coT[i][1] - coT[i][0], dtC = coT[i][2] - coT[i][0];
-
-						sStepX[i] = (dsB * dyC - dsC * dyB) * invDet; // ds/dx
-						tStepX[i] = (dtB * dyC - dtC * dyB) * invDet; // dt/dx
-
-						sStepY[i] = (dsC * dxB - dsB * dxC) * invDet; // ds/dy
-						tStepY[i] = (dtC * dxB - dtB * dxC) * invDet; // dt/dy
+						for (byte i = 0; i < ACTIVE_TEXTURE_UNITS; i++)
+						{
+							final float dsB = coS[i][1] - coS[i][0], dsC = coS[i][2] - coS[i][0];
+							final float dtB = coT[i][1] - coT[i][0], dtC = coT[i][2] - coT[i][0];
+							
+							sStepX[i] = (dsB * dyC - dsC * dyB) * invDet; // ds/dx
+							tStepX[i] = (dtB * dyC - dtC * dyB) * invDet; // dt/dx
+	
+							sStepY[i] = (dsC * dxB - dsB * dxC) * invDet; // ds/dy
+							tStepY[i] = (dtC * dxB - dtB * dxC) * invDet; // dt/dy
+						}
 					}
 				}
 			}
@@ -2407,9 +2422,9 @@ public class Graphics3D
 		
 	}
 
-	public TextureFilter getTextureFilter(boolean bilinear)
+	public TextureFilter getTextureFilter(byte unitIdx, boolean bilinear)
 	{
-		if (!bilinear && textures[0].texImage.isPOT) { return TextureFilters.NEAREST_POT; }
+		if (!bilinear && textures[unitIdx].texImage.isPOT) { return TextureFilters.NEAREST_POT; }
 		else if (!bilinear) { return TextureFilters.NEAREST; }
 		return TextureFilters.BILINEAR;
 	}
