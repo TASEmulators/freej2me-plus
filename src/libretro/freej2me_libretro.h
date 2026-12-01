@@ -984,10 +984,10 @@ struct retro_core_option_v2_definition core_options[] =
 	},
 	{
 		"freej2me_compatNightBikeFix",
-		"Compatibility Settings > Fix for J-Phone/Vodafone's NightBike(yorunobaiku)",
-		"Fix for J-Phone/Vodafone's NightBike(yorunobaiku)",
-		"Allows the VCENTER flag on string rendering, which is not allowed in MIDP spec.",
-		"Allows the VCENTER flag on string rendering, which is not allowed in MIDP spec.",
+		"Compatibility Settings > J-Phone NightBike(yorunobaiku) Fix",
+		"J-Phone NightBike(yorunobaiku) Fix",
+		"Allows the VCENTER anchoring flag to be used for string rendering, which is not allowed in MIDP spec but some vendors like J-Phone/SoftBank do seem to allow it.",
+		"Allows the VCENTER anchoring flag to be used for string rendering, which is not allowed in MIDP spec but some vendors like J-Phone/SoftBank do seem to allow it.",
 		"compat_settings",
 		{
 			{ "on",  "Enabled"            },
@@ -1677,8 +1677,8 @@ struct retro_core_option_definition core_options_v1 [] =
 	},
 	{
 		"freej2me_compatNightBikeFix",
-		"Fix for J-Phone/Vodafone's NightBike(yorunobaiku)",
-		"Allows the VCENTER flag on string rendering, which is not allowed in MIDP spec.",
+		"J-Phone NightBike(yorunobaiku) Fix",
+		"Allows the VCENTER anchoring flag to be used for string rendering, which is not allowed in MIDP spec but some vendors like J-Phone/SoftBank do seem to allow it.",
 		{
 			{ "on",  "Enabled"            },
 			{ "off", "Disabled (Default)" },
