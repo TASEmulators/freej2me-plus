@@ -1159,6 +1159,14 @@ public class Graphics3D
 
 			float invMidSpan = M3GMath.fastReciprocal(xMidR - xMidL);
 
+			if (hasTexture)
+			{
+				for (byte i = 0; i < ACTIVE_TEXTURE_UNITS; i++)
+				{
+					stepS[i] = (sMidR[i] - sMidL[i]) * invMidSpan;
+					stepT[i] = (tMidR[i] - tMidL[i]) * invMidSpan;
+				}
+			}
 			// Draw both halves of the triangle, starting with the top one. The scanline
 			// range is clamped to the visible viewport, which discards clipped pixels
 			// without changing the viewport mapping.
@@ -1568,9 +1576,6 @@ public class Graphics3D
 		{
 			for (byte i = 0; i < ACTIVE_TEXTURE_UNITS; i++)
 			{
-				stepS[i] = (sMidR[i] - sMidL[i]) * invMidSpan;
-				stepT[i] = (tMidR[i] - tMidL[i]) * invMidSpan;
-
 				dsL_dy[i] = (half == 0 ? sMidL[i] - sTop[i] : sBot[i] - sMidL[i]) * yDiv;
 				dtL_dy[i] = (half == 0 ? tMidL[i] - tTop[i] : tBot[i] - tMidL[i]) * yDiv;
 
@@ -1743,10 +1748,10 @@ public class Graphics3D
 					// We could call M3GMath.max/min here, but a simple & to
 					// clamp these to [0,255] range is faster and should not
 					// cause overflow
-					paintPixel = ((deltaA >> 16 & 0xFF) << 24) |
-						((deltaR >> 16 & 0xFF) << 16) |
-						((deltaG >> 16 & 0xFF) << 8)  |
-						(deltaB >> 16 & 0xFF);
+					paintPixel = ((deltaA << 8) & 0xFF000000) |
+						(deltaR & 0x00FF0000) |
+						((deltaG >> 8) & 0x0000FF00) |
+						((deltaB >> 16) & 0x000000FF);
 
 					deltaA += stepA; deltaR += stepR; deltaG += stepG; deltaB += stepB;
 				}
