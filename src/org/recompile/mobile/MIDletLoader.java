@@ -865,6 +865,12 @@ public class MIDletLoader extends URLClassLoader
     		String path = resource.substring(12);
         	return super.getResourceAsStream(path);
         }
+
+		if(resource.startsWith("file://")) 
+		{
+			resource = resource.substring(5);
+		}
+		
 		
 		boolean isSiemens = false;
 		// Remove the "resource:" token that some jars pass into this method. FreeJ2ME doesn't need it.
