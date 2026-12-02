@@ -355,6 +355,7 @@ struct retro_core_option_v2_definition core_options[] =
 			{ "Motorola Triplets",         NULL },
 			{ "Motorola V8",               NULL },
 			{ "Motorola A1000",            NULL },
+			{ "Motorola iDEN",             NULL },
 			{ "Nokia Full Keyboard",       NULL },
 			{ "Sagem",                     NULL },
 			{ "Siemens",                   NULL },
@@ -1168,6 +1169,7 @@ struct retro_core_option_definition core_options_v1 [] =
 			{ "Motorola Triplets",         NULL },
 			{ "Motorola V8",               NULL },
 			{ "Motorola A1000",            NULL },
+			{ "Motorola iDEN",             NULL },
 			{ "Nokia Full Keyboard",       NULL },
 			{ "Sagem",                     NULL },
 			{ "Siemens",                   NULL },
@@ -1753,7 +1755,7 @@ static const struct retro_variable vars[] =
 	},
 	{ /* Phone Control Type */
 		"freej2me_phone",
-		"Phone Key Layout; Default|BlackBerry89|KDDI|LG|Motorola/SoftBank/Sharp|Motorola Triplets|Motorola V8|Motorola A1000|Nokia Full Keyboard|Sagem|Siemens|SKT"
+		"Phone Key Layout; Default|BlackBerry89|KDDI|LG|Motorola/SoftBank/Sharp|Motorola Triplets|Motorola V8|Motorola A1000|Motorola iDEN|Nokia Full Keyboard|Sagem|Siemens|SKT"
 	},
 	{ /* LCD Backlight Color */
 		"freej2me_backlightcolor",

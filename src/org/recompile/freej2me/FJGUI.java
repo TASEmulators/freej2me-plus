@@ -337,12 +337,13 @@ public final class FJGUI
 		new JCheckBoxMenuItem("Motorola V8", false),
 		new JCheckBoxMenuItem("Motorola Triplets", false),
 		new JCheckBoxMenuItem("Motorola A1000", false),
+		new JCheckBoxMenuItem("Motorola iDEN", false),
 		new JCheckBoxMenuItem("Nokia Full Keyboard", false),
 		new JCheckBoxMenuItem("Sagem", false),
 		new JCheckBoxMenuItem("Siemens", false),
 		new JCheckBoxMenuItem("SKT", false)
 	};
-	final String[] layoutValues = {"Standard", "BlackBerry89", "KDDI", "LG", "Motorola", "MotoV8", "MotoTriplets", "MotoA1000", "NokiaKeyboard", "Sagem", "Siemens", "SKT"};
+	final String[] layoutValues = {"Standard", "BlackBerry89", "KDDI", "LG", "Motorola", "MotoV8", "MotoTriplets", "MotoA1000", "MotoiDEN", "NokiaKeyboard", "Sagem", "Siemens", "SKT"};
 
 	final JCheckBoxMenuItem[] backlightOptions =
 	{

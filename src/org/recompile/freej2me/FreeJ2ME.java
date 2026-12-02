@@ -551,12 +551,13 @@ public class FreeJ2ME
 				if(Integer.parseInt(args[argLen-1]) == 3)  { Mobile.config.settings.put("phone",  "MotoTriplets"); }
 				if(Integer.parseInt(args[argLen-1]) == 4)  { Mobile.config.settings.put("phone",  "MotoV8"); }
 				if(Integer.parseInt(args[argLen-1]) == 5)  { Mobile.config.settings.put("phone",  "MotoA1000"); }
-				if(Integer.parseInt(args[argLen-1]) == 6)  { Mobile.config.settings.put("phone",  "NokiaKeyboard"); }
-				if(Integer.parseInt(args[argLen-1]) == 7)  { Mobile.config.settings.put("phone",  "Sagem"); }
-				if(Integer.parseInt(args[argLen-1]) == 8)  { Mobile.config.settings.put("phone",  "Siemens"); }
-				if(Integer.parseInt(args[argLen-1]) == 9)  { Mobile.config.settings.put("phone",  "SKT"); }
-				if(Integer.parseInt(args[argLen-1]) == 10) { Mobile.config.settings.put("phone",  "KDDI"); }
-				if(Integer.parseInt(args[argLen-1]) == 11) { Mobile.config.settings.put("phone",  "BlackBerry89"); }
+				if(Integer.parseInt(args[argLen-1]) == 6)  { Mobile.config.settings.put("phone",  "MotoiDEN"); }
+				if(Integer.parseInt(args[argLen-1]) == 7)  { Mobile.config.settings.put("phone",  "NokiaKeyboard"); }
+				if(Integer.parseInt(args[argLen-1]) == 8)  { Mobile.config.settings.put("phone",  "Sagem"); }
+				if(Integer.parseInt(args[argLen-1]) == 9)  { Mobile.config.settings.put("phone",  "Siemens"); }
+				if(Integer.parseInt(args[argLen-1]) == 10) { Mobile.config.settings.put("phone",  "SKT"); }
+				if(Integer.parseInt(args[argLen-1]) == 11) { Mobile.config.settings.put("phone",  "KDDI"); }
+				if(Integer.parseInt(args[argLen-1]) == 12) { Mobile.config.settings.put("phone",  "BlackBerry89"); }
 				argLen++;
 			}
 
