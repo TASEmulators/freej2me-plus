@@ -16,6 +16,13 @@
 */
 package net.rim.device.api.system;
 
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
+
+import javax.microedition.media.Manager;
+import javax.microedition.media.MediaException;
+import javax.microedition.media.Player;
+
 import org.recompile.mobile.Mobile;
 
 public final class Alert
@@ -25,7 +32,9 @@ public final class Alert
 	public static final int ALERT_ERROR_FILESYSTEM_FULL = 4;
 	public static final int ALERT_ERROR_UNKNOWN = 1;
 	public static final int ALERT_OK = 0;
-
+    private static Player player;
+	
+	
 	public static void enablePWMSync(boolean enable)
 	{
 		Mobile.log(Mobile.LOG_WARNING, Alert.class.getPackage().getName() + "." + Alert.class.getSimpleName() + ": " + "enablePWMSync not implemented.");
@@ -93,7 +102,21 @@ public final class Alert
 
 	public static int startMIDI(byte[] tune, boolean interruptable)
 	{
-		Mobile.log(Mobile.LOG_WARNING, Alert.class.getPackage().getName() + "." + Alert.class.getSimpleName() + ": " + "startMIDI not implemented.");
+		ByteArrayInputStream midi = new ByteArrayInputStream(tune);
+		try 
+		{
+		player = Manager.createPlayer(midi, "audio/midi");
+		player.prefetch();
+		player.start();
+		} 
+		catch (IOException e) 
+		{
+		e.printStackTrace();
+		}
+		catch (MediaException e) 
+		{
+		e.printStackTrace();
+		}
 		return ALERT_OK;
 	}
 
@@ -119,7 +142,11 @@ public final class Alert
 
 	public static void stopMIDI()
 	{
-		Mobile.log(Mobile.LOG_WARNING, Alert.class.getPackage().getName() + "." + Alert.class.getSimpleName() + ": " + "stopMIDI not implemented.");
+		if(player != null) 
+		{
+			player.stop();
+			player.close();
+		}
 	}
 
 	public static void stopVibrate()
