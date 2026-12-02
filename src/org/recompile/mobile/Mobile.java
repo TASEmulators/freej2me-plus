@@ -205,6 +205,7 @@ public class Mobile
 	public static boolean motoV8 = false;
 	public static boolean motoTriplets = false;
 	public static boolean motoA1000 = false;
+	public static boolean motoIDEN = false;
 	public static boolean nokiaKeyboard = false;
 	public static boolean sagem = false;
 	public static boolean siemens = false;
@@ -317,13 +318,22 @@ public class Mobile
 	public static final int TRIPLETS_FIRE  = 20;
 
 	//Motorola A1000 keycodes
-	public static final int A1000_UP    = -1;
-	public static final int A1000_DOWN  = -2;
-	public static final int A1000_LEFT  = -3;
-	public static final int A1000_RIGHT = -4;
-	public static final int A1000_SOFT1 = -10;
-	public static final int A1000_SOFT2 = -11;
-	public static final int A1000_FIRE  =  13;
+	public static final int MOTOA1000_UP    = -1;
+	public static final int MOTOA1000_DOWN  = -2;
+	public static final int MOTOA1000_LEFT  = -3;
+	public static final int MOTOA1000_RIGHT = -4;
+	public static final int MOTOA1000_SOFT1 = -10;
+	public static final int MOTOA1000_SOFT2 = -11;
+	public static final int MOTOA1000_FIRE  =  13;
+
+	//Motorola iDEN keycodes (TODO: More research, too few apps that use this)
+	public static final int MOTOIDEN_UP    = -1;
+	public static final int MOTOIDEN_DOWN  = -6;
+	public static final int MOTOIDEN_LEFT  = -2;
+	public static final int MOTOIDEN_RIGHT = -5;
+	public static final int MOTOIDEN_SOFT1 = -21;
+	public static final int MOTOIDEN_SOFT2 = -22;
+	public static final int MOTOIDEN_FIRE  = -23;
 
 	//Nokia keycodes
 	public static final int NOKIA_UP    = -1; // KEY_UP_ARROW = -1;
@@ -499,13 +509,26 @@ public class Mobile
 		{
 			switch(keycode)
 			{
-				case 0: return A1000_UP; // Up
-				case 1: return A1000_DOWN; // Down
-				case 2: return A1000_LEFT; // Left
-				case 3: return A1000_RIGHT; // Right
-				case 7: return A1000_FIRE; // Y
-				case 8: return A1000_SOFT2; // Start
-				case 9: return A1000_SOFT1; // Select
+				case 0: return MOTOA1000_UP; // Up
+				case 1: return MOTOA1000_DOWN; // Down
+				case 2: return MOTOA1000_LEFT; // Left
+				case 3: return MOTOA1000_RIGHT; // Right
+				case 7: return MOTOA1000_FIRE; // Y
+				case 8: return MOTOA1000_SOFT2; // Start
+				case 9: return MOTOA1000_SOFT1; // Select
+			}
+		}
+		if(motoIDEN)
+		{
+			switch(keycode)
+			{
+				case 0: return MOTOIDEN_UP; // Up
+				case 1: return MOTOIDEN_DOWN; // Down
+				case 2: return MOTOIDEN_LEFT; // Left
+				case 3: return MOTOIDEN_RIGHT; // Right
+				case 7: return MOTOIDEN_FIRE; // Y
+				case 8: return MOTOIDEN_SOFT2; // Start
+				case 9: return MOTOIDEN_SOFT1; // Select
 			}
 		}
 		if(nokiaKeyboard)
@@ -682,11 +705,22 @@ public class Mobile
 		{
 			switch (keycode)
 			{
-				case A1000_UP:    return Canvas.UP; // Up
-				case A1000_DOWN:  return Canvas.DOWN; // Down
-				case A1000_LEFT:  return Canvas.LEFT; // Left
-				case A1000_RIGHT: return Canvas.RIGHT; // Right
-				case A1000_FIRE:  return Canvas.FIRE; // Y
+				case MOTOA1000_UP:    return Canvas.UP; // Up
+				case MOTOA1000_DOWN:  return Canvas.DOWN; // Down
+				case MOTOA1000_LEFT:  return Canvas.LEFT; // Left
+				case MOTOA1000_RIGHT: return Canvas.RIGHT; // Right
+				case MOTOA1000_FIRE:  return Canvas.FIRE; // Y
+			}
+		}
+		if (motoIDEN)
+		{
+			switch (keycode)
+			{
+				case MOTOIDEN_UP:    return Canvas.UP; // Up
+				case MOTOIDEN_DOWN:  return Canvas.DOWN; // Down
+				case MOTOIDEN_LEFT:  return Canvas.LEFT; // Left
+				case MOTOIDEN_RIGHT: return Canvas.RIGHT; // Right
+				case MOTOIDEN_FIRE:  return Canvas.FIRE; // Y
 			}
 		}
 		if (nokiaKeyboard)
@@ -858,13 +892,26 @@ public class Mobile
 		{
 			switch (keycode)
 			{
-				case A1000_UP: return Canvas.UP; // Up
-				case A1000_DOWN: return Canvas.DOWN; // Down
-				case A1000_LEFT: return Canvas.LEFT; // Left
-				case A1000_RIGHT: return Canvas.RIGHT; // Right
-				case A1000_FIRE: return Canvas.FIRE; // Y
-				case A1000_SOFT1: return Canvas.KEY_SOFT_LEFT;
-				case A1000_SOFT2: return Canvas.KEY_SOFT_RIGHT;
+				case MOTOA1000_UP: return Canvas.UP; // Up
+				case MOTOA1000_DOWN: return Canvas.DOWN; // Down
+				case MOTOA1000_LEFT: return Canvas.LEFT; // Left
+				case MOTOA1000_RIGHT: return Canvas.RIGHT; // Right
+				case MOTOA1000_FIRE: return Canvas.FIRE; // Y
+				case MOTOA1000_SOFT1: return Canvas.KEY_SOFT_LEFT;
+				case MOTOA1000_SOFT2: return Canvas.KEY_SOFT_RIGHT;
+			}
+		}
+		if (motoIDEN)
+		{
+			switch (keycode)
+			{
+				case MOTOIDEN_UP: return Canvas.UP; // Up
+				case MOTOIDEN_DOWN: return Canvas.DOWN; // Down
+				case MOTOIDEN_LEFT: return Canvas.LEFT; // Left
+				case MOTOIDEN_RIGHT: return Canvas.RIGHT; // Right
+				case MOTOIDEN_FIRE: return Canvas.FIRE; // Y
+				case MOTOIDEN_SOFT1: return Canvas.KEY_SOFT_LEFT;
+				case MOTOIDEN_SOFT2: return Canvas.KEY_SOFT_RIGHT;
 			}
 		}
 		if (nokiaKeyboard)
@@ -1091,6 +1138,7 @@ public class Mobile
 		motoTriplets = false;
 		motoV8 = false;
 		motoA1000 = false;
+		motoIDEN = false;
 		nokiaKeyboard = false;
 		sagem = false;
 		siemens = false;
@@ -1102,6 +1150,7 @@ public class Mobile
 		if(phone.equals("MotoTriplets"))  { motoTriplets = true;}
 		if(phone.equals("MotoV8"))        { motoV8 = true;}
 		if(phone.equals("MotoA1000"))     { motoA1000 = true;}
+		if(phone.equals("MotoiDEN"))      { motoIDEN = true;}
 		if(phone.equals("NokiaKeyboard")) { nokiaKeyboard = true;}
 		if(phone.equals("Sagem"))         { sagem = true;}
 		if(phone.equals("Siemens"))       { siemens = true;}

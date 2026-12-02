@@ -128,12 +128,13 @@ Alternatively it can be launched from the command line with the following argume
   - `3  -> Motorola Triplets`
   - `4  -> Motorola V8`
   - `5  -> Motorola A1000`
-  - `6  -> Nokia Keyboard`
-  - `7  -> Sagem`
-  - `8  -> Siemens`
-  - `9 -> SKT`
-  - `10 -> KDDI`
-  - `11 -> BlackBerry 8xxx/9xxx`
+  - `6  -> Motorola iDEN`
+  - `7  -> Nokia Keyboard`
+  - `8  -> Sagem`
+  - `9  -> Siemens`
+  - `10 -> SKT`
+  - `11 -> KDDI`
+  - `12 -> BlackBerry 8xxx/9xxx`
 - `framerate` :arrow_right: `sets the maximum FPS applications are allowed to run at.` 
   - Can be any value, although '10' to '60' is the expected ballpark
 - `dojaversion` :arrow_right: `sets the DoJa/Star profile for the I-Appli to use.` These can be:

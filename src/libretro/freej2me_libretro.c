@@ -354,18 +354,19 @@ static void check_variables()
 	var.key = "freej2me_phone";
 	if (Environ(RETRO_ENVIRONMENT_GET_VARIABLE, &var) && var.value)
 	{
-		if (!strcmp(var.value, "Default"))                 { phoneType = 0; }
-		else if (!strcmp(var.value, "LG"))                 { phoneType = 1; }
-		else if (!strcmp(var.value, "Motorola/SoftBank"))  { phoneType = 2; }
-		else if (!strcmp(var.value, "Motorola Triplets"))  { phoneType = 3; }
-		else if (!strcmp(var.value, "Motorola V8"))        { phoneType = 4; }
-		else if (!strcmp(var.value, "Motorola A1000"))     { phoneType = 5; }
-		else if (!strcmp(var.value, "Nokia Full Keyboard")){ phoneType = 6; }
-		else if (!strcmp(var.value, "Sagem"))              { phoneType = 7; }
-		else if (!strcmp(var.value, "Siemens"))            { phoneType = 8; }
-		else if (!strcmp(var.value, "SKT"))                { phoneType = 9; }
-		else if (!strcmp(var.value, "KDDI"))               { phoneType = 10; }
-		else if (!strcmp(var.value, "BlackBerry89"))       { phoneType = 11; }
+		if (!strcmp(var.value, "Default"))                  { phoneType = 0; }
+		else if (!strcmp(var.value, "LG"))                  { phoneType = 1; }
+		else if (!strcmp(var.value, "Motorola/SoftBank"))   { phoneType = 2; }
+		else if (!strcmp(var.value, "Motorola Triplets"))   { phoneType = 3; }
+		else if (!strcmp(var.value, "Motorola V8"))         { phoneType = 4; }
+		else if (!strcmp(var.value, "Motorola A1000"))      { phoneType = 5; }
+		else if (!strcmp(var.value, "Motorola iDEN"))       { phoneType = 6; }
+		else if (!strcmp(var.value, "Nokia Full Keyboard")) { phoneType = 7; }
+		else if (!strcmp(var.value, "Sagem"))               { phoneType = 8; }
+		else if (!strcmp(var.value, "Siemens"))             { phoneType = 9; }
+		else if (!strcmp(var.value, "SKT"))                 { phoneType = 10; }
+		else if (!strcmp(var.value, "KDDI"))                { phoneType = 11; }
+		else if (!strcmp(var.value, "BlackBerry89"))        { phoneType = 12; }
 	}
 
 	var.key = "freej2me_backlightcolor";
