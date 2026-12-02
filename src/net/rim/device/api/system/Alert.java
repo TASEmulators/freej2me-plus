@@ -115,6 +115,7 @@ public final class Alert
 		}
 		catch (MediaException e) 
 		{
+		Mobile.log(Mobile.LOG_WARNING, Alert.class.getPackage().getName() + "." + Alert.class.getSimpleName() + ": " + "Failed to play MIDI:" + e.getMessage());
 		e.printStackTrace();
 		}
 		return ALERT_OK;
