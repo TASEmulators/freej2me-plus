@@ -66,7 +66,7 @@ public class MidiPlayer {
 	  }
 	  catch (Exception e)
 	  {
-		// TODO Auto-generated catch block
+		Mobile.log(Mobile.LOG_WARNING, MidiPlayer.class.getPackage().getName() + "." + MidiPlayer.class.getSimpleName() + ": " + "Failed to play MIDI:" + e.getMessage());
 		e.printStackTrace();
 	  }
 
