@@ -152,7 +152,7 @@ public class ScratchPadConnection implements javax.microedition.io.StreamConnect
 				if (pos >= prevRegionsSize) { pos -= prevRegionsSize; }
 			}
 
-			if(parsedName.length < 2 || parsedName[1].split(",").length < 2) { length = scratchPadData.length-pos-1; }
+			if(parsedName.length < 2 || parsedName[1].split(",").length < 2) { length = scratchPadData.length - pos; }
 			else { length = Integer.parseInt(parsedName[1].split(",")[1].replace("length=", "")); }
 
 			if(pos >= scratchPadData.length) { throw new EOFException("Cannot read out of bounds. Pos:" + pos + " len:" + scratchPadData.length); }
@@ -207,7 +207,7 @@ public class ScratchPadConnection implements javax.microedition.io.StreamConnect
 				if (pos >= prevRegionsSize) { pos -= prevRegionsSize; }
 			}
 
-			if(parsedName.length < 2 || parsedName[1].split(",").length < 2) { length = scratchPadData.length-pos-1; }
+			if(parsedName.length < 2 || parsedName[1].split(",").length < 2) { length = scratchPadData.length - pos; }
 			else { length = Integer.parseInt(parsedName[1].split(",")[1].replace("length=", "")); }
 
 			return new ScratchPadOutputStream(scratchPadData, pos, length, spIndex);
