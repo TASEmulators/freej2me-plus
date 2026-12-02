@@ -95,7 +95,7 @@ public class MidiPlayer {
 		 }
 		 catch (MediaException e)
 		 {
-			// TODO Auto-generated catch block
+			Mobile.log(Mobile.LOG_WARNING, MidiPlayer.class.getPackage().getName() + "." + MidiPlayer.class.getSimpleName() + ": " + "Failed to play Effect:" + e.getMessage());
 			e.printStackTrace();
 		 }
 
