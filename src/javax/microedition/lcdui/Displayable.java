@@ -272,20 +272,27 @@ public abstract class Displayable
 
 	protected String renderScreen(int x, int y, int width, int height) { return null; } // Also inherited by Form, List, etc.
 
-	protected void doCommand(int index)
+	protected boolean doCommand(int index)
 	{
 		if(index>=0 && commands.size()>index)
 		{
+			Command cmd = commands.get(index);
 			if(commandlistener!=null)
 			{
-				commandlistener.commandAction(commands.get(index), this);
+				commandlistener.commandAction(cmd, this);
 				_invalidate();
 			}
+
+			// Only return that the command was handled if its type isn't SCREEN
+			// or ITEM, because these are app-defined.
+			return cmd.getCommandType() != Command.SCREEN && cmd.getCommandType() != Command.ITEM;
 		}
+		return false;
 	}
 
-	public void doLeftCommand()
+	public boolean doLeftCommand()
 	{
+		boolean handled = true;
 		if(commands.size()>2 && !listCommands)
 		{
 			listCommands = true;
@@ -293,22 +300,26 @@ public abstract class Displayable
 		}
 		else if(commands.size()>2 && listCommands)
 		{
-			doCommand(currentCommand);
+			handled = doCommand(currentCommand);
 			listCommands = false;
 		}
 		else if(commands.size()>0 && commands.size()<=2)
 		{
-			doCommand(getLeftCommandIndex());
+			handled = doCommand(getLeftCommandIndex());
 			currentCommand = 0;
 		}
+
+		return handled;
 	}
 
-	public void doRightCommand()
+	public boolean doRightCommand()
 	{
+		boolean handled = true;
 		if(commands.size() == 2)
 		{
-			doCommand(getRightCommandIndex());
+			handled = doCommand(getRightCommandIndex());
 			currentCommand = 0;
+			return handled;
 		}
 		else if(commands.size() > 2)
 		{
@@ -319,14 +330,15 @@ public abstract class Displayable
 					if(listCommands)
 					{
 						listCommands = false;
-						return;
+						return handled;
 					}
-					doCommand(i);
+					handled = doCommand(i);
 					currentCommand = 0;
-					return;
+					return handled;
 				}
 			}
 		}
+		return false;
 	}
 
 	public boolean hasBackCommand()

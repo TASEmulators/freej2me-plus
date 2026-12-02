@@ -114,47 +114,51 @@ public class LCDUIRenderer
 		graphics.setAlphaRGB((baseAlpha << 24) | Mobile.lcduiTextColor);
 		if (commands == null || commands.isEmpty()) { return; }
 
-		int size = commands.size();
-		if (size == 1)
+		synchronized(commands)
 		{
-			int textCenter = (graphics.getGraphics2D().getFontMetrics().stringWidth(commands.get(0).getLabel())) >> 1;
-			graphics.drawString(commands.get(0).getLabel(),
-				(threeItems ? (width / 6) : (width >> 2)) - textCenter, startY, Graphics.TOP | Graphics.LEFT);
-			if (status != null)
+			int size = commands.size();
+			
+			if (size == 1)
 			{
-				textCenter = (graphics.getGraphics2D().getFontMetrics().stringWidth(status)) >> 1;
-				graphics.drawString(status != null ? status : "", (3 * (width >> 2)) - textCenter, startY, Graphics.TOP | Graphics.LEFT);
+				int textCenter = (graphics.getGraphics2D().getFontMetrics().stringWidth(commands.get(0).getLabel())) >> 1;
+				graphics.drawString(commands.get(0).getLabel(),
+					(threeItems ? (width / 6) : (width >> 2)) - textCenter, startY, Graphics.TOP | Graphics.LEFT);
+				if (status != null)
+				{
+					textCenter = (graphics.getGraphics2D().getFontMetrics().stringWidth(status)) >> 1;
+					graphics.drawString(status != null ? status : "", (3 * (width >> 2)) - textCenter, startY, Graphics.TOP | Graphics.LEFT);
+				}
 			}
-		}
-		else if (size == 2)
-		{
-			int textCenter = (graphics.getGraphics2D().getFontMetrics().stringWidth(commands.get(0).getLabel())) >> 1;
-			graphics.drawString(commands.get(0).getLabel(),
-				(threeItems ? (width / 6) : (width >> 2)) - textCenter, startY, Graphics.TOP | Graphics.LEFT);
-
-			textCenter = (graphics.getGraphics2D().getFontMetrics().stringWidth(commands.get(1).getLabel())) >> 1;
-			graphics.drawString(commands.get(1).getLabel(),
-				(threeItems ? (5 * width / 6) : (3 * width >> 2)) + textCenter, startY, Graphics.TOP | Graphics.RIGHT);
-
-			if (status != null && itemCommand == null)
+			else if (size == 2)
 			{
-				graphics.drawString(status != null ? status : "", width >> 1, startY, Graphics.TOP | Graphics.HCENTER);
+				int textCenter = (graphics.getGraphics2D().getFontMetrics().stringWidth(commands.get(0).getLabel())) >> 1;
+				graphics.drawString(commands.get(0).getLabel(),
+					(threeItems ? (width / 6) : (width >> 2)) - textCenter, startY, Graphics.TOP | Graphics.LEFT);
+	
+				textCenter = (graphics.getGraphics2D().getFontMetrics().stringWidth(commands.get(1).getLabel())) >> 1;
+				graphics.drawString(commands.get(1).getLabel(),
+					(threeItems ? (5 * width / 6) : (3 * width >> 2)) + textCenter, startY, Graphics.TOP | Graphics.RIGHT);
+	
+				if (status != null && itemCommand == null)
+				{
+					graphics.drawString(status != null ? status : "", width >> 1, startY, Graphics.TOP | Graphics.HCENTER);
+				}
 			}
-		}
-		else
-		{
-			// Options view, opens the command list.
-			int textCenter = (graphics.getGraphics2D().getFontMetrics().stringWidth("Options")) >> 1;
-			graphics.drawString("Options",
-				(threeItems ? (width / 6) : (width >> 2)) - textCenter, startY, Graphics.TOP | Graphics.LEFT);
-
-			textCenter = (graphics.getGraphics2D().getFontMetrics().stringWidth("Back")) >> 1;
-			graphics.drawString("Back",
-				(threeItems ? (5 * width / 6) : (3 * (width >> 2))) + textCenter, startY, Graphics.TOP | Graphics.RIGHT);
-
-			if (status != null && itemCommand == null)
+			else
 			{
-				graphics.drawString(status != null ? status : "", width >> 1, startY, Graphics.TOP | Graphics.HCENTER);
+				// Options view, opens the command list.
+				int textCenter = (graphics.getGraphics2D().getFontMetrics().stringWidth("Options")) >> 1;
+				graphics.drawString("Options",
+					(threeItems ? (width / 6) : (width >> 2)) - textCenter, startY, Graphics.TOP | Graphics.LEFT);
+	
+				textCenter = (graphics.getGraphics2D().getFontMetrics().stringWidth("Back")) >> 1;
+				graphics.drawString("Back",
+					(threeItems ? (5 * width / 6) : (3 * (width >> 2))) + textCenter, startY, Graphics.TOP | Graphics.RIGHT);
+	
+				if (status != null && itemCommand == null)
+				{
+					graphics.drawString(status != null ? status : "", width >> 1, startY, Graphics.TOP | Graphics.HCENTER);
+				}
 			}
 		}
 

@@ -637,14 +637,12 @@ public class MobilePlatform
 				else if (key == Canvas.KEY_SOFT_LEFT) // Left and Right soft commands do not need an explicit invalidate call
 				{
 					showCommandBar();
-					displayable.doLeftCommand();
-					return true;
+					return displayable.doLeftCommand();
 				}
 				else if (key == Canvas.KEY_SOFT_RIGHT)
 				{
 					showCommandBar();
-					displayable.doRightCommand();
-					return true;
+					return displayable.doRightCommand();
 				}
 			}
 			else
@@ -655,14 +653,12 @@ public class MobilePlatform
 					if (key == Canvas.KEY_SOFT_LEFT)
 					{
 						showCommandBar();
-						displayable.doLeftCommand();
-						return false;
+						return displayable.doLeftCommand();
 					}
 					else if (key == Canvas.KEY_SOFT_RIGHT)
 					{
 						showCommandBar();
-						displayable.doRightCommand();
-						return false;
+						return displayable.doRightCommand();
 					}
 				}
 			}
