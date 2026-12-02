@@ -105,19 +105,19 @@ public final class Alert
 		ByteArrayInputStream midi = new ByteArrayInputStream(tune);
 		try 
 		{
-		player = Manager.createPlayer(midi, "audio/midi");
-		player.prefetch();
-		player.start();
+			player = Manager.createPlayer(midi, "audio/midi");
+			player.prefetch();
+			player.start();
 		} 
 		catch (IOException e) 
 		{
-		Mobile.log(Mobile.LOG_WARNING, Alert.class.getPackage().getName() + "." + Alert.class.getSimpleName() + ": " + "Failed to play MIDI:" + e.getMessage());
-		e.printStackTrace();
+			Mobile.log(Mobile.LOG_WARNING, Alert.class.getPackage().getName() + "." + Alert.class.getSimpleName() + ": " + "Failed to play MIDI:" + e.getMessage());
+			e.printStackTrace();
 		}
 		catch (MediaException e) 
 		{
-		Mobile.log(Mobile.LOG_WARNING, Alert.class.getPackage().getName() + "." + Alert.class.getSimpleName() + ": " + "Failed to play MIDI:" + e.getMessage());
-		e.printStackTrace();
+			Mobile.log(Mobile.LOG_WARNING, Alert.class.getPackage().getName() + "." + Alert.class.getSimpleName() + ": " + "Failed to play MIDI:" + e.getMessage());
+			e.printStackTrace();
 		}
 		return ALERT_OK;
 	}
