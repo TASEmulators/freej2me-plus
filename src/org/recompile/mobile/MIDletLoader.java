@@ -866,10 +866,12 @@ public class MIDletLoader extends URLClassLoader
         	return super.getResourceAsStream(path);
         }
 
-		if(resource.startsWith("file://")) 
+		int pathIdx = resource.indexOf("file:/");
+		if (pathIdx != -1)
 		{
-			resource = resource.substring(5);
+   			resource = resource.substring(pathIdx + "file:/".length());
 		}
+
 		
 		
 		boolean isSiemens = false;
