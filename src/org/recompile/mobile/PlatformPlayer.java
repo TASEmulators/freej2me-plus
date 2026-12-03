@@ -56,6 +56,8 @@ import javax.microedition.media.decoders.SMAFDecoder;
 import javax.microedition.media.decoders.MLDDecoder;
 /* Ericsson Melody support */
 import javax.microedition.media.decoders.EMSMelodyDecoder;
+/* AMR-NB support */
+import javax.microedition.media.decoders.amr.AMRNBDecoder;
 
 /* Import all supported player implementations. */
 import org.recompile.mobile.players.*;
@@ -221,10 +223,9 @@ public class PlatformPlayer implements Player
 					}
 					else if(data.length >= 6 && data[0] == '#' && data[1] == '!' && data[2] == 'A' && data[3] == 'M' && data[4] == 'R' && data[5] == '\n')
 					{
-						Mobile.log(Mobile.LOG_ERROR, PlatformPlayer.class.getPackage().getName() + "." + PlatformPlayer.class.getSimpleName() + ": " + "Format is AMR-NB! (not supported yet)");
-						contentType = "audio/amr (stub)";
-						player = new BasicPlayer();
-						disableControls = true;
+						Mobile.log(Mobile.LOG_DEBUG, PlatformPlayer.class.getPackage().getName() + "." + PlatformPlayer.class.getSimpleName() + ": " + "Format is AMR-NB!");
+						contentType = "audio/amr";
+						player = new WAVPlayer(AMRNBDecoder.decode(data));
 					}
 					else if(data.length >= 9 && data[0] == '#' && data[1] == '!' && data[2] == 'A' && data[3] == 'M' && data[4] == 'R' && data[5] == '-' && data[6] == 'W' && data[7] == 'B' && data[8] == '\n')
 					{
