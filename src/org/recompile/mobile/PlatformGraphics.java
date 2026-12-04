@@ -229,9 +229,10 @@ public abstract class PlatformGraphics implements DirectGraphics,
 	{
 		if(contextDisposed) { throw new UIException(UIException.ILLEGAL_STATE, "This graphics context has been disposed"); }
 
+		int tmpColor = color;
 		setColor(dojaClearColor);
 		fillRect(x, y, width, height);
-		setColor(color);
+		setColor(tmpColor);
 	}
 
 	public void copyArea(int x_src, int y_src, int width, int height, int x_dest, int y_dest, int anchor)
@@ -637,7 +638,7 @@ public abstract class PlatformGraphics implements DirectGraphics,
 		{
 			// Paint the pixel if the stroke style is dotted and the current position matches, or if it's just plain solid
 			if(x1 >= clipX && x1 < clipWidth && y1 >= clipY && y1 < clipHeight &&
-			((strokeStyle == DOTTED && curPixel % 4 <= 1) || strokeStyle == SOLID))
+			((strokeStyle == DOTTED && (curPixel & 3) <= 1) || strokeStyle == SOLID))
 			{
 				if(!Mobile.isDoJa && getAlphaComponent() == 255) { canvasData[y1*canvasWidth+x1] = color; }
 				else
@@ -740,7 +741,7 @@ public abstract class PlatformGraphics implements DirectGraphics,
 				lastFillY = fillY;
 
 				if ((fillX >= clipX && fillX < clipWidth && fillY >= clipY && fillY < clipHeight) &&
-					((strokeStyle == DOTTED && curPixel % 4 <= 1) || strokeStyle == SOLID))
+					((strokeStyle == DOTTED && (curPixel & 3) <= 1) || strokeStyle == SOLID))
 				{
 					if (isOpaque)
 					{
@@ -785,8 +786,8 @@ public abstract class PlatformGraphics implements DirectGraphics,
 			{
 				// Paint the pixel if the border style is dotted and the current position matches, or if it's plain solid
 				if((x+i) >= clipX && (y+j) >= clipY && (x+i) < clipWidth && (y+j) < clipHeight &&
-				((strokeStyle == DOTTED && ((j == 0 && i % 4 <= 1) || (i == 0 && j % 4 <= 1) ||
-				(j == height-1 && i % 4 <= 1) || (i == width-1 && j % 4 <= 1)))
+				((strokeStyle == DOTTED && ((j == 0 && (i & 3) <= 1) || (i == 0 && (j & 3) <= 1) ||
+				(j == height-1 && (i & 3) <= 1) || (i == width-1 && (j & 3) <= 1)))
 				|| strokeStyle == SOLID))
 				{
 					if(isOpaque) { canvasData[((y + j) * canvasWidth) + (x + i)] = color; }
@@ -812,17 +813,17 @@ public abstract class PlatformGraphics implements DirectGraphics,
 		arcHeight = Math.abs(arcHeight);
 
 		// We'll be doing only even arc widths and heights, otherwise the borders will look off (java's Graphics allow odd width/heights though)
-		if(arcWidth  %2 != 0) { arcWidth++; }
-		if(arcHeight %2 != 0) { arcHeight++; }
+		if((arcWidth  & 1) != 0) { arcWidth++; }
+		if((arcHeight & 1) != 0) { arcHeight++; }
 
 		if(arcWidth >= width) { arcWidth = width-1; }
 		if(arcHeight >= height) { arcHeight = height-1; }
 
 		// Fill the main rectangle area
-		drawLine(x + (arcWidth/2)+1, y, x+width-(arcWidth/2)-2, y); // Top line
-		drawLine(x + (arcWidth/2)+1, y+height, x+width-(arcWidth/2)-2, y+height); // Bottom line
-		drawLine(x, y+(arcHeight/2)+1, x, y+height-(arcHeight/2)-2); // Left line
-		drawLine(x+width, y+(arcHeight/2)+1, x+width, y+height-(arcHeight/2)-2); // Right line
+		drawLine(x + (arcWidth>>1)+1, y, x+width-(arcWidth>>1)-2, y); // Top line
+		drawLine(x + (arcWidth>>1)+1, y+height, x+width-(arcWidth>>1)-2, y+height); // Bottom line
+		drawLine(x, y+(arcHeight>>1)+1, x, y+height-(arcHeight>>1)-2); // Left line
+		drawLine(x+width, y+(arcHeight>>1)+1, x+width, y+height-(arcHeight>>1)-2); // Right line
 
 		// Fill rounded corners
 		drawArc(x, y + 1, arcWidth, arcHeight - 1, 90, 90); // Top-left corner
@@ -911,7 +912,7 @@ public abstract class PlatformGraphics implements DirectGraphics,
 
 			y += ascent;
 
-			if((anchor & Graphics.VCENTER)>0) { y = y+height/2; }
+			if((anchor & Graphics.VCENTER)>0) { y = y+(height>>1); }
 			if((anchor & Graphics.BOTTOM)>0) { y = y-height; }
 			if((anchor & Graphics.BASELINE)>0) { y = y-ascent; }
 
@@ -1105,7 +1106,7 @@ public abstract class PlatformGraphics implements DirectGraphics,
 		if (isOpaque)
 		{
 			int rowEnd = dstRow + width;
-			for (int idx = dstRow; idx < rowEnd; idx++) { canvasData[idx] = color; }
+			java.util.Arrays.fill(canvasData, dstRow, dstRow + width, color);
 
 			int nextRow = dstRow + canvasWidth;
 			for (int j = 1; j < height; j++)
@@ -1146,16 +1147,16 @@ public abstract class PlatformGraphics implements DirectGraphics,
 
 		// We'll be doing only even arc widths and heights, otherwise the borders
 		// will look off (java's Graphics allow odd width/heights though)
-		if(arcWidth  %2 != 0) { arcWidth++; }
-		if(arcHeight %2 != 0) { arcHeight++; }
+		if((arcWidth  & 1) != 0) { arcWidth++; }
+		if((arcHeight & 1) != 0) { arcHeight++; }
 
 		if(arcWidth >= width) { arcWidth = width-1; }
 		if(arcHeight >= height) { arcHeight = height-1; }
 
 		// Fill the main rectangle area
-		fillRect(x + (arcWidth/2)+1, y, width - arcWidth - 2, height); // Middle part
-		fillRect(x, y + (arcHeight/2)+1, (arcWidth/2)+1, height - arcHeight - 2); // Left Side part
-		fillRect(x + (width - (arcWidth/2))-1, y + (arcHeight/2)+1, (arcWidth/2)+1, height - arcHeight - 2); // Right Side part
+		fillRect(x + (arcWidth>>1)+1, y, width - arcWidth - 2, height); // Middle part
+		fillRect(x, y + (arcHeight>>1)+1, (arcWidth>>1)+1, height - arcHeight - 2); // Left Side part
+		fillRect(x + (width - (arcWidth>>1))-1, y + (arcHeight>>1)+1, (arcWidth>>1)+1, height - arcHeight - 2); // Right Side part
 
 		// Fill rounded corners
 		fillArc(x, y, arcWidth, arcHeight, 90, 90); // Top-left corner
@@ -1398,7 +1399,7 @@ public abstract class PlatformGraphics implements DirectGraphics,
 						if (bit < 0)
 							bit = 7;
 					}
-					bit -= (scanlength - width) % 8;
+					bit -= ((scanlength - width) & 7);
 					if (bit < 0)
 						bit = 8 + bit;
 				}
@@ -3309,7 +3310,7 @@ public abstract class PlatformGraphics implements DirectGraphics,
 	// All math below here uses a factor of 65536, same as shifting by 16 bits
 	protected static final int fastToRadians(int angdeg) { return angdeg * 1144; }
 
-	protected static final int fpCos(int angle) { return (int)(Math.cos(angle / 65536.0f) * 65536); }
+	protected static final int fpCos(int angle) { return (int)(Math.cos(angle * 0.0000152587890625) * 65536); }
 
-	protected static final int fpSin(int angle) { return (int)(Math.sin(angle / 65536.0f) * 65536); }
+	protected static final int fpSin(int angle) { return (int)(Math.sin(angle * 0.0000152587890625) * 65536); }
 }
