@@ -1231,8 +1231,18 @@ public abstract class PlatformGraphics implements DirectGraphics,
 	{
 		if(contextDisposed) { throw new UIException(UIException.ILLEGAL_STATE, "This graphics context has been disposed"); }
 
-		if(!Mobile.isDoJa) { gc.setClip(x, y, width, height); }
-		else { gc.setClip(x-getTranslateX(), y-getTranslateY(), width, height); }
+		// DoJa's clip is stored untranslated
+		if(Mobile.isDoJa)
+		{
+			x -= getTranslateX();
+			y -= getTranslateY();
+		}
+
+		gc.setClip(x, y, width, height);
+		clipX = x;
+		clipY = y;
+		clipWidth = width;
+		clipHeight = height;
 	}
 
 	public void clipRect(int x, int y, int width, int height)
@@ -1240,19 +1250,30 @@ public abstract class PlatformGraphics implements DirectGraphics,
 		if(contextDisposed) { throw new UIException(UIException.ILLEGAL_STATE, "This graphics context has been disposed"); }
 
 		gc.clipRect(x, y, width, height);
+
+		x += translateX;
+		y += translateY;
+	
+		final int newX = Math.max(clipX, x);
+		final int newY = Math.max(clipY, y);
+		clipWidth  = Math.min(clipX + clipWidth,  x + width)  - newX;
+		clipHeight = Math.min(clipY + clipHeight, y + height) - newY;
+		clipX = newX;
+		clipY = newY;
 	}
 
 	public int getTranslateX() { return translateX; }
 
 	public int getTranslateY() { return translateY; }
 
-	public int getClipHeight() { return gc.getClipBounds().height; }
+	public int getClipHeight() { return clipHeight; }
+	
+	public int getClipWidth()  { return clipWidth; }
 
-	public int getClipWidth() { return gc.getClipBounds().width; }
-
-	public int getClipX() { return gc.getClipBounds().x; }
-
-	public int getClipY() { return gc.getClipBounds().y; }
+	// These are user-space coordinates, and Graphics2D's clip moves with translation
+	public int getClipX()      { return clipX - translateX; }
+	
+	public int getClipY()      { return clipY - translateY; }
 
 	public void translate(int x, int y)
 	{
