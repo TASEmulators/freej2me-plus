@@ -44,13 +44,9 @@ public abstract class PhraseTrackBase
 	protected Player player;
 	protected PhraseTrackListener listener;
 
-	protected PhraseTrack phraseSyncMaster;
-	protected com.j_phone.amuse.PhraseTrack jPhoneSyncMaster;
-	protected com.vodafone.v10.sound.SoundTrack vodafoneSyncMaster;
+	protected PhraseTrackBase phraseSyncMaster;
 
-	protected List<PhraseTrack> slavePhrases = new ArrayList<PhraseTrack>();
-	protected List<com.j_phone.amuse.PhraseTrack> slaveJPhonePhrases = new ArrayList<com.j_phone.amuse.PhraseTrack>();
-	protected List<com.vodafone.v10.sound.SoundTrack> slaveVodafonePhrases = new ArrayList<com.vodafone.v10.sound.SoundTrack>();
+	protected List<PhraseTrackBase> slavePhrases = new ArrayList<PhraseTrackBase>();
 
 	private int volume = 100, panpot = 64;
 
@@ -69,7 +65,7 @@ public abstract class PhraseTrackBase
 
 		// Armored Core 3 sets an already playing player to play again.
 		if(player.getState() >= Player.STARTED) { player.stop(); }
-		
+
 		player.setLoopCount(loop);
 		player.setMediaTime(0); // Play starts from the beginning of the track
 		((PlatformPlayer)player).setPhraseListener(listener);
@@ -78,9 +74,7 @@ public abstract class PhraseTrackBase
 		((PlatformPlayer.volumeControl)player.getControl("VolumeControl")).setLevel(volume);
 
 		// Play any currently set slave phrases
-		for(int i = 0; i < slavePhrases.size(); i++)         { slavePhrases.get(i).play(loop); }
-		for(int i = 0; i < slaveJPhonePhrases.size(); i++)   { slaveJPhonePhrases.get(i).play(loop); }
-		for(int i = 0; i < slaveVodafonePhrases.size(); i++) { slaveVodafonePhrases.get(i).play(loop); }
+		for(int i = 0; i < slavePhrases.size(); i++) { slavePhrases.get(i).play(loop); }
 		paused = false;
 	}
 
@@ -93,9 +87,7 @@ public abstract class PhraseTrackBase
 		paused = false;
 
 		// Stop any currently set slave phrases
-		for(int i = 0; i < slavePhrases.size(); i++)         { slavePhrases.get(i).stop(); }
-		for(int i = 0; i < slaveJPhonePhrases.size(); i++)   { slaveJPhonePhrases.get(i).stop(); }
-		for(int i = 0; i < slaveVodafonePhrases.size(); i++) { slaveVodafonePhrases.get(i).stop(); }
+		for(int i = 0; i < slavePhrases.size(); i++) { slavePhrases.get(i).stop(); }
 	}
 
 	public void pause()
@@ -106,9 +98,7 @@ public abstract class PhraseTrackBase
 		paused = true;
 
 		// Pause any currently set slave phrases
-		for(int i = 0; i < slavePhrases.size(); i++)         { slavePhrases.get(i).pause(); }
-		for(int i = 0; i < slaveJPhonePhrases.size(); i++)   { slaveJPhonePhrases.get(i).pause(); }
-		for(int i = 0; i < slaveVodafonePhrases.size(); i++) { slaveVodafonePhrases.get(i).pause(); }
+		for(int i = 0; i < slavePhrases.size(); i++) { slavePhrases.get(i).pause(); }
 	}
 
 	public void resume()
@@ -122,9 +112,7 @@ public abstract class PhraseTrackBase
 		paused = false;
 
 		// Resume any currently set slave phrases
-		for(int i = 0; i < slavePhrases.size(); i++)         { slavePhrases.get(i).resume(); }
-		for(int i = 0; i < slaveJPhonePhrases.size(); i++)   { slaveJPhonePhrases.get(i).resume(); }
-		for(int i = 0; i < slaveVodafonePhrases.size(); i++) { slaveVodafonePhrases.get(i).resume(); }
+		for(int i = 0; i < slavePhrases.size(); i++) { slavePhrases.get(i).resume(); }
 	}
 
 	public int getState()
@@ -141,6 +129,7 @@ public abstract class PhraseTrackBase
 
 		volume = value;
 		if(player != null) { ((PlatformPlayer.volumeControl)player.getControl("VolumeControl")).setLevel(volume); }
+		for(int i = 0; i < slavePhrases.size(); i++) { slavePhrases.get(i).setVolume(value); }
 	}
 
 	public int getVolume() { return volume; }
@@ -151,6 +140,7 @@ public abstract class PhraseTrackBase
 
 		panpot = value;
 		if(player != null) { ((PlatformPlayer.volumeControl)player.getControl("VolumeControl")).setPanpot(panpot); }
+		for(int i = 0; i < slavePhrases.size(); i++) { slavePhrases.get(i).setPanpot(value); }
 	}
 
 	public int getPanpot() { return panpot; }
@@ -158,6 +148,7 @@ public abstract class PhraseTrackBase
 	public void mute(boolean mute)
 	{
 		if(player != null) { ((PlatformPlayer.volumeControl)player.getControl("VolumeControl")).setMute(mute); }
+		for(int i = 0; i < slavePhrases.size(); i++) { slavePhrases.get(i).mute(mute); }
 	}
 
 	public boolean isMute()
@@ -221,30 +212,20 @@ public abstract class PhraseTrackBase
 	}
 
 
-	public void setPhraseSyncMaster(PhraseTrack master)
+	// These are called by external classes and help with playback sync
+	public void setPhraseSyncMaster(PhraseTrackBase master)
 	{
 		if(getState() == PLAYING || phraseSyncMaster != null || !slavePhrases.isEmpty()) { return; }
 		phraseSyncMaster = master;
 	}
 
-	public void setJPhoneSyncMaster(com.j_phone.amuse.PhraseTrack master)
-	{
-		if(getState() == PLAYING || jPhoneSyncMaster != null || !slaveJPhonePhrases.isEmpty()) { return; }
-		jPhoneSyncMaster = master;
-	}
+	public PhraseTrackBase getPhraseSyncMaster() { return phraseSyncMaster; }
 
-	public void setVodafoneSyncMaster(com.vodafone.v10.sound.SoundTrack master)
-	{
-		if(getState() == PLAYING || vodafoneSyncMaster != null || !slaveVodafonePhrases.isEmpty()) { return; }
-		vodafoneSyncMaster = master;
-	}
+	public void addSlavePhrase(PhraseTrackBase slave) { slavePhrases.add(slave); }
 
-	public PhraseTrack getPhraseSyncMaster() { return phraseSyncMaster; }
+	public void removeSlavePhrase(PhraseTrackBase slave) { slavePhrases.remove(slave); }
 
-	public com.j_phone.amuse.PhraseTrack getJPhoneSyncMaster() { return jPhoneSyncMaster; }
-
-	public com.vodafone.v10.sound.SoundTrack getVodafoneSyncMaster() { return vodafoneSyncMaster; }
-
+	
 	// J_Phone's extensions
 	public boolean isPlaying() { return getState() == PLAYING; }
 }

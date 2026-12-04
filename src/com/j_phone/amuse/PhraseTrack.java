@@ -16,71 +16,72 @@
 */
 package com.j_phone.amuse;
 
-public class PhraseTrack extends com.jblend.media.smaf.phrase.PhraseTrackBase
-{
+import com.jblend.media.smaf.phrase.PhraseTrackBase;
 
+public class PhraseTrack extends PhraseTrackBase
+{
 	private Phrase phrase;
 	private PhraseTrackListener listener;
 
-    public PhraseTrack(int id) { super(id); }
+	public PhraseTrack(int id) { super(id); }
 
-    public int getID() { return super.getID(); }
+	public int getID() { return super.getID(); }
 
 	public Phrase getPhrase() { return phrase; }
 
-    public int getState() { return super.getState(); }
+	public int getState() { return super.getState(); }
 
 	public void setPhrase(Phrase p) 
-    {
+	{
 		this.phrase = p;
 		super.setPhrase(phrase.getPhraseImpl());
 	}
 
 	public boolean isPlaying() { return super.getState() == PLAYING; }
 
-    public boolean isMute() { return super.isMute(); }
+	public boolean isMute() { return super.isMute(); }
 
 	public void setVolume(int value) { super.setVolume(value); }
 
-    public void mute(boolean mute) { super.mute(mute); }
+	public void mute(boolean mute) { super.mute(mute); }
 
-    public void setPanpot(int value) { super.setPanpot(value); }
+	public void setPanpot(int value) { super.setPanpot(value); }
 
 	public int getPanpot() { return super.getPanpot(); }
 
 	public void stop() { super.stop(); }
 
-    public void play() { play(1); }
+	public void play() { play(1); }
 
 	public void play(int loop) 
-    { 
-        super.setEventListener((com.jblend.media.smaf.phrase.PhraseTrackListener) listener);
-        super.play(loop); 
-    }
+	{ 
+		super.setEventListener((com.jblend.media.smaf.phrase.PhraseTrackListener) listener);
+		super.play(loop); 
+	}
 
-    public void pause() { super.pause(); }
+	public void pause() { super.pause(); }
 
-    public void resume() { super.resume(); }
+	public void resume() { super.resume(); }
 
 	public void removePhrase() 
-    { 
-        this.phrase = null; 
-        super.removePhrase();
-    }
+	{ 
+		this.phrase = null; 
+		super.removePhrase();
+	}
 
-    public PhraseTrack getSyncMaster() { return getJPhoneSyncMaster(); }
+	public PhraseTrack getSyncMaster() { return (PhraseTrack) getPhraseSyncMaster(); }
 
-    public void setSubjectTo(PhraseTrack master) 
+	public void setSubjectTo(PhraseTrack master) 
 	{ 
 		if(master != null) // Add sync relation
 		{
-			setJPhoneSyncMaster(master);
-			master.slaveJPhonePhrases.add(this);
+			setPhraseSyncMaster((PhraseTrackBase) master);
+			master.addSlavePhrase(this);
 		}
-		else if(getJPhoneSyncMaster() != null) // Clear sync relation
+		else // Clear sync relation
 		{
-			getJPhoneSyncMaster().slaveJPhonePhrases.remove(this);
-			setJPhoneSyncMaster(master);
+			getPhraseSyncMaster().removeSlavePhrase(this);
+			setPhraseSyncMaster(null);
 		}
 	}
 

@@ -22,19 +22,19 @@ public class PhraseTrack extends PhraseTrackBase
 
 	public Phrase getPhrase() { return phrase; }
 
-	public PhraseTrack getSyncMaster() { return getPhraseSyncMaster(); }
+	public PhraseTrack getSyncMaster() { return (PhraseTrack) getPhraseSyncMaster(); }
 
 	public void setSubjectTo(PhraseTrack master) 
 	{ 
 		if(master != null) // Add sync relation
 		{
-			setPhraseSyncMaster(master);
-			master.slavePhrases.add(this);
+			setPhraseSyncMaster((PhraseTrackBase) master);
+			master.addSlavePhrase(this);
 		}
 		else // Clear sync relation
 		{
-			getPhraseSyncMaster().slavePhrases.remove(this);
-			setPhraseSyncMaster(master);
+			getPhraseSyncMaster().removeSlavePhrase(this);
+			setPhraseSyncMaster(null);
 		}
 	}
 }

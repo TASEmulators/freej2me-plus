@@ -16,71 +16,72 @@
 */
 package com.vodafone.v10.sound;
 
-public class SoundTrack extends com.jblend.media.smaf.phrase.PhraseTrack 
-{ 
+import com.jblend.media.smaf.phrase.PhraseTrackBase;
 
+public class SoundTrack extends PhraseTrackBase
+{ 
 	private Sound sound;
 	private SoundTrackListener listener;
 
-    public SoundTrack(int id) { super(id); }
+	public SoundTrack(int id) { super(id); }
 
-    public int getID() { return super.getID(); }
+	public int getID() { return super.getID(); }
 
 	public Sound getSound() { return sound; }
 
-    public int getState() { return super.getState(); }
+	public int getState() { return super.getState(); }
 
 	public void setSound(Sound p) 
-    {
+	{
 		this.sound = p;
 		super.setPhrase(sound.getPhraseImpl());
 	}
 
 	public boolean isPlaying() { return super.getState() == PLAYING; }
 
-    public boolean isMute() { return super.isMute(); }
+	public boolean isMute() { return super.isMute(); }
 
 	public void setVolume(int value) { super.setVolume(value); }
 
-    public void mute(boolean mute) { super.mute(mute); }
+	public void mute(boolean mute) { super.mute(mute); }
 
-    public void setPanpot(int value) { super.setPanpot(value); }
+	public void setPanpot(int value) { super.setPanpot(value); }
 
 	public int getPanpot() { return super.getPanpot(); }
 
 	public void stop() { super.stop(); }
 
-    public void play() { play(1); }
+	public void play() { play(1); }
 
 	public void play(int loop) 
-    { 
-        super.setEventListener((com.jblend.media.smaf.phrase.PhraseTrackListener) listener);
-        super.play(loop); 
-    }
+	{ 
+		super.setEventListener((com.jblend.media.smaf.phrase.PhraseTrackListener) listener);
+		super.play(loop); 
+	}
 
-    public void pause() { super.pause(); }
+	public void pause() { super.pause(); }
 
-    public void resume() { super.resume(); }
+	public void resume() { super.resume(); }
 
 	public void removePhrase() 
-    { 
-        this.sound = null; 
-        super.removePhrase();
-    }
+	{ 
+		this.sound = null; 
+		super.removePhrase();
+	}
 
-    public SoundTrack getSyncMaster() { return getVodafoneSyncMaster(); }
-
-    public void setSubjectTo(SoundTrack master) 
+	public SoundTrack getSyncMaster() { return (SoundTrack) getPhraseSyncMaster(); }
+   
+	public void setSubjectTo(SoundTrack master) 
 	{ 
 		if(master != null) // Add sync relation
 		{
-			setVodafoneSyncMaster(master);
-			master.slaveVodafonePhrases.add(this);
+			setPhraseSyncMaster((PhraseTrackBase) master);
+			master.addSlavePhrase(this);
 		}
 		else // Clear sync relation
 		{
-			getVodafoneSyncMaster().slaveVodafonePhrases.remove(this);
-			setVodafoneSyncMaster(master);
+			getPhraseSyncMaster().removeSlavePhrase(this);
+			setPhraseSyncMaster(null);
 		}
 	}
 
