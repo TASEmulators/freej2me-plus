@@ -250,32 +250,50 @@ public abstract class PlatformGraphics implements DirectGraphics,
 			throw new IllegalArgumentException("Source area exceeds the bounds of the graphics object.");
 		}
 
-			/*
-			 * A neat trick here is that we don't need to check for types, as the copied
-			 * subregion will always have the same data type as the original canvas it
-			 * was copied from, be it INT_RGB, INT_ARGB, etc.
-			 */
-		final int[] subPixels = new int[width * height];
+		/*
+		 * A neat trick here is that we don't need to check for types, as the copied
+		 * subregion will always have the same data type as the original canvas it
+		 * was copied from, be it INT_RGB, INT_ARGB, etc.
+		 */
+		final int x0 = (x_dest < 0) ? -x_dest : 0;
+		final int x1 = Math.min(width, canvasWidth - x_dest);
+		if (x1 <= x0) { return; }
+		final int span = x1 - x0;
 
-		for (int j = 0; j < height; j++)
+		// Does the destination region overlap the source? If so, the direction
+		// that the rows are copied must be reversed as to not corrupt data.
+		final boolean reverseRows = (y_dest > y_src) &&
+			(y_dest < y_src + height) && (y_src < y_dest + height);
+			
+		int srcRow = (y_src * canvasWidth) + x_src + x0;
+		int dstRow = (y_dest * canvasWidth) + x_dest + x0;
+			
+		if (reverseRows)
 		{
-			for (int i = 0; i < width; i++)
+			srcRow += (height - 1) * canvasWidth;
+			dstRow += (height - 1) * canvasWidth;
+			for (int j = height - 1; j >= 0; j--)
 			{
-				subPixels[j * width + i] = canvasData[(y_src + j) * canvas.getWidth() + (x_src + i)];
+				final int dy = y_dest + j;
+				if (dy >= 0 && dy < canvasHeight)
+				{
+					System.arraycopy(canvasData, srcRow, canvasData, dstRow, span);
+				}
+				srcRow -= canvasWidth;
+				dstRow -= canvasWidth;
 			}
 		}
-
-		for (int j = 0; j < height; j++)
+		else
 		{
-			for (int i = 0; i < width; i++)
+			for (int j = 0; j < height; j++)
 			{
-				// The image data CAN go out of the destination bounds, we just can't draw it whenever it does.
-				if (x_dest + i >= 0 && y_dest + j >= 0 &&
-					x_dest + i < canvas.getWidth() &&
-					y_dest + j < canvas.getHeight())
+				final int dy = y_dest + j;
+				if (dy >= 0 && dy < canvasHeight)
 				{
-					canvasData[(y_dest + j) * canvas.getWidth() + (x_dest + i)] = subPixels[j * width + i];
+					System.arraycopy(canvasData, srcRow, canvasData, dstRow, span);
 				}
+				srcRow += canvasWidth;
+				dstRow += canvasWidth;
 			}
 		}
 	}
@@ -298,28 +316,47 @@ public abstract class PlatformGraphics implements DirectGraphics,
 		}
 
 		final int[] fbPixels = ((DataBufferInt) frameBuffer.getRaster().getDataBuffer()).getData();
+		final int fbWidth  = frameBuffer.getWidth();
+		final int fbHeight = frameBuffer.getHeight();
+			
+		final int x0 = (x_dest < 0) ? -x_dest : 0;
+		final int x1 = Math.min(width, fbWidth - x_dest);
+		if (x1 <= x0) { return; }
+		final int span = x1 - x0;
 
-		final int[] subPixels = new int[width * height];
-
-		for (int j = 0; j < height; j++)
+		// Same overlap guard as copyArea, because this has the same pitfalls.
+		final boolean reverseRows = (y_dest > y_src) &&
+			(y_dest < y_src + height) && (y_src < y_dest + height);
+			
+		int srcRow = (y_src * canvasWidth) + x_src + x0;
+		int dstRow = (y_dest * fbWidth) + x_dest + x0;
+			
+		if (reverseRows)
 		{
-			for (int i = 0; i < width; i++)
+			srcRow += (height - 1) * canvasWidth;
+			dstRow += (height - 1) * fbWidth;
+			for (int j = height - 1; j >= 0; j--)
 			{
-				subPixels[j * width + i] = canvasData[(y_src + j) * canvas.getWidth() + (x_src + i)];
+				final int dy = y_dest + j;
+				if (dy >= 0 && dy < fbHeight)
+				{
+					System.arraycopy(canvasData, srcRow, fbPixels, dstRow, span);
+				}
+				srcRow -= canvasWidth;
+				dstRow -= fbWidth;
 			}
 		}
-
-		for (int j = 0; j < height; j++)
+		else
 		{
-			for (int i = 0; i < width; i++)
+			for (int j = 0; j < height; j++)
 			{
-				// The image data CAN go out of the destination bounds, we just can't draw it whenever it does.
-				if (x_dest + i >= 0 && y_dest + j >= 0 &&
-					x_dest + i < frameBuffer.getWidth() &&
-					y_dest + j < frameBuffer.getHeight())
+				final int dy = y_dest + j;
+				if (dy >= 0 && dy < fbHeight)
 				{
-					fbPixels[(y_dest + j) * frameBuffer.getWidth() + (x_dest + i)] = subPixels[j * width + i];
+					System.arraycopy(canvasData, srcRow, fbPixels, dstRow, span);
 				}
+				srcRow += canvasWidth;
+				dstRow += fbWidth;
 			}
 		}
 	}
