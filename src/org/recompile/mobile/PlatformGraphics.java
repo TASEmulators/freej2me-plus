@@ -3089,100 +3089,115 @@ public abstract class PlatformGraphics implements DirectGraphics,
 			final int origSwidth = swidth;
 			final int origSheight = sheight;
 
-			if (transform == FLIP_ROTATE_RIGHT ||
-				transform == FLIP_ROTATE_LEFT ||
-				transform == FLIP_ROTATE_RIGHT_VERTICAL ||
-				transform == FLIP_ROTATE_RIGHT_HORIZONTAL)
+			boolean swapXY = false;
+			boolean flipX  = false;
+			boolean flipY  = false;
+
+			switch (transform)
+			{
+				case FLIP_HORIZONTAL:              flipX = true; break;
+				case FLIP_VERTICAL:                flipY = true; break;
+				case FLIP_ROTATE:                  flipX = true; flipY = true; break;
+				case FLIP_ROTATE_RIGHT:            swapXY = true; flipY = true; break;
+				case FLIP_ROTATE_LEFT:             swapXY = true; flipX = true; break;
+				case FLIP_ROTATE_RIGHT_VERTICAL:   swapXY = true; flipX = true; flipY = true; break;
+				case FLIP_ROTATE_RIGHT_HORIZONTAL: swapXY = true; break;
+				default: break;
+			}
+
+			if (swapXY)
 			{
 				int tmp = swidth;
 				swidth = sheight;
 				sheight = tmp;
 			}
 
+			final int xLim = sx + origSwidth - 1;
+			final int yLim = sy + origSheight - 1;
 			final int imgWidth = image.getWidth();
 			final int[] imgData = image.getDataBuffer();
-			
+
 			final int stepX = (int) (((long) swidth << 16) / width);
 			final int stepY = (int) (((long) sheight << 16) / height);
-			
+
 			int curY = (drawY - dy) * stepY + (stepY >> 1);
 			int startX = (drawX - dx) * stepX + (stepX >> 1);
-			
-			for (int y = drawY; y < drawHeight; y++)
+
+			// Specialize into one for non-swapped X and Y, and another for
+			// swapped XY, that way we can extract constant row factors on each
+			// mode and skip re-calculating them inside the inner loop. A bit
+			// faster overall, especially with -Xint.
+			if (!swapXY)
 			{
-				int baseY = curY >> 16;
-				if (baseY >= sheight) { baseY = sheight - 1; }
-				else if (baseY < 0) { baseY = 0; }
-			
-				int curX = startX;
-				int dIdx = (y * canvasWidth) + drawX;
-			
-				for (int x = drawX; x < drawWidth; x++)
+				for (int y = drawY; y < drawHeight; y++)
 				{
-					int baseX = curX >> 16;
-					if (baseX >= swidth) { baseX = swidth - 1; }
-					else if (baseX < 0) { baseX = 0; }
-			
-					final int imgX;
-					final int imgY;
-			
-					switch (transform)
+					int baseY = curY >> 16;
+					if (baseY >= sheight) { baseY = sheight - 1; }
+					else if (baseY < 0) { baseY = 0; }
+
+					final int rowOff = (flipY ? (yLim - baseY) : (sy + baseY)) * imgWidth;
+
+					int curX = startX;
+					int dIdx = (y * canvasWidth) + drawX;
+
+					for (int x = drawX; x < drawWidth; x++)
 					{
-						case FLIP_HORIZONTAL:
-							imgX = sx + (origSwidth - 1 - baseX);
-							imgY = sy + baseY;
-							break;
-			
-						case FLIP_VERTICAL:
-							imgX = sx + baseX;
-							imgY = sy + (origSheight - 1 - baseY);
-							break;
-			
-						case FLIP_ROTATE: // 180 degrees
-							imgX = sx + (origSwidth - 1 - baseX);
-							imgY = sy + (origSheight - 1 - baseY);
-							break;
-			
-						case FLIP_ROTATE_RIGHT: // ROT90
-							imgX = sx + baseY;
-							imgY = sy + (origSheight - 1 - baseX);
-							break;
-			
-						case FLIP_ROTATE_LEFT: // ROT270
-							imgX = sx + (origSwidth - 1 - baseY);
-							imgY = sy + baseX;
-							break;
-			
-						case FLIP_ROTATE_RIGHT_VERTICAL:
-							imgX = sx + (origSwidth - 1 - baseY);
-							imgY = sy + (origSheight - 1 - baseX);
-							break;
-			
-						case FLIP_ROTATE_RIGHT_HORIZONTAL:
-							imgX = sx + baseY;
-							imgY = sy + baseX;
-							break;
-			
-						default:
-							imgX = sx + baseX;
-							imgY = sy + baseY;
-							break;
+						int baseX = curX >> 16;
+						if (baseX >= swidth) { baseX = swidth - 1; }
+						else if (baseX < 0) { baseX = 0; }
+
+						final int imgX = flipX ? (xLim - baseX) : (sx + baseX);
+						final int srcPixel = imgData[rowOff + imgX];
+						final int alpha = srcPixel >>> 24;
+
+						if (alpha != 0)
+						{
+							if (alpha == 255) { canvasData[dIdx] = srcPixel; }
+							else { canvasData[dIdx] = blendPixels(srcPixel, canvasData[dIdx]); }
+						}
+
+						dIdx++;
+						curX += stepX;
 					}
-			
-					final int srcPixel = imgData[(imgY * imgWidth) + imgX];
-					final int alpha = srcPixel >>> 24;
-			
-					if (alpha != 0)
-					{
-						if (alpha == 255) { canvasData[dIdx] = srcPixel; }
-						else { canvasData[dIdx] = blendPixels(srcPixel, canvasData[dIdx]); }
-					}
-			
-					dIdx++;
-					curX += stepX;
+
+					curY += stepY;
 				}
-			
-				curY += stepY;
+			}
+			else
+			{
+				for (int y = drawY; y < drawHeight; y++)
+				{
+					int baseY = curY >> 16;
+					if (baseY >= sheight) { baseY = sheight - 1; }
+					else if (baseY < 0) { baseY = 0; }
+
+					final int rowX = flipX ? (xLim - baseY) : (sx + baseY);
+
+					int curX = startX;
+					int dIdx = (y * canvasWidth) + drawX;
+
+					for (int x = drawX; x < drawWidth; x++)
+					{
+						int baseX = curX >> 16;
+						if (baseX >= swidth) { baseX = swidth - 1; }
+						else if (baseX < 0) { baseX = 0; }
+
+						final int imgY = flipY ? (yLim - baseX) : (sy + baseX);
+						final int srcPixel = imgData[(imgY * imgWidth) + rowX];
+						final int alpha = srcPixel >>> 24;
+
+						if (alpha != 0)
+						{
+							if (alpha == 255) { canvasData[dIdx] = srcPixel; }
+							else { canvasData[dIdx] = blendPixels(srcPixel, canvasData[dIdx]); }
+						}
+
+						dIdx++;
+						curX += stepX;
+					}
+
+					curY += stepY;
+				}
 			}
 		}
 		catch (Exception e)
