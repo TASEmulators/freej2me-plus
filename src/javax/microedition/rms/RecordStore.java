@@ -52,7 +52,7 @@ public class RecordStore
 	private boolean writable, writablebyothers;
 	private int authmode;
 
-	private static String rmsPath;
+	private String rmsPath;
 
 	private String rmsFile;
 
@@ -105,25 +105,10 @@ public class RecordStore
 		this.vendorname = vendorname;
 		this.suitename = suitename;
 
-		try
-		{
-			// For ISO-8859-1 encodings, we'll use UTF-8 for save paths, helps with chinese and special characters
-			rmsPath = new String((Mobile.getPlatform().dataPath + "./rms/"+cleanDirName(suitename)).getBytes(System.getProperty("file.encoding")), System.getProperty("file.encoding").equals(Mobile.supportedEncodings[Mobile.ISO_8859_1]) ? "UTF-8" : Mobile.textEncoding);
-			rmsFile = rmsPath+"/"+basename+".rms";
-		}
-		catch (UnsupportedEncodingException e) { } // Shouldn't really happen
-
 		// Check if the record directory exists, if not, create it.
-		try
-		{
-			File rmsDir = new File(rmsPath);
-			if (!rmsDir.exists()) { rmsDir.mkdirs(); }
-		}
-		catch (Exception e)
-		{
-			Mobile.log(Mobile.LOG_ERROR, RecordStore.class.getPackage().getName() + "." + RecordStore.class.getSimpleName() + ": " + e.getMessage());
-			throw(new RecordStoreException("Problem Creating Record Store Path "+rmsPath));
-		}
+		File rmsDir = resolveRmsDir(suitename, createIfNecessary);
+		rmsPath = rmsDir.getPath();
+		rmsFile = new File(rmsDir, basename + ".rms").getPath();
 
 		// Load actual record data
 		file = new File(rmsFile);
@@ -327,13 +312,7 @@ public class RecordStore
 		{
 			Mobile.log(Mobile.LOG_DEBUG, RecordStore.class.getPackage().getName() + "." + RecordStore.class.getSimpleName() + ": " + "Deleting RecordStore "+recordStoreName);
 
-			// Just like for saving, we use UTF-8 ONLY IF Mobile encoding is ISO_8859_1, handling Shift_JIS and EUC_KR as normal.
-			String encoding = System.getProperty("file.encoding").equals(Mobile.supportedEncodings[Mobile.ISO_8859_1]) ? "UTF-8" : Mobile.textEncoding;
-
-			String folderPath = Mobile.getPlatform().dataPath + "./rms/" + cleanDirName(Mobile.getPlatform().loader.suitename);
-			folderPath = new String(folderPath.getBytes(System.getProperty("file.encoding")), encoding);
-
-			File folder = new File(folderPath);
+			File folder = resolveRmsDir(Mobile.getPlatform().loader.suitename, false);
 
 			// If the directory doesn't exist, don't even bother looking.
 			if (!folder.exists() || !folder.isDirectory()) { throw new RecordStoreNotFoundException("RecordStore directory does not exist: " + recordStoreName); }
@@ -342,8 +321,7 @@ public class RecordStore
 
 			if (fileNames == null || fileNames.length == 0) { throw new RecordStoreNotFoundException("RecordStore not found: " + recordStoreName); }
 
-			String base64prefix = generateBaseName(Mobile.getPlatform().loader.vendorname, recordStoreName);
-			String prefix = new String(base64prefix.getBytes(System.getProperty("file.encoding")), encoding);
+			String prefix = generateBaseName(Mobile.getPlatform().loader.vendorname, recordStoreName);
 			boolean exists = false;
 
 			for (int i = 0; i < fileNames.length; i++)
@@ -477,20 +455,13 @@ public class RecordStore
 	public static String[] listRecordStores()
 	{
 		Mobile.log(Mobile.LOG_DEBUG, RecordStore.class.getPackage().getName() + "." + RecordStore.class.getSimpleName() + ": " + "List Record Stores");
-		if(rmsPath==null)
-		{
-			try
-			{
-				rmsPath = new String((Mobile.getPlatform().dataPath + "./rms/"+cleanDirName(Mobile.getPlatform().loader.suitename)).getBytes(System.getProperty("file.encoding")), System.getProperty("file.encoding").equals(Mobile.supportedEncodings[Mobile.ISO_8859_1]) ? "UTF-8" : Mobile.textEncoding);
-				File rmsDir = new File(rmsPath);
-				if (!rmsDir.exists()) { rmsDir.mkdirs(); }
-			}
-			catch (Exception e) { }
-		}
 
 		try
 		{
-			File folder = new File(rmsPath);
+			File folder = resolveRmsDir(Mobile.getPlatform().loader.suitename, false);
+			
+			if (!folder.exists() || !folder.isDirectory()) { return null; }
+			
 			File[] files = folder.listFiles();
 
 			// Filter for .rms files only, otherwise this will return a longer array than expected since binary data is saved separately with the same name
@@ -501,8 +472,9 @@ public class RecordStore
 				{
 					if (file.isFile() && file.getName().endsWith(".rms"))
 					{
-						Mobile.log(Mobile.LOG_DEBUG, RecordStore.class.getPackage().getName() + "." + RecordStore.class.getSimpleName() + ":   > '" + returnRecordStoreName(rmsPath+"/"+file.toString().substring(rmsPath.length() + 1)) +"'");
-						outList.add(returnRecordStoreName(rmsPath+"/"+file.toString().substring(rmsPath.length() + 1)));
+						String storeName = returnRecordStoreName(file.getPath());
+						Mobile.log(Mobile.LOG_DEBUG, RecordStore.class.getPackage().getName() + "." + RecordStore.class.getSimpleName() + ":   > '" + storeName + "'");
+						if (storeName != null) { outList.add(storeName); }
 					}
 				}
 
@@ -907,7 +879,7 @@ public class RecordStore
 					{
 						// String values
 
-						if(key.equals("lastModified"))  { lastModified = Integer.parseInt(value); } // lastModified date
+						if(key.equals("lastModified"))  { lastModified = Long.parseLong(value); } // lastModified date
 						else if(key.equals("password")) { password = value.substring(1, value.length() - 1); } // Retrieve password without quotes
 						// If the json representation expands further, this might have more keys being matched
 					}
@@ -1124,7 +1096,7 @@ public class RecordStore
 				.toLowerCase()
 				.replace('=', '_');
 		}
-		catch (Exception e) { Mobile.log(Mobile.LOG_ERROR, RecordStore.class.getPackage().getName() + "." + RecordStore.class.getSimpleName() + ": Failed to properly encode the recordStores disk name!"); }
+		catch (Exception e) { Mobile.log(Mobile.LOG_ERROR, RecordStore.class.getPackage().getName() + "." + RecordStore.class.getSimpleName() + ": Failed to properly encode the recordStore's disk name!"); }
 
 		return String.format("%08x%02d%s", ownerHashcode(owner, Mobile.getPlatform().loader.suitename), name.length(), base64Encoded);
 	}
@@ -1132,4 +1104,83 @@ public class RecordStore
 	public static final int ownerHashcode(String owner, String name) { return name.hashCode() ^ owner.hashCode(); }
 
 	public static final String cleanDirName(String dir) { return dir.replaceAll("[\\\\/:*?\"<>|]", "_"); }
+
+	// No need to match SquirrelJME here, so minimize collisions and invalid dir names.
+	public static String generateDirName(String name)
+	{
+		try
+		{
+			String b64 = Base64Util.encode(name.getBytes("UTF-8"))
+				.replace('+', '-')
+				.replace('/', '_')
+				.replace("=", "");
+			return String.format("%08x_%s", name.hashCode(), b64);
+		}
+		catch (Exception e)
+		{ 
+			Mobile.log(Mobile.LOG_ERROR, RecordStore.class.getPackage().getName() + "." + RecordStore.class.getSimpleName() + ": Failed to properly encode the recordStore directory name!");
+			return null;
+		}
+	}
+	
+	private static File resolveRmsDir(String suiteName, boolean createIfMissing) throws RecordStoreException
+	{
+		File rmsRoot = new File(Mobile.getPlatform().dataPath + "./rms");
+		File newDir = new File(rmsRoot, generateDirName(suiteName));
+	
+		if (newDir.exists() && newDir.isDirectory()) { return newDir; }
+
+		Mobile.log(Mobile.LOG_INFO, RecordStore.class.getPackage().getName() + "." + RecordStore.class.getSimpleName() + ": New RMS folder doesn't exist. Checking for legacy one.");
+
+		// Directory doesn't exist? See if a legacy one does, and migrate.
+		File legacyDir = findLegacyRmsDir(rmsRoot, suiteName);
+		if (legacyDir != null && legacyDir.exists() && legacyDir.isDirectory())
+		{
+			Mobile.log(Mobile.LOG_INFO, RecordStore.class.getPackage().getName() + "." + RecordStore.class.getSimpleName() + ": Migrating legacy RMS folder '" + legacyDir.getName() + "' -> '" + newDir.getName() + "'");
+	
+			if (!rmsRoot.exists()) { rmsRoot.mkdirs(); }
+
+			if (legacyDir.renameTo(newDir))
+			{
+				Mobile.log(Mobile.LOG_INFO, RecordStore.class.getPackage().getName() + "." + RecordStore.class.getSimpleName() + ": Migration done!");
+				return newDir;
+			}
+			else
+			{
+				Mobile.log(Mobile.LOG_WARNING, RecordStore.class.getPackage().getName() + "." + RecordStore.class.getSimpleName() + ": Failed to rename/move legacy RMS folder, using legacy path as fallback.");
+				return legacyDir;
+			}
+		}
+
+		// Have we failed to create the path, AND migrate a legacy one? That's a problem...
+		if (createIfMissing)
+		{
+			if (!newDir.exists() && !newDir.mkdirs())
+			{
+				Mobile.log(Mobile.LOG_ERROR, RecordStore.class.getPackage().getName() + "." + RecordStore.class.getSimpleName() + ": Problem Creating Record Store Path:" + newDir.getAbsolutePath());
+				throw new RecordStoreException("Problem Creating Record Store Path: " + newDir.getAbsolutePath());
+			}
+		}
+	
+		return newDir;
+	}
+	
+	private static File findLegacyRmsDir(File rmsRoot, String suiteName)
+	{
+		if (!rmsRoot.exists() || !rmsRoot.isDirectory()) { return null; }
+	
+		String cleaned = cleanDirName(suiteName);
+	
+		try
+		{
+			String fileEnc = System.getProperty("file.encoding");
+			String targetEnc = fileEnc.equals(Mobile.supportedEncodings[Mobile.ISO_8859_1]) ? "UTF-8" : Mobile.textEncoding;
+			String oldPath = new String((Mobile.getPlatform().dataPath + "./rms/" + cleaned).getBytes(fileEnc), targetEnc);
+			File dir = new File(oldPath);
+			if (dir.exists() && dir.isDirectory()) { return dir; }
+		}
+		catch (Exception e) { } // Shouldn't happen.
+
+		return null;
+	}
 }

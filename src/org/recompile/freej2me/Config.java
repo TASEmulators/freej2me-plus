@@ -30,6 +30,8 @@ import java.io.InputStreamReader;
 import java.io.OutputStreamWriter;
 import java.io.UnsupportedEncodingException;
 
+import javax.microedition.rms.RecordStore;
+
 import org.recompile.mobile.Mobile;
 
 public class Config
@@ -115,26 +117,12 @@ public class Config
 
 	public void init(String appname)
 	{
-		try
-		{
-			// For ISO-8859-1 encodings, we'll use UTF-8 for save paths, helps
-			// with chinese and special characters (Mirror RecordStore.java)
-			configPath = new String((Mobile.getPlatform().dataPath +
-				"./config/" + appname)
-					.getBytes(System.getProperty("file.encoding")),
-					System.getProperty("file.encoding").equals(
-					Mobile.supportedEncodings[Mobile.ISO_8859_1]) ? "UTF-8" :
-					Mobile.textEncoding);
-
-			configFile = configPath + "/game.conf";
-		}
-		catch (UnsupportedEncodingException e) { }
-
 		// Load Config //
 		try
 		{
-			File configDir = new File(configPath);
-			if (!configDir.exists()) { configDir.mkdirs(); }
+			File configDir = resolveConfigDir(appname);
+			configPath = configDir.getPath();
+			configFile = new File(configDir, "game.conf").getPath();
 
 			File sysDir = new File(systemPath);
 			if (!sysDir.exists()) { sysDir.mkdirs(); }
@@ -316,7 +304,7 @@ public class Config
 		BufferedReader reader = null;
 		try
 		{
-			reader = new BufferedReader(new InputStreamReader(new FileInputStream(file), "ISO_8859_1"));
+			reader = new BufferedReader(new InputStreamReader(new FileInputStream(file), "UTF-8"));
 			String line;
 			while ((line = reader.readLine()) != null)
 			{
@@ -363,7 +351,7 @@ public class Config
 		try
 		{
 			writer = new BufferedWriter(new OutputStreamWriter(
-				new FileOutputStream(file), "ISO_8859_1"));
+				new FileOutputStream(file), "UTF-8"));
 			for (String key : sortedKeys)
 				{ writer.write(key + ":" + map.get(key) + "\n"); }
 		}
@@ -427,5 +415,51 @@ public class Config
 		}
 		saveSystemConfig();
 		onChange.run();
+	}
+	
+	private static File resolveConfigDir(String appname)
+	{
+		String dataPath = Mobile.getPlatform().dataPath;
+		File configRoot = (dataPath == null || dataPath.isEmpty()) ? new File("./config") : new File(dataPath, "config");
+		File newDir = new File(configRoot, RecordStore.generateDirName(appname));
+
+		if (newDir.exists() && newDir.isDirectory()) { return newDir; }
+
+		// Directory doesn't exist? See if a legacy one does, and migrate.
+		// No need for info logs here because configs are tied to RMS, which does log.
+		File legacyDir = findLegacyConfigDir(configRoot, appname);
+		if (legacyDir != null && legacyDir.exists() && legacyDir.isDirectory())
+		{
+			if (!configRoot.exists()) { configRoot.mkdirs(); }
+
+			if (legacyDir.renameTo(newDir)) { return newDir; }
+			else { return legacyDir; }
+		}
+
+		// Have we failed to create the path, AND migrate a legacy one? That's a problem...
+		if (!newDir.exists() && !newDir.mkdirs())
+		{
+			Mobile.log(Mobile.LOG_ERROR, Config.class.getPackage().getName() + "." + Config.class.getSimpleName() +
+				": Problem Creating Config Path: " + newDir.getAbsolutePath());
+		}
+
+		return newDir;
+	}
+
+	private static File findLegacyConfigDir(File configRoot, String appname)
+	{
+		if (!configRoot.exists() || !configRoot.isDirectory()) { return null; }
+
+		try
+		{
+			String fileEnc = System.getProperty("file.encoding");
+			String targetEnc = fileEnc.equals(Mobile.supportedEncodings[Mobile.ISO_8859_1]) ? "UTF-8" : Mobile.textEncoding;
+			String oldPath = new String((Mobile.getPlatform().dataPath + "./config/" + appname).getBytes(fileEnc), targetEnc);
+			File dir = new File(oldPath);
+			if (dir.exists() && dir.isDirectory()) { return dir; }
+		}
+		catch (Exception ignored) { }
+
+		return null;
 	}
 }
