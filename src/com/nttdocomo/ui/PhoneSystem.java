@@ -175,6 +175,8 @@ public class PhoneSystem
             case DEV_VENDOR:
             case DEV_VENDOR2:
                 return true;
+            case DEV_SCREEN_VISIBLE:
+            	return true;
         }
         return false;
     }

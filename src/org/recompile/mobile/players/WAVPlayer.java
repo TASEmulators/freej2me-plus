@@ -36,6 +36,7 @@ import javax.microedition.media.PlayerListener;
 import javax.microedition.media.decoders.WAVTools;
 import javax.microedition.media.decoders.WAVImaADPCMDecoder;
 import javax.microedition.media.decoders.WAVYamahaADPCMDecoder;
+import javax.microedition.media.decoders.WAVG726Decoder;
 /* WAV a/u-law support */
 import javax.microedition.media.decoders.WAVLawDecoder;
 
@@ -93,6 +94,10 @@ public class WAVPlayer extends BasicPlayer implements LineListener
 			else if(wavHeaderData[0] == 32) // Yamaha ADPCM-B / SMAF ADPCM
 			{
 				audioStream = AudioSystem.getAudioInputStream(new ByteArrayInputStream(WAVYamahaADPCMDecoder.ADPCMBDecode(tmpStream, wavHeaderData[1], wavHeaderData[2])));
+			}
+			else if(wavHeaderData[0] == 64) // G.721 32Kbps ADPCM
+			{
+				audioStream = AudioSystem.getAudioInputStream(new ByteArrayInputStream(WAVG726Decoder.decodeADPCM(tmpStream, wavHeaderData[1], wavHeaderData[2], WAVG726Decoder.RATE_32KBPS)));
 			}
 			else /* Unknown format. */
 			{

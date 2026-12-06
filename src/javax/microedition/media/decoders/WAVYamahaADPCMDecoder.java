@@ -149,7 +149,7 @@ public final class WAVYamahaADPCMDecoder
 		return WAVTools.upsample(outBuffer, originalSampleRate, WAVTools.hostSampleRate, (short) numChannels, (short) 16, outBuffer.length);
 	}
 
-	public static final byte[] ADPCMZDecode(byte[] buffer, int originalSampleRate, int numChannels)
+	public static final byte[] ADPCMZDecode(byte[] buffer, int originalSampleRate, int numChannels, boolean reverseNibbles)
 	{
 		int[] history    = {0, 0};
 		int[] stepSize   = {127, 127};
@@ -165,19 +165,38 @@ public final class WAVYamahaADPCMDecoder
 			// Closest we have to "low-pass" right now is that
 			// (sample * 224 / 255) operation to reduce the wave's amplitude.
 
-			// lower nibble
-			step = (buffer[i] & 0x0F);
-			decodedSample = ADPCMZStep(step, history, stepSize, ch) * 128 / 255;
-			outBuffer[outputIndex++] = (byte) (decodedSample & 0xFF);        // LSB
-			outBuffer[outputIndex++] = (byte) ((decodedSample >> 8) & 0xFF); // MSB
-			if (numChannels > 1) { ch ^= 1; }
-
-			// upper nibble
-			step = (buffer[i] >> 4) & 0x0F;
-			decodedSample = ADPCMZStep(step, history, stepSize, ch) * 128 / 255;
-			outBuffer[outputIndex++] = (byte) (decodedSample & 0xFF);        // LSB
-			outBuffer[outputIndex++] = (byte) ((decodedSample >> 8) & 0xFF); // MSB
-			if (numChannels > 1) { ch ^= 1; }
+			if(!reverseNibbles)
+			{
+				// lower nibble
+				step = (buffer[i] & 0x0F);
+				decodedSample = ADPCMZStep(step, history, stepSize, ch) * 128 / 255;
+				outBuffer[outputIndex++] = (byte) (decodedSample & 0xFF);        // LSB
+				outBuffer[outputIndex++] = (byte) ((decodedSample >> 8) & 0xFF); // MSB
+				if (numChannels > 1) { ch ^= 1; }
+	
+				// upper nibble
+				step = (buffer[i] >> 4) & 0x0F;
+				decodedSample = ADPCMZStep(step, history, stepSize, ch) * 128 / 255;
+				outBuffer[outputIndex++] = (byte) (decodedSample & 0xFF);        // LSB
+				outBuffer[outputIndex++] = (byte) ((decodedSample >> 8) & 0xFF); // MSB
+				if (numChannels > 1) { ch ^= 1; }
+			}
+			else
+			{
+				// upper nibble
+				step = (buffer[i] >> 4) & 0x0F;
+				decodedSample = ADPCMZStep(step, history, stepSize, ch) * 128 / 255;
+				outBuffer[outputIndex++] = (byte) (decodedSample & 0xFF);        // LSB
+				outBuffer[outputIndex++] = (byte) ((decodedSample >> 8) & 0xFF); // MSB
+				if (numChannels > 1) { ch ^= 1; }
+				
+				// lower nibble
+				step = (buffer[i] & 0x0F);
+				decodedSample = ADPCMZStep(step, history, stepSize, ch) * 128 / 255;
+				outBuffer[outputIndex++] = (byte) (decodedSample & 0xFF);        // LSB
+				outBuffer[outputIndex++] = (byte) ((decodedSample >> 8) & 0xFF); // MSB
+				if (numChannels > 1) { ch ^= 1; }
+			}
 		}
 
 		return WAVTools.upsample(outBuffer, originalSampleRate, WAVTools.hostSampleRate, (short) numChannels, (short) 16, outBuffer.length);

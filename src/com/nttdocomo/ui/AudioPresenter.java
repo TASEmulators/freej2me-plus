@@ -117,7 +117,7 @@ public class AudioPresenter implements MediaPresenter
 	public void play(int time)
 	{
 		if((mediaSound == null && mediaData == null) ||
-			(mediaSound != null && mediaSound.getPlayer().getState() < Player.REALIZED) // ||
+			(mediaSound != null && !mediaSound.isDisposed() && mediaSound.getPlayer().getState() < Player.REALIZED) // ||
 			/* (mediaData != null && mediaSound.getPlayer.getState() < Player.REALIZED)  TODO*/
 		)
 		{ throw new UIException(UIException.ILLEGAL_STATE, "Player is in an invalid state"); }
@@ -141,7 +141,7 @@ public class AudioPresenter implements MediaPresenter
 	public void stop()
 	{
 		if((mediaSound == null && mediaData == null) ||
-			(mediaSound != null && mediaSound.getPlayer().getState() < Player.REALIZED) // ||
+			(mediaSound != null && !mediaSound.isDisposed() && mediaSound.getPlayer().getState() < Player.REALIZED) // ||
 			/* (mediaData != null && mediaSound.getPlayer.getState() < Player.REALIZED)  TODO*/
 		)
 		{ throw new UIException(UIException.ILLEGAL_STATE, "Player is in an invalid state"); }
@@ -154,7 +154,7 @@ public class AudioPresenter implements MediaPresenter
 	public void restart()
 	{
 		if((mediaSound == null && mediaData == null) ||
-			(mediaSound != null && mediaSound.getPlayer().getState() < Player.REALIZED) // ||
+			(mediaSound != null && !mediaSound.isDisposed() && mediaSound.getPlayer().getState() < Player.REALIZED) // ||
 			/* (mediaData != null && mediaSound.getPlayer.getState() < Player.REALIZED)  TODO*/
 		)
 		{ throw new UIException(UIException.ILLEGAL_STATE, "Player is in an invalid state"); }
@@ -171,7 +171,7 @@ public class AudioPresenter implements MediaPresenter
 	public void pause()
 	{
 		if((mediaSound == null && mediaData == null) ||
-			(mediaSound != null && mediaSound.getPlayer().getState() < Player.REALIZED) // ||
+			(mediaSound != null && !mediaSound.isDisposed() && mediaSound.getPlayer().getState() < Player.REALIZED) // ||
 			/* (mediaData != null && mediaSound.getPlayer.getState() < Player.REALIZED)  TODO*/
 		)
 		{ throw new UIException(UIException.ILLEGAL_STATE, "Player is in an invalid state"); }
@@ -215,13 +215,13 @@ public class AudioPresenter implements MediaPresenter
 			case CHANGE_TEMPO:
 				Mobile.log(Mobile.LOG_DEBUG, AudioPresenter.class.getPackage().getName() + "." + AudioPresenter.class.getSimpleName() + ": " + "changeTempo:" + value);
 				tempo = value;
-				if(mediaSound != null) { ((PlatformPlayer.tempoControl)mediaSound.getPlayer().getControl("TempoControl")).setRate(tempo*1000); }
+				if(mediaSound != null && !mediaSound.isDisposed()) { ((PlatformPlayer.tempoControl)mediaSound.getPlayer().getControl("TempoControl")).setRate(tempo*1000); }
 				break;
 			case SET_VOLUME:
 				if(Mobile.DoJaVersion < 30) { throw new IllegalArgumentException("SET_VOLUME attribute doesn't exist on DoJa < 3.0"); }
 				Mobile.log(Mobile.LOG_DEBUG, AudioPresenter.class.getPackage().getName() + "." + AudioPresenter.class.getSimpleName() + ": " + "setVolume:" + value);
 				volume = value;
-				if(mediaSound != null) { ((PlatformPlayer.volumeControl)mediaSound.getPlayer().getControl("VolumeControl")).setLevel(volume); }
+				if(mediaSound != null && !mediaSound.isDisposed()) { ((PlatformPlayer.volumeControl)mediaSound.getPlayer().getControl("VolumeControl")).setLevel(volume); }
 				break;
 			case LOOP_COUNT:
 				Mobile.log(Mobile.LOG_DEBUG, AudioPresenter.class.getPackage().getName() + "." + AudioPresenter.class.getSimpleName() + ": " + "setLoopCount:" + value);

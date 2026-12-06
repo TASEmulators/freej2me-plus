@@ -110,4 +110,6 @@ public class MediaSoundImpl implements com.nttdocomo.ui.MediaSound
 	public String getProperty(String key) { return ""; /* TODO */ }
 
     public javax.microedition.media.Player getPlayer() { return player; }
+
+    public boolean isDisposed() { return disposed; }
 }

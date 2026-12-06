@@ -532,26 +532,23 @@ public final class MLDDecoder
 		int chunkSize = state.readChunkSize32();
 		int adpmHeaderLen = state.readChunkSize16();
 
-		// adpmHeaderLen contains these two as well
-		int dataFormat = (state.input[state.decodePos++] & 0xFF);
-		int dataAttribute = (state.input[state.decodePos++] & 0xFF);
-
-		// adpcmSize needs to subtract adpcmHeaderLen (2 bytes), dataFormat (1),
-		// dataAttribute (1), and the entire ADPM header (9) = 13 bytes.
-		int adpcmSize = chunkSize - 13;
+		// adpcmSize needs to subtract adpcmHeaderLen (2 bytes) and the entire
+		// ADPM header.
+		int adpcmSize = chunkSize - 2 - adpmHeaderLen;
 
 		Mobile.log(Mobile.LOG_DEBUG, MLDDecoder.class.getPackage().getName() + "." + MLDDecoder.class.getSimpleName() + ": " +"-------------------------- AUDIO DATA CHUNK --------------------------");
 		Mobile.log(Mobile.LOG_DEBUG, MLDDecoder.class.getPackage().getName() + "." + MLDDecoder.class.getSimpleName() + ": " +"Chunk Size: " + chunkSize);
 		Mobile.log(Mobile.LOG_DEBUG, MLDDecoder.class.getPackage().getName() + "." + MLDDecoder.class.getSimpleName() + ": " +"ADPCM Data Size: " + adpcmSize);
 		Mobile.log(Mobile.LOG_DEBUG, MLDDecoder.class.getPackage().getName() + "." + MLDDecoder.class.getSimpleName() + ": " +"ADPM Header Length (+fmt +attr): " + adpmHeaderLen);
-		Mobile.log(Mobile.LOG_DEBUG, MLDDecoder.class.getPackage().getName() + "." + MLDDecoder.class.getSimpleName() + ": " +"Data format: " + dataFormat);
-		Mobile.log(Mobile.LOG_DEBUG, MLDDecoder.class.getPackage().getName() + "." + MLDDecoder.class.getSimpleName() + ": " +"Data attribute: " + dataAttribute);
 
 		decodeADPMChunk(state, adpcmSize);
 	}
 
 	private static void decodeADPMChunk(DecodeState state, int size)
 	{
+		byte dataFormat = (byte) (state.input[state.decodePos++] & 0xFF);
+		int dataAttribute = (state.input[state.decodePos++] & 0xFF);
+		
 		state.readChunkId();
 		int chunkSize = state.readChunkSize16();
 		int sampleRate = (state.input[state.decodePos++] & 0xFF);
@@ -570,10 +567,35 @@ public final class MLDDecoder
 		Mobile.log(Mobile.LOG_DEBUG, MLDDecoder.class.getPackage().getName() + "." + MLDDecoder.class.getSimpleName() + ": " +"Sample Rate: " + (sampleRate * 1000) + "Hz");
 		Mobile.log(Mobile.LOG_DEBUG, MLDDecoder.class.getPackage().getName() + "." + MLDDecoder.class.getSimpleName() + ": " +"Bit Depth: " + bitDepth + " bits"); // This is either 2 or 4 bits
 		Mobile.log(Mobile.LOG_DEBUG, MLDDecoder.class.getPackage().getName() + "." + MLDDecoder.class.getSimpleName() + ": " +"Channel type: " + ((numChannels & 0x07) == 1 ? "Mono " : "Stereo ") + ((numChannels & 0x08) == 0 ? "Non-Interleaved" : "Interleaved"));
-
-		if(bitDepth == 4)
+		Mobile.log(Mobile.LOG_DEBUG, MLDDecoder.class.getPackage().getName() + "." + MLDDecoder.class.getSimpleName() + ": " +"Data format: 0x" + String.format("%02X", dataFormat));
+		Mobile.log(Mobile.LOG_DEBUG, MLDDecoder.class.getPackage().getName() + "." + MLDDecoder.class.getSimpleName() + ": " +"Data attribute: " + dataAttribute);
+		
+		switch(dataFormat & 0xFF)
 		{
-			pcmData.add(new ByteArrayInputStream(WAVYamahaADPCMDecoder.ADPCMZDecode(waveData, sampleRate * 1000, (numChannels & 0x07))));
+			case 0x80: // Similar to Yamaha's ADPCM-Z, but with reversed nibble order.
+				pcmData.add(new ByteArrayInputStream(WAVYamahaADPCMDecoder.ADPCMZDecode(waveData, sampleRate * 1000, (numChannels & 0x07), true)));
+				break;
+			case 0x81:
+				if(bitDepth == 4) // G.721
+				{
+					pcmData.add(new ByteArrayInputStream(WAVG726Decoder.decodeADPCM(waveData, sampleRate * 1000, (numChannels & 0x07), WAVG726Decoder.RATE_32KBPS)));
+				}
+				else if(bitDepth == 2) // G.723 (its 16kbps extension in G.726)
+				{
+					pcmData.add(new ByteArrayInputStream(WAVG726Decoder.decodeADPCM(waveData, sampleRate * 1000, (numChannels & 0x07), WAVG726Decoder.RATE_16KBPS)));
+				}
+				break;
+			case 0x82: // AWC2, pretty similar to Yamaha's ADPCM-Z.
+				pcmData.add(new ByteArrayInputStream(WAVYamahaADPCMDecoder.ADPCMZDecode(waveData, sampleRate * 1000, (numChannels & 0x07), false)));
+				break;
+			case 0x83: // TODO: IMA ADPCM? References point to it, but i found no file that uses it.
+				final int[] headerData = {0, sampleRate * 1000, (numChannels & 0x07), 0, 0, waveData.length};
+				try
+				{
+					pcmData.add(new ByteArrayInputStream(WAVImaADPCMDecoder.decodeImaAdpcm(new ByteArrayInputStream(waveData), headerData)));
+				}
+				catch(IOException e) { Mobile.log(Mobile.LOG_ERROR, MLDDecoder.class.getPackage().getName() + "." + MLDDecoder.class.getSimpleName() + ": " +"IMA ADPCM decode failed: " + e.getMessage()); }
+				break;
 		}
 	}
 
