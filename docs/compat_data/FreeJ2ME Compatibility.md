@@ -113,7 +113,7 @@
 | Bionic Commando Rearmed [MIDP] | 240x320 | No Issues | | 06/04/23 | 27148bc083f76e95af32f3822ab30916 (240x320) |
 | Blade Knight Tactics – Two Cities [MIDP] | 240x320 | No Issues | | 10/12/24 | 722d9ea4c926087d75c119b69173f678 (240x320) |
 | 侠侣仙踪 (Blade Oath: Dynasty's Veil) [MIDP] | 240x320 | No Issues | | 05/18/25 | 633523dd9e4abeaef6b40de22d7259df (240x320) |
-| BLAST GUNNER [i-Appli] | 240x240 | Minor Issues | Has some minor audio issues (PCM streams too loud) | 07/24/25 | ce493ea25f3ba90ffb29e359d61a9674 (240x240) |
+| BLAST GUNNER [i-Appli] | 240x240 | No Issues | | 12/06/26 | ce493ea25f3ba90ffb29e359d61a9674 (240x240) |
 | Block Breaker 2 Deluxe [MIDP] | 240x320 | No Issues | | 06/12/23 | 8854a9f721a15abd485d8e5b19692349 (240x320) |
 | Block Breaker 3 Unlimited [MIDP] | 320x240 | No Issues | | 06/04/23 | 490a99d9233bab8290a0c8feb95d1294 (320x240) |
 | Block Breaker Deluxe [MIDP] | 240x320 | No Issues | | 06/12/23 | 1f8c17b00e2e3ba0b192b75d4e6a74f2 (240x320) |
@@ -125,7 +125,7 @@
 | Blub! [MIDP] | 96x65, 176x208 | No Issues | Perfect as long as the resolution in freej2me matches what the jar expects at boot. Required Settings: Exact Resolution Match | 02/23/25 | 43c363dc0ed94aee101bd5287961578c (176x208) 59f7548635976a87d934c5c8b238f27f (96x65) |
 | Blur [MIDP] | 240x320 | No Issues | | 10/29/23 | eaf562eb51daa346711eb93ec4219235 (240x320) |
 | Boarder Cross [MIDP] | 128x128 | No Issues | | 02/23/25 | d84e6dd6690a7ec7896eda33e2ad5d05 (128x128) |
-| ﾎﾞﾝﾊﾞｰﾏﾝ08 (Bomberman '08) [i-Appli] | 240x240 | Minor Issues | Has some audio issues | 16/09/26 | 26895e9bd1d99c6a20a467292fe04934 (240x240) |
+| ﾎﾞﾝﾊﾞｰﾏﾝ08 (Bomberman '08) [i-Appli] | 240x240 | No Issues | | 12/05/26 | 26895e9bd1d99c6a20a467292fe04934 (240x240) |
 | Bomberman 3D Atomic [MIDP] | 320x240 | No Issues | | 08/18/26 | aff2387fae85f7ae091be1bea508dcec (320x240) |
 | Bomberman 3D (Living Mobile) [MIDP] | 240x320 | No Issues | | 08/18/26 | c07c863de266d8aec91ff18d8544410e (240x320) |
 | Bomberman Deluxe [MIDP] | 240x320 | No Issues | | 06/04/23 | ac6f06a17186d12ed8c62e16a4045f57 (240x320) |
@@ -134,7 +134,7 @@
 | ﾎﾞﾝﾊﾞｰﾏﾝｶｰﾄSP (Bomberman Kart SP)[i-Appli] | 240x240 | No Issues | | 12/02/26 | fec4e8bedd85326a6e5df52e8fe89622 (240x240) |
 | Bomberman Panic [MIDP] | 320x240 | No Issues | | 06/04/23 | 200a8f242108756fee76d5bda5809c3d (320x240) |
 | Bomberman Reloaded [MIDP] | 240x320 | No Issues | | 06/04/23 | 9a6a36d94447b0a9f07ac8c62d1bd1b0 (240x320) |
-| ﾎﾞﾝﾊﾞｰﾏﾝ復刻版 (Bomberman Reprint Edition) [i-Appli] | 240x240 | Minor Issues | Has some audio issues | 09/16/26 | 79e2d222b69b2c63db0238582330260c (240x240) |
+| ﾎﾞﾝﾊﾞｰﾏﾝ復刻版 (Bomberman Reprint Edition) [i-Appli] | 240x240 | No Issues | | 12/05/26 | 79e2d222b69b2c63db0238582330260c (240x240) |
 | BombJack [MIDP] | 96x65 | No Issues | | 08/01/25 | f5be2ada44e7a4407d79ce44ee64e042 (96x65) |
 | Bombliss [KDDI EZplus] | 128x128 | No Issues | | 11/22/25 | 64911042c478ef4d8e719e20f5d4791b (128x128) |
 | Bonk’s Return [MIDP] | 320x240 | No Issues | | 06/04/23 | ebf596f88df9b5e1b6bb78b1a7430d4f (320x240) |
@@ -202,8 +202,8 @@
 | CS反恐-穿越火线 (CS Counter-Terrorism - Cross Fire) [MIDP] | 240x320 | No Issues | | 01/21/24 | 25e777f7c44c584cc733c94a2d69495f (240x320) |
 | CS反恐特警真3D版II (CS Counter-Terrorism Special Police Real 3D Edition II) [MIDP] | 240x320 | No Issues | | 09/04/25 | 0c89aa56a1ce9491cb3f1cb44c663034 (240x320) |
 | Cybores [MIDP] | 96x65 | No Issues | | 02/22/25 | 25ea38bdbd4d2790350523f8a63e53f2 (96x65) |
-| 댄스배틀오디션 (Dance Battle Audition) [SKT SK-VM] | 240x320 | Minor Issues | Has audio issues, and some minor graphics bugs | 07/21/25 | b812dda06a8aa6c379b936a2a322136f (240x320) |
-| Dance Dance Revolution [i-Appli] | 240x240 | Minor Issues | Has some audio issues | 09/04/25 | df856efc38c6173435ebb68a0a19f3e3 (240x240) |
+| 댄스배틀오디션 (Dance Battle Audition) [SKT SK-VM] | 240x320 | Minor Issues | Has some minor graphics bugs | 12/05/26 | b812dda06a8aa6c379b936a2a322136f (240x320) |
+| Dance Dance Revolution [i-Appli] | 240x240 | Minor Issues | | 12/06/26 | df856efc38c6173435ebb68a0a19f3e3 (240x240) |
 | Dangerous Roads [MIDP] | 101x80 | No Issues | Required Settings: ›Siemens‹ Key Layout, FPS Lock to ›15 FPS or less‹ | 05/14/25 | 8d9a2d0b60e90540baa23bfb1d0673f5 (101x80) |
 | Danger Dash [MIDP] | 320x240 | No Issues | Required Settings: FPS Lock to ›30 FPS or less‹ | 12/04/26 | 186c2e0d3c6e756954e4aa1f14884791 (320x240) |
 | Dariusgate [MIDP] | 128x128 | No Issues | | 11/21/25 | bb677f1954333488e98cce710b5086d8 (128x128) |
@@ -227,7 +227,9 @@
 | Die Hard 4.0 [MIDP] | 240x320 | No Issues | | 10/20/24 | 34cc81febbd687a89f22c12a5ff66f41 (240x320) |
 | ディズニー メテオス (Disney Meteos) [S!Appli] | 240x320 | No Issues | | 12/01/26 | 6a248251bb14ffbe59e98cb3ffa547b9 (240x320) |
 | DJ Hero Mobile [MIDP] | 320x240 | No Issues | | 10/09/24 | 84c8fb200a1c289b7b2e102f3f201298 (320x240) |
-| 怒首領蜂 TRIAL (DoDonPachi Trial) [i-Appli] | 240x240 | Minor Issues | Has some PCM audio issues | 09/04/25 | 04f8cef5fe6570c045a2882981b27164 (240x240) |
+| 大往生DX-ﾚｺver.- (DoDonPachi DaiOuJou -Record Version-) [i-Appli] | 240x240 | No Issues | | 12/06/26 | a8cce621b28029827b3f66b39b58d6a6 (240x240) |
+| 怒首領蜂 TRIAL (DoDonPachi Trial) [i-Appli] | 240x240 | No Issues | | 12/06/26 | 04f8cef5fe6570c045a2882981b27164 (240x240) |
+| ﾄﾞﾄﾞﾝﾌﾟﾁ零 (DoDonPuchi Zero) [i-Appli] | 240x240 | No Issues | | 12/06/26 | 2235601cca04b4a34d0deb660b80d4b3 (240x240) |
 | Don't Pull [MIDP] | 240x320 | No Issues | | 09/04/25 | c73bc0c1d40fae79ea4c4039b9b70b83 (240x320) |
 | Doodle Escape [MIDP] | 320x240 | No Issues | | 12/01/24 | 2360e1506ece8e24382f989decf62e7b (320x240) |
 | DOOM II RPG [MIDP] | 240X320 | No Issues | | 10/15/24 | 9753ab5cb2676dad57ff0b0b6343b0ad (240x320) |
@@ -256,7 +258,7 @@
 | ｴﾚﾍﾞｰﾀｰｱｸｼｮﾝforSO (Elevator Action for SO) [i-Appli]] | 240x240 | No Issues | | 09/16/26 | 00d6b525065eff03314953a572be093e (240x240) |
 | Elven Chronicles [MIDP] | 320x240 | No Issues | | 06/04/23 | e0c27a6047c1f6e33a7cff1acf15c2df (320x240) |
 | Empire Fighter 3D [MIDP] | 320x240 | No Issues | | 09/16/26 | 5717a61ceb892a080bc0084cb4d09b4e (320x240) |
-| ｴｽﾌﾟｶﾞﾙｰﾀﾞⅡ TRIAL (Espgaruda II Trial) [i-Appli] | 240x240 | Minor Issues | Has PCM playback issues | 09/16/26 | 9fbc6113ae1f0559f7bd13b11e3c016f (240x240) |
+| ｴｽﾌﾟｶﾞﾙｰﾀﾞⅡ TRIAL (Espgaruda II Trial) [i-Appli] | 240x240 | No Issues | | 12/06/26 | 9fbc6113ae1f0559f7bd13b11e3c016f (240x240) |
 | EXERION DX [i-Appli] | 240x240 | No Issues | | 09/04/25 | bc4afc400e8261cb6fc8759fe743d5b9 (240x240) |
 | Extreme Motorbike [MIDP] | 240x320 | No Issues | | 10/12/24 | 5b814f04dcf9705fe5f710de004fcb8d (240x320) |
 | F.E.A.R. Mobile [MIDP] | 240x320 | No Issues | | 06/04/23 | 205f0d66036cc59aa6179258d602004e (240x320) |
@@ -362,7 +364,7 @@
 | Heroes of War – Sandstorm 3D [MIDP] | 240x320 | No Issues | | 08/18/26 | b2fec368fec7ade5f1e1805e0500d980 (240x320) |
 | Hero of Sparta [MIDP] | 320x240 | No Issues | | 06/04/23 | cfb53ecb0fa954297ad69feec8205b71 (240x320) |
 | Hertz Smasher [MIDP] | 240x320 | No Issues | | 08/02/25 | 23ad24ee36a1acea9cf7c4b6bec070c0 (240x320) |
-| High Speed 3D [MIDP] | 320x240 | Minor Issues | Has some alpha and blending issues, but doesn't affect gameplay | 08/18/26 | 3ae808fef4c1c6e7d7a579bf3ba0ac17 (320x240) |
+| High Speed 3D [MIDP] | 320x240 | No Issues | | 12/05/26 | 3ae808fef4c1c6e7d7a579bf3ba0ac17 (320x240) |
 | 苍穹录 (History of the Sky 1) [MIDP] | 360x360 | No Issues | | 09/22/25 | ceadc6af3a009ffd48f3ad64ed4e86cf (360x360) |
 | 傲神-风流至尊 (History of the Sky 2) [MIDP] | 360x360 | No Issues | | 09/22/25 | 39c3825c883f4561209cc40b668be268 (360x360) |
 | Hokey Pokey [MIDP] | 96x65 | No Issues | | 02/23/25 | d9fce13bf297703cb1c11988b939cd53 (96x65) |
@@ -404,10 +406,10 @@
 | KaoChase [MIDP] | 96x65, 128x128, 176x208 | No Issues | Once set to their expected resolutions 96x65 and 176x208 work fine, 128x128 has deeper device checks (checks how many colors the display supports) and throws a warning that the game 'wasn't made for this device' | 06/13/25 | 20478024c4c313b5747e3f3ff53ee45f (96x65), 3421b431ce5d6f1d2c756427915cd96c (128x128), dd7ac93c287e801c022aa0ac55e9c283 (176x208) |
 | Kartmania 3D [MIDP] | 240x320 | No Issues | | 09/16/26 | fd137fadbf65154e5b98289feebfa7ab (240x320) |
 | KHﾊﾞﾙｰﾝｸﾞﾗｲﾀﾞｰ (Kingdom Hearts - Balloon Glider) [i-Appli] | 240x240 | No Issues | | 09/04/25 | d125487a2e301a56c20d7fdbd4b00b11 (240x240) |
-| KHｸﾞﾐｼｯﾌﾟｽﾀｼﾞｵ (Kingdom Hearts - Gummiship Studio) [i-Appli] | 240x240 | Minor Issues | Has some PCM playback issues | 09/04/25 | 161059dd6036152d1e634508b5e5b12a (240x240) |
-| KHﾏｼﾞｶﾙｷｬﾝﾊﾞｽ (Kingdom Hearts - Magical Canvas) [i-Appli] | 240x240 | Minor Issues | Has some PCM playback issues | 09/04/25 | dc1f24003e45fcec09773e281b546c2a (240x240) |
+| KHｸﾞﾐｼｯﾌﾟｽﾀｼﾞｵ (Kingdom Hearts - Gummiship Studio) [i-Appli] | 240x240 | | | 12/06/26 | 161059dd6036152d1e634508b5e5b12a (240x240) |
+| KHﾏｼﾞｶﾙｷｬﾝﾊﾞｽ (Kingdom Hearts - Magical Canvas) [i-Appli] | 240x240 | | | 12/06/26 | dc1f24003e45fcec09773e281b546c2a (240x240) |
 | 格斗之王2街头拳霸 (King of Fighters 2 Street Fighter) [MIDP] | 240x320 | No Issues | Apparently fails to load some image streams… no graphics data seems to be compromised | 01/23/24 | e107afd8db22460af45da13f52b43373 (240x320) |
-| ｷﾝｸﾞ･ｵﾌﾞ･ｷﾝｸﾞｽ (King of Kings) [i-Appli] | 240x240 | Minor Issues | Has some PCM playback issues | 09/04/25 | 70996978b85bf7a7a8c612ff8a58c0f9 (240x240) |
+| ｷﾝｸﾞ･ｵﾌﾞ･ｷﾝｸﾞｽ (King of Kings) [i-Appli] | 240x240 | No Issues | | 12/06/26 | 70996978b85bf7a7a8c612ff8a58c0f9 (240x240) |
 | Knight Tales – Land of Bitterness [MIDP] | 240x320 | No Issues | | 02/22/25 | d4300368afe3815818722c9673ece3ae (240x320) |
 | ｺﾅﾐﾜｲﾜｲﾜｰﾙﾄﾞ(Konami's Wai Wai World) [i-Appli] | 240x240 | No Issues | | 09/04/25 | aff1995183277a6493f4d3fd9e03f420 (240x240) |
 | 功夫 (Kung Fu) [MIDP] | 176x208 | No Issues | | 07/05/25 | 31cb7925971bb20c33a3e956043c20cd (176x208) |
@@ -434,7 +436,7 @@
 | Magic Ball 2 Mobile [MIDP] | 176x220 | No Issues | | 09/16/26 | 3f8247e840318bc2c851168bd7d0df27 (176x220) |
 | 魔法双子星 (Magic Gemini) [MIDP] | 176x208 | No Issues | | 05/18/25 | 4d24120cc68e6e8f8db2fd5e2a4680ae (176x208) |
 | Manic Miner [MIDP] | 96x65 | No Issues | | 06/26/25 | 65bfb1f160223ce6c00934f4f234696b (96x65) |
-| 메이플스토리 (MapleStory) [SKT SK-VM] | 240x240 | Minor Issues | Has audio issues | 07/21/25 | 8c6522d557c84e85ba078ad79a3c07c2 (240x240) |
+| 메이플스토리 (MapleStory) [SKT SK-VM] | 240x240 | No Issues | | 12/06/26 | 8c6522d557c84e85ba078ad79a3c07c2 (240x240) |
 | Mappy [i-Appli] | 240x240 | Minor Issues | Flickers from time to time. Required Settings: FPS Lock to ›30 FPS or less‹ | 09/04/25 | 05425e41fdcc763087f61e283a690484 (240x240) |
 | マッピーforモバゲー (Mappy for Mobage) [i-Appli] | 240x240 | Minor Issues | Flickers from time to time. Required Settings: FPS Lock to ›30 FPS or less‹ | 09/04/25 | ba0ad1875b19e427fc923a22d9ffdf00 (240x240) |
 | Marble Madness 3D [MIDP] | 240x320 | No Issues | | 11/28/26 | 59510ab362f320e047c9956359b2f2f7 (240x320) |
@@ -520,9 +522,10 @@
 | Othello [KDDI EZplus] | 128x128 | No Issues | Required Settings: ›Process Canvas repaints immediately‹ flag | 11/21/25 | f00cdb2a5339b8bf6b9e8f3819b6a9ae (128x128) |
 | OutRoad 2 [MIDP] | 240x320 | No Issues | | 09/16/26 | 3beeecb4e3f129aa50a5394d2f3d00ac (240x320) |
 | OutRun [MIDP] | 132x176 | No Issues | | 11/20/24 | 66e26b75e6cc1b0c38cb37b69f3d3d14 (132x176) |
+| PAC-MAN (P-MAN) By Scott Porter [MIDP] | 96x65 | No Issues | Only renders properly when booted at the correct screen res, but works fine. Required Settings: Exact Resolution Match | 04/12/25 | 0c9b1f5dbfa9f39cd3607190a0cc5f8e (96x65) |
 | PAC-MAN [MIDP] | 176x220 | No Issues | | 11/20/25 | 64ca33b3709646d7c4ea52f4de53b912 (176x220) |
 | PAC-MAN Championship Edition [MIDP] | 240x320 | No Issues | | 06/04/23 | c391a8544a985dcf424ac87e4075bf27 (240x320) |
-| PAC-MAN (P-MAN) By Scott Porter [MIDP] | 96x65 | No Issues | Only renders properly when booted at the correct screen res, but works fine. Required Settings: Exact Resolution Match | 04/12/25 | 0c9b1f5dbfa9f39cd3607190a0cc5f8e (96x65) |
+| PAC-MAN Kart Rally 3D [MIDP] | 640x360 (Touch) | No Issues | Required Settings: ›Repaint on MIDP Display setCurrent‹ flag | 12/05/26 | c391a8544a985dcf424ac87e4075bf27 (640x360 Touch) |
 | Pang [MIDP] | 240x320 | No Issues | Has some minor console spam about key presses | 06/04/23 | c639d2b73f4b059b9d62cf44fa5107c4 (320x240) |
 | Panzer General [MIDP] | 240x320 | No Issues | | 11/20/25 | 9cf90daef4242de559b1bf84605efd0e (240x320) |
 | Panzer Panic [MIDP] | 320x240 | No Issues | | 06/04/23 | a1e5615712ec0df72f87e473137ecc64 (320x240) |
@@ -613,15 +616,15 @@
 | 洛克人 3 (Rockman 3) [MIDP] | 240x320 | No Issues | | 09/22/25 | 665e859222bde24ae2f8d1c8ad49a2b0 (240x320) |
 | 洛克人 4 (Rockman 4) [MIDP] | 240x320 | No Issues | | 09/22/25 | b65dc73a9f5b5235b0195cb51ae80d6a (240x320) |
 | 洛克人 5 (Rockman 5) [MIDP] | 240x320 | No Issues | | 09/22/25 | dbb41a36c64296d5b7bb58ea0d8bf639 (240x320) |
-| ロックマン４ (Rockman 4) [i-Appli] | 240x240 | Minor Issues | Has some audio problems due to MLD | 07/30/25 | 59c556d9995d25f2e24056e2d71d8f1b (240x240) |
-| ﾛｯｸﾏﾝｴｸﾞｾﾞ L.o.N. (Rockman .EXE Legend of Network) [i-Appli] | 240x240 | Minor Issues | Has some PCM playback issues and slight font misalignment | 09/04/25 | 10dae583eb2000f7da5b81277e4fa4a4 (240x240) |
-| ﾛｯｸﾏﾝｴｸﾞｾﾞ P.o.N. (Rockman .EXE Phantom of Network) [i-Appli] | 240x240 | Minor Issues | Has some PCM playback issues and slight font misalignment | 09/04/25 | 237e23bccc3d29bc5fd8713fbe2e732b (240x240) |
+| ロックマン４ (Rockman 4) [i-Appli] | 240x240 | No Issues | | 12/05/26 | 59c556d9995d25f2e24056e2d71d8f1b (240x240) |
+| ﾛｯｸﾏﾝｴｸﾞｾﾞ L.o.N. (Rockman .EXE Legend of Network) [i-Appli] | 240x240 | Minor Issues | Has some slight font misalignment | 12/05/26 | 10dae583eb2000f7da5b81277e4fa4a4 (240x240) |
+| ﾛｯｸﾏﾝｴｸﾞｾﾞ P.o.N. (Rockman .EXE Phantom of Network) [i-Appli] | 240x240 | Minor Issues | Has some slight font misalignment | 12/05/26 | 237e23bccc3d29bc5fd8713fbe2e732b (240x240) |
 | ロックマンGP (Rockman GP) [i-Appli] | 240x240 | No Issues | | 08/01/25 | 0336c17d3df25a705847f342adab7322 (240x240) |
 | Rockman Jump [MIDP] | 128x128 | No Issues | Required Settings: FPS Lock to ›15 FPS or less‹ | 09/04/25 | 5cdce6ed1604afb7164cc6e6b75c18c8 (128x128) |
 | ﾛｯｸﾏﾝ ﾊﾟﾆｯｸﾌｧｲｱ (Rockman Panic Fire) [i-Appli] | 240x240 | No Issues | | 09/04/25 | a0a7fe130abba357fbd10c09c4b331ff (240x240) |
 | ﾛｯｸﾏﾝ ﾊﾟｽﾞﾙﾊﾞﾄﾙ (Rockman Puzzle Battle) [i-Appli] | 240x240 | Unplayable | Black screen at the start | 09/04/25 | 828a83c06c6ea189c56c9508c37f3f71 (240x240) |
 | ロックマン テニス (Rockman Tennis) [i-Appli] | 240x240 | Minor Issues | MLD support isn't very good yet, so audio isn't perfect. | 08/02/25 | 3fa6579dc95b557d1d29954525f5f3b9 (240x240) |
-| ロックマンＸ (Rockman X) [i-Appli] | 240x240 | Minor Issues | Has some audio issues and minor graphical bugs | 07/30/25 | 456dc0059b64b4da7a181281af1b61aa (240x240) |
+| ロックマンＸ (Rockman X) [i-Appli] | 240x240 | No Issues | | 12/06/26 | 456dc0059b64b4da7a181281af1b61aa (240x240) |
 | 幻兽大战-罗达之路 (Roda's Road) [MIDP] | 176x208 | No Issues | | 05/18/25 | c4cbdc7b88d7c6eb774ffcd7e12c6e85 (176x208) |
 | Roller Coaster Revolution – 99 Tracks [MIDP] | 320x240 | No Issues | | 06/04/23 | af2c9eacf02dda6e83e738350cf93678 (320x240) |
 | Roller Coaster Rush 3D [MIDP] | 240x320 | No Issues | | 08/18/26 | c4427a15bae87d4aec5e23d5b96e73cd (240x320) |
@@ -689,7 +692,7 @@
 | Speed Addict Underground II [MIDP] | 240x320 | No Issues | | 06/04/23 | abdc3fc19c8767319c25541ee605fac2 (240x320) |
 | Speed Devils [MIDP] | 176x208 | No Issues | Required Settings: FPS Lock to ›30 FPS or less‹ | 12/01/24 | 09d57f7379d2901e10fdd3fb0ebfc9b4 (176x208) |
 | Speed Racer [MIDP] | 240x320 | No Issues | | 06/09/25 | ef365b9c809de0bab3b9325f87e660dd (240x320) |
-| Speed Racer 3D [MIDP] | 320x240 | Minor Issues | Car shadows are white. | 09/16/26 | cf4ce12ec6981646b548040ebb57cef8 (320x240) |
+| Speed Racer 3D [MIDP] | 320x240 | No Issues | | 12/05/26 | cf4ce12ec6981646b548040ebb57cef8 (320x240) |
 | Speed Spirit [MIDP] | 320x240 | No Issues | | 09/16/26 | 1a01229054b58d0381dd171dd10d198f (320x240) |
 | Spider-Man – Toxic City [MIDP] | 320x240 | No Issues | Spams many messages on the console though | 11/16/24 | ae95f137a3a2d5f8f8eb3822a66e6b7f (320x240) |
 | Spider-Man – Ultimate Power [MIDP] | 320x240 | No Issues | | 12/04/26 | 8728847daa516c7c68a1cbbee3af7bb0 (320x240) |
@@ -728,6 +731,7 @@
 | Tank-X [MIDP] | 320x240 | No Issues | | 06/04/23 | 967657ecb99143a7a3b8220af62ef1b7 (320x240) |
 | Teenage Mutant Ninja Turtles – The Ninja Tribunal [MIDP] | 240x320 | No Issues | | 12/02/24 | b7964f69518c2bd6a5cb257e1d2735c2 (240x320) |
 | Teenage Mutant Ninja Turtles 2 - The Shredder Reborn [MIDP] | 240x320 | No Issues | | 12/02/24 | 78495a045dcc8cdd0a48c7e64f84e2fc (240x320) |
+| Terminator Revenge [MIDP] | 240x320 | No Issues | | 12/05/26 | fb043cf3cb255953cf41e5f6e46895b2 (240x320) |
 | Tetris Mobile [MIDP] | 320x240 | No Issues | | 09/20/24 | 631e961b6688c0300a7dd5dce34b1a28 (320x240) |
 | Tetris Outdoor [KDDI EZplus] | 128x128 | No Issues | | 11/20/25 | c802697599d8e3090e9b45890e0b5c7f (128x128) |
 | Tetris Revolution [MIDP] | 320x240 | No Issues | | 06/04/23 | 3b3fdf9d0a1c9e17d1b82bb65621ad5a (320x240) |
@@ -780,10 +784,10 @@
 | Tornado Mania! 3D [MIDP] | 240x320, 320x240 | No Issues | | 08/18/26 | f6d3fe528290d97c3b576d646237ad9c (320x240, 240x320) |
 | Total Overdose [MIDP] | 240x320 | No Issues | | 06/04/23 | af5d10e8fde40731d872615282ce8436 (240x320) |
 | 東方詠符録 (Touhou Eifuroku) [MIDP] | 240x320 | No Issues | | 05/18/25 | b05dbbe24f826b5e6220800b1a7a5737 (240x320) |
-| 東方氷幻鏡 (Touhou - Misfortune Mirror's Tale) [i-Appli] | 240x240 | Playable | Has some audio playback issues. Graphics tear, and battles occasionally freeze. | 09/04/25 | 603d599912f35c576f6e012f5ed45694 (240x240) |
-| 東方神魔談trial (Touhou Shinmadan Trial) [i-Appli] | 240x240 | Minor Issues | Has some audio playback issues | 09/04/25 | e930dfce8e27da59424ee11a0a6c63a4 (240x240) |
-| 東方遊夜雀 (Touhou - Solar Eclipse Night) [i-Appli] | 240x240 | Minor Issues | Has some audio playback issues | 09/04/25 | 4d8d1be434b96d4c29fcf1cd9c5a5e5d (240x240) |
-| 東方数魔録 (Touhou Suumaroku) [i-Appli] | 240x240 | Minor Issues | Has some audio playback issues | 09/04/25 | 0cf2bf891ec033bea23d32b83176ab77 (240x240) |
+| 東方氷幻鏡 (Touhou - Misfortune Mirror's Tale) [i-Appli] | 240x240 | Playable | Graphics tear, and battles occasionally freeze. | 09/04/25 | 603d599912f35c576f6e012f5ed45694 (240x240) |
+| 東方神魔談trial (Touhou Shinmadan Trial) [i-Appli] | 240x240 | No Issues | | 12/05/26 | e930dfce8e27da59424ee11a0a6c63a4 (240x240) |
+| 東方遊夜雀 (Touhou - Solar Eclipse Night) [i-Appli] | 240x240 | No Issues | | 12/05/26 | 4d8d1be434b96d4c29fcf1cd9c5a5e5d (240x240) |
+| 東方数魔録 (Touhou Suumaroku) [i-Appli] | 240x240 | No Issues | | 12/06/26 | 0cf2bf891ec033bea23d32b83176ab77 (240x240) |
 | Tower Bloxx Deluxe 3D [MIDP] | 240x320, 320x240 | No Issues | | 08/18/26 | b7a8fab33469e2bfd942b97d29c4d70b (320x240, 240x320) |
 | Tower Bloxx – New York [MIDP] | 240x320, 320x240 | No Issues | | 06/04/23 | 27151127cd53d858782c354c1d4d0916 (320x240, 240x320) |
 | Townsmen 4 (家园4) [MIDP] | 240x320 | No Issues | | 04/16/25 | f4069d91fdd00dad28664e97d454447e (240x320 CN) |
@@ -802,7 +806,7 @@
 | Up (Disney Pixar) [MIDP] | 240x320 | No Issues | | 02/15/25 | 7d11f49cbb513abd0f82a0fea7d38a5a (K800 240x320) 8c79dcf0b18daecd1abaf7df595f9fe0 (N95 240x320) |
 | Upman [AIR-EDGE] | 240x320 | No Issues | | 09/17/26 | f794aa5a81cdf39d372c37c92264a5fb (240x320) |
 | ﾜﾙｷｭｰﾚの伝説 前編 (Valkyrie's Glory) [i-Appli] | 240x240 | No Issues | | 09/04/25 | a36d43f20430f4180fa5ebad926871e6 (240x240) |
-| ﾜﾙｷｭｰﾚの栄光2 (Valkyrie's Glory 2) [i-Appli] | 240x240 | Minor Issues | Has some minor audio issues. | 09/16/26 | a88bfc650db0e0a561fa73fe209e28cd (240x240) |
+| ﾜﾙｷｭｰﾚの栄光2 (Valkyrie's Glory 2) [i-Appli] | 240x240 | No Issues | | 12/06/26 | a88bfc650db0e0a561fa73fe209e28cd (240x240) |
 | Vampires Dawn - Deceit of Heretics [MIDP] | 240x320 | No Issues | | 07/31/25 | 634151e9fcca4a7f2bfd58b98daa1fc8 (240x320) |
 | Viper Wars [MIDP] | 240x320 | No Issues | | 09/29/24 | 7ff3114672f6b52b811156d5614bcd30 (240x320) |
 | WALL-E [MIDP] | 240x320 | No Issues | | 11/19/24 | 27cf69bef17bb928f338767636701f43 (240x320) |
