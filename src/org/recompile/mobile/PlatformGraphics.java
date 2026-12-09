@@ -3096,6 +3096,7 @@ public abstract class PlatformGraphics implements DirectGraphics,
 
 			switch (transform)
 			{
+				case FLIP_NONE:                    break;
 				case FLIP_HORIZONTAL:              flipX = true; break;
 				case FLIP_VERTICAL:                flipY = true; break;
 				case FLIP_ROTATE:                  flipX = true; flipY = true; break;
