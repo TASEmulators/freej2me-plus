@@ -3103,7 +3103,7 @@ public abstract class PlatformGraphics implements DirectGraphics,
 				case FLIP_ROTATE_LEFT:             swapXY = true; flipX = true; break;
 				case FLIP_ROTATE_RIGHT_VERTICAL:   swapXY = true; flipX = true; flipY = true; break;
 				case FLIP_ROTATE_RIGHT_HORIZONTAL: swapXY = true; break;
-				default: break;
+				default: throw new IllegalArgumentException("Invalid transform");
 			}
 
 			if (swapXY)
@@ -3206,6 +3206,7 @@ public abstract class PlatformGraphics implements DirectGraphics,
 				}
 			}
 		}
+		catch (IllegalArgumentException ie) { throw ie; }
 		catch (Exception e)
 		{
 			Mobile.log(Mobile.LOG_ERROR, PlatformGraphics.class.getPackage().getName() + "." + PlatformGraphics.class.getSimpleName() + ": " + "drawTransformedImage: " + e.getMessage());

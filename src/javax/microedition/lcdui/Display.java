@@ -332,6 +332,11 @@ public class Display implements Controllable
 					// Make the new displayable effective
 					current = next;
 
+					// sizeChanged should be called immediately before showNotify for canvas,
+					// so i'm assuming this is the place it should be called for other Displayables
+					// as well.
+					current.sizeChanged(current.getWidth(), current.getHeight());
+
 					// Call upon showNotify right before the new canvas is made visible (flushed
 					// to screen)
 					if (current instanceof Canvas) { ((Canvas) current).showNotify(); }
@@ -433,9 +438,10 @@ public class Display implements Controllable
 			@Override
 			public void run()
 			{
-				Form form = item.getOwner();
-				if(form == null) { throw new IllegalStateException("Item does not have a container"); }
+				Displayable owner = item.getOwner();
+				if(owner == null || owner instanceof Alert) { throw new IllegalStateException("Item does not have a valid container"); }
 
+				Form form = (Form) owner;
 				if (form != current) { setCurrent(form); }
 				form.focusItem(item);
 

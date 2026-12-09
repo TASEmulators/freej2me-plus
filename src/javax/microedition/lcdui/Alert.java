@@ -24,7 +24,7 @@ import org.recompile.mobile.MobilePlatform;
 public class Alert extends Screen
 {
 
-	public static final Command DISMISS_COMMAND = new Command("OK", Command.OK, 0);
+	public static final Command DISMISS_COMMAND = new Command("", Command.OK, 0);
 
 	public static final int FOREVER = -2;
 
