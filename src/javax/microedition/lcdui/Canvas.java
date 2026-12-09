@@ -224,8 +224,15 @@ public abstract class Canvas extends Displayable
 			catch(Exception e) { }
 		}
 
-		// Also check if repaints are being serviced here, some jars like Garfield's House add repaint calls in a separate thread from that blocked by serviceRepaints
-		if (!isShown() || listCommands) { return; }
+		// Is not visible, or width/height are zero? Do nothing.
+		if (!isShown() || listCommands || width <= 0 || height <= 0) { return; }
+	
+		// If the rectangle does not specify a visible region of the canvas,
+		// do nothing.
+		if (x + width <= 0 || y + height <= 0 || x >= getWidth() || y >= getHeight())
+		{
+			return;
+		}
 
 		if(!Mobile.compatImmediateRepaints)
 		{
@@ -279,16 +286,16 @@ public abstract class Canvas extends Displayable
 
 	public void repaintRequest()
 	{
-		// These can be called from another thread, at any time (even if the canvas is no longer visible),
-		// so ignore any repaints in cases where it isn't visible
-		if (!isShown() || listCommands) { return; }
-
 		int renderX, renderY, renderW, renderH;
 
 		synchronized (paintLock)
 		{
-			if (!needsRepaint)
+			// These can be called from another thread, at any time (even if
+			// the canvas is no longer visible), so ignore any repaints in
+			// cases where it isn't visible
+			if (!isShown() || listCommands || !needsRepaint)
 			{
+				needsRepaint = false;
 				paintLock.notifyAll();
 				return;
 			}
@@ -297,6 +304,13 @@ public abstract class Canvas extends Displayable
 			renderW = paintW;
 			renderH = paintH;
 			needsRepaint = false;
+			
+			// A repaint that coalesces to no pixels drawn is a no-op.
+			if (renderW <= 0 || renderH <= 0 || graphics == null)
+			{
+				paintLock.notifyAll();
+				return;
+			}
 		}
 
 		try

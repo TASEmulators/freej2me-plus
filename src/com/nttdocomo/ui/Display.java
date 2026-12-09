@@ -123,13 +123,12 @@ public class Display
 
 		current = frame;
 
-		// Force repaint or notify initial frame display
 		try
 		{
-			if (current instanceof Canvas)
-			{
-				((Canvas) current).repaint(0, 0, current.getWidth(), current.getHeight());
-			}
+			// Flush the frame's contents to the screen.
+			Mobile.getPlatform().flushGraphics(current.platformImage,
+				0, 0, current.getWidth(), current.getHeight()
+			);
 		}
 		catch (Exception e)
 		{
