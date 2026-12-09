@@ -121,7 +121,7 @@ public abstract class PlatformGraphics implements DirectGraphics,
 	public static final int FLIP_ROTATE_RIGHT_VERTICAL = 7;
 
 	// com.nttdocomo.opt.ui.Graphics2 variables
-	protected int renderMode = com.nttdocomo.opt.ui.Graphics2.OP_REPL;
+	protected PixelBlender pixBlender;
 	protected int srcRatio = 255, dstRatio = 255;
 
 	// FPS Counter variables
@@ -189,6 +189,10 @@ public abstract class PlatformGraphics implements DirectGraphics,
 		canvasHeight = canvas.getHeight();
 
 		canvasData = ((DataBufferInt) canvas.getRaster().getDataBuffer()).getData();
+
+		// REPLACE is the default blend operation for everyone, only DoJa can
+		// change it to ADD or SUB.
+		pixBlender = getPixelBlender(com.nttdocomo.opt.ui.Graphics2.OP_REPL);
 
 		setClip(0, 0, canvasWidth, canvasHeight);
 		gc.setFont(font.awtFont);
@@ -490,7 +494,7 @@ public abstract class PlatformGraphics implements DirectGraphics,
 						canvasData[destRowIndex + i] = image.getDataBuffer()[srcRowIndex + i] & Mobile.lcdMaskColors[Mobile.maskIndex]; //(Mobile.renderLCDMask ? Mobile.lcdMaskColors[Mobile.maskIndex] : 0xFFFFFFFF);
 
 						// If funLights overlay is requested by the game, apply its pixels to the screen area
-						if(Mobile.funLightsEnabled) { canvasData[destRowIndex + i] = blendPixels(overlayData[srcRowIndex + i], canvasData[destRowIndex + i]); }
+						if(Mobile.funLightsEnabled) { canvasData[destRowIndex + i] = pixBlender.blendPixels(overlayData[srcRowIndex + i], canvasData[destRowIndex + i]); }
 					}
 				}
 			}
@@ -636,7 +640,7 @@ public abstract class PlatformGraphics implements DirectGraphics,
 					if (alpha != 0)
 					{
 						if (alpha == 255) { canvasData[dIdx] = srcPixel; }
-						else { canvasData[dIdx] = blendPixels(srcPixel, canvasData[dIdx]); }
+						else { canvasData[dIdx] = pixBlender.blendPixels(srcPixel, canvasData[dIdx]); }
 					}
 					dIdx++;
 				}
@@ -680,7 +684,7 @@ public abstract class PlatformGraphics implements DirectGraphics,
 				if(!Mobile.isDoJa && getAlphaComponent() == 255) { canvasData[y1*canvasWidth+x1] = color; }
 				else
 				{
-					canvasData[y1*canvasWidth+x1] = blendPixels(color, canvasData[y1*canvasWidth+x1]);
+					canvasData[y1*canvasWidth+x1] = pixBlender.blendPixels(color, canvasData[y1*canvasWidth+x1]);
 				}
 			}
 
@@ -786,7 +790,7 @@ public abstract class PlatformGraphics implements DirectGraphics,
 					}
 					else
 					{
-						canvasData[(fillY * canvasWidth) + fillX] = blendPixels(color, canvasData[(fillY * canvasWidth) + fillX]);
+						canvasData[(fillY * canvasWidth) + fillX] = pixBlender.blendPixels(color, canvasData[(fillY * canvasWidth) + fillX]);
 					}
 				}
 				curPixel++;
@@ -830,7 +834,7 @@ public abstract class PlatformGraphics implements DirectGraphics,
 					if(isOpaque) { canvasData[((y + j) * canvasWidth) + (x + i)] = color; }
 					else
 					{
-						canvasData[((y + j) * canvasWidth) + (x + i)] = blendPixels(color, canvasData[((y + j) * canvasWidth) + (x + i)]);
+						canvasData[((y + j) * canvasWidth) + (x + i)] = pixBlender.blendPixels(color, canvasData[((y + j) * canvasWidth) + (x + i)]);
 					}
 				}
 
@@ -1104,7 +1108,7 @@ public abstract class PlatformGraphics implements DirectGraphics,
 
 				// Then just paint the pixel.
 				int idx = lineOffset + px;
-				canvasData[idx] = hasAlpha ? blendPixels(color, canvasData[idx]) : color;
+				canvasData[idx] = hasAlpha ? pixBlender.blendPixels(color, canvasData[idx]) : color;
 			}
 		}
 	}
@@ -1162,7 +1166,7 @@ public abstract class PlatformGraphics implements DirectGraphics,
 
 			while (--count >= 0)
 			{
-				canvasData[dstIdx] = blendPixels(color, canvasData[dstIdx]);
+				canvasData[dstIdx] = pixBlender.blendPixels(color, canvasData[dstIdx]);
 				dstIdx++;
 			}
 
@@ -1788,7 +1792,7 @@ public abstract class PlatformGraphics implements DirectGraphics,
 				{
 					for (int x = xStart; x <= xEnd; x++)
 					{
-						canvasData[pixelIdx] = blendPixels(argbColor, canvasData[pixelIdx]);
+						canvasData[pixelIdx] = pixBlender.blendPixels(argbColor, canvasData[pixelIdx]);
 						pixelIdx++;
 					}
 				}
@@ -1999,7 +2003,7 @@ public abstract class PlatformGraphics implements DirectGraphics,
 				int canvasPixel = canvasData[col + x + (row + y) * canvasWidth];
 				int pixelIndex = offset + col + (row * scanlength);
 				// getPixels(short[]) explains why blending is done here
-				pixels[pixelIndex] = blendPixels(canvasPixel, pixels[pixelIndex]);
+				pixels[pixelIndex] = pixBlender.blendPixels(canvasPixel, pixels[pixelIndex]);
 			}
 		}
 	}
@@ -2033,7 +2037,7 @@ public abstract class PlatformGraphics implements DirectGraphics,
 				int pixelIndex = offset + col + (row * scanlength);
 				// We have to alpha blend this, Lemmings is a game that reuses the same short[] array for drawing terrain here
 				// If we just add the canvas pixel directly to it, the transparency will override anything previously in the array pos
-				pixels[pixelIndex] = colorToShortPixel(blendPixels(canvasPixel, pixelToColor(pixels[pixelIndex], format)), format);
+				pixels[pixelIndex] = colorToShortPixel(pixBlender.blendPixels(canvasPixel, pixelToColor(pixels[pixelIndex], format)), format);
 			}
 		}
 	}
@@ -2165,51 +2169,6 @@ public abstract class PlatformGraphics implements DirectGraphics,
 				return (short) ((r << 11) | (g << 5) | b);
 			default:
 				throw new IllegalArgumentException("Unsupported format: " + format);
-		}
-	}
-
-	// Used everywhere alpha blending might be needed, be it getPixels, flushGraphics, etc.
-	private final int blendPixels(final int srcPixel, final int destPixel)
-	{
-		final int srcAlpha = (srcPixel >>> 24);
-		if(srcAlpha == 0) { return destPixel; } // No blending needed in any of the cases below, return early
-
-		switch (renderMode)
-		{
-			case com.nttdocomo.opt.ui.Graphics2.OP_REPL: // Also used by MIDP, which does this operation by default (SRC_OVER)
-			{
-				if (srcAlpha == 255) { return srcPixel; }
-				
-				final int invAlpha = 255 - srcAlpha;
-				final int newAlpha = Math.min(255, srcAlpha + (destPixel >>> 24));
-
-				final int blendedRB = ((( (srcPixel & 0x00FF00FF) * srcAlpha + 
-					(destPixel & 0x00FF00FF) * invAlpha ) >> 8) & 0x00FF00FF);
-
-				final int blendedG  = ((( (srcPixel & 0x0000FF00) * srcAlpha + 
-					(destPixel & 0x0000FF00) * invAlpha ) >> 8) & 0x0000FF00);
-
-				return (newAlpha << 24) | blendedRB | blendedG;
-			}
-			// ADD and SUB never take alpha into consideration for RGB values
-			case com.nttdocomo.opt.ui.Graphics2.OP_ADD:
-			{
-				int newRed = 0, newGreen = 0, newBlue = 0;
-				newRed = clamp((((destPixel >> 16) & 0xFF) * dstRatio + ((srcPixel >> 16) & 0xFF) * srcRatio) >> 8);
-				newGreen = clamp((((destPixel >> 8) & 0xFF) * dstRatio + ((srcPixel >> 8) & 0xFF) * srcRatio) >> 8);
-				newBlue = clamp(((destPixel & 0xFF) * dstRatio + (srcPixel & 0xFF) * srcRatio) >> 8);
-				return 0xFF000000 | (newRed << 16) | (newGreen << 8) | newBlue;
-			}
-			case com.nttdocomo.opt.ui.Graphics2.OP_SUB:
-			{
-				int newRed = 0, newGreen = 0, newBlue = 0;
-				newRed = clamp((((destPixel >> 16) & 0xFF) * dstRatio - ((srcPixel >> 16) & 0xFF) * srcRatio) >> 8);
-				newGreen = clamp((((destPixel >> 8) & 0xFF) * dstRatio - ((srcPixel >> 8) & 0xFF) * srcRatio) >> 8);
-				newBlue = clamp(((destPixel & 0xFF) * dstRatio - (srcPixel & 0xFF) * srcRatio) >> 8);
-				return 0xFF000000 | (newRed << 16) | (newGreen << 8) | newBlue;
-			}
-			default:
-				return srcPixel;
 		}
 	}
 
@@ -2480,7 +2439,7 @@ public abstract class PlatformGraphics implements DirectGraphics,
 					if (imgX >= 0 && imgX < imgWidth && imgY >= 0 && imgY < imgHeight)
 					{
 						int srcPixel = imgData[imgY * imgWidth + imgX];
-						canvasData[destRow + x] = blendPixels(srcPixel, canvasData[destRow + x]);
+						canvasData[destRow + x] = pixBlender.blendPixels(srcPixel, canvasData[destRow + x]);
 					}
 				}
 
@@ -2497,6 +2456,8 @@ public abstract class PlatformGraphics implements DirectGraphics,
 
 	public void drawImage(com.nttdocomo.ui.Image image, int dx, int dy, int sx, int sy, int width, int height)
 	{
+		width = Math.min(width, image.getWidth());
+		height = Math.min(height, image.getHeight());
 		drawScaledImage(image, dx, dy, width, height, sx, sy, width, height);
 	}
 
@@ -2653,8 +2614,11 @@ public abstract class PlatformGraphics implements DirectGraphics,
 	{
 		if (contextDisposed) { throw new UIException(UIException.ILLEGAL_STATE, "This graphics context has been disposed"); }
 
+		// DoJa throws exception in this case.
+		if (width < 0 || height < 0 || swidth < 0 || sheight < 0) { throw new IllegalArgumentException("Invalid draw area"); }
+
 		// Nothing to draw?
-		if (width <= 0 || height <= 0 || swidth <= 0 || sheight <= 0) { return; }
+		if (width == 0 || height == 0 || swidth == 0 || sheight == 0) { return; }
 
 		drawTransformedImage(image, dx, dy, width, height, sx, sy, swidth, sheight, this.dojaflipMode);
 	}
@@ -3187,10 +3151,15 @@ public abstract class PlatformGraphics implements DirectGraphics,
 						final int srcPixel = imgData[rowOff + imgX];
 						final int alpha = srcPixel >>> 24;
 
-						if (alpha != 0)
+						// SUB and ADD modes always blend.
+						if(!(pixBlender instanceof ReplaceBlender) && alpha != 0)
+						{
+							canvasData[dIdx] = pixBlender.blendPixels(srcPixel, canvasData[dIdx]);
+						}
+						else if (alpha != 0) // Replace has faster paths.
 						{
 							if (alpha == 255) { canvasData[dIdx] = srcPixel; }
-							else { canvasData[dIdx] = blendPixels(srcPixel, canvasData[dIdx]); }
+							else { canvasData[dIdx] = pixBlender.blendPixels(srcPixel, canvasData[dIdx]); }
 						}
 
 						dIdx++;
@@ -3226,7 +3195,7 @@ public abstract class PlatformGraphics implements DirectGraphics,
 						if (alpha != 0)
 						{
 							if (alpha == 255) { canvasData[dIdx] = srcPixel; }
-							else { canvasData[dIdx] = blendPixels(srcPixel, canvasData[dIdx]); }
+							else { canvasData[dIdx] = pixBlender.blendPixels(srcPixel, canvasData[dIdx]); }
 						}
 
 						dIdx++;
@@ -3384,10 +3353,81 @@ public abstract class PlatformGraphics implements DirectGraphics,
 		return res << 7; // Q15 shift adjustment
 	}
 
-	// All math below here uses a factor of 65536, same as shifting by 16 bits
+	// All math here uses a factor of 65536, same as shifting by 16 bits
 	protected static final int fastToRadians(int angdeg) { return angdeg * 1144; }
 
 	protected static final int fpCos(int angle) { return (int)(Math.cos(angle * 0.0000152587890625) * 65536); }
 
 	protected static final int fpSin(int angle) { return (int)(Math.sin(angle * 0.0000152587890625) * 65536); }
+
+	// Gets a specific pixel blend mode for use in rendering operations.
+	// Doing it this way instead of the prior "blendPixels" method with a
+	// switch-case provides a noticeable performance boost, as now we only
+	// need to call this ONCE for each draw call, rather than per-pixel.
+	protected final PixelBlender getPixelBlender(int blendMode)
+	{
+		switch (blendMode)
+		{
+			case com.nttdocomo.opt.ui.Graphics2.OP_REPL:
+				return new ReplaceBlender();
+			case com.nttdocomo.opt.ui.Graphics2.OP_ADD:
+				return new AddBlender();
+			case com.nttdocomo.opt.ui.Graphics2.OP_SUB:
+				return new SubBlender();
+			default:
+				return new ReplaceBlender();
+		}
+	}
+	
+	// Blending pipelines
+	interface PixelBlender { int blendPixels(final int srcPixel, final int destPixel); }
+
+	private final class ReplaceBlender implements PixelBlender
+	{
+		public int blendPixels(final int srcPixel, final int destPixel)
+		{
+			final int srcAlpha = (srcPixel >>> 24);
+			if (srcAlpha == 0) { return destPixel; }
+			if (srcAlpha == 255) { return srcPixel; }
+
+			final int invAlpha = 256 - srcAlpha;
+			final int newAlpha = Math.min(255, srcAlpha + (destPixel >>> 24));
+
+			final int blendedRB = ((((srcPixel & 0x00FF00FF) * srcAlpha +
+				(destPixel & 0x00FF00FF) * invAlpha) >> 8) & 0x00FF00FF);
+
+			final int blendedG = ((((srcPixel & 0x0000FF00) * srcAlpha +
+				(destPixel & 0x0000FF00) * invAlpha) >> 8) & 0x0000FF00);
+
+			return (newAlpha << 24) | blendedRB | blendedG;
+		}
+	}
+
+	private final class AddBlender implements PixelBlender
+	{
+		public int blendPixels(final int srcPixel, final int destPixel)
+		{
+			final int sRatio = srcRatio;
+			final int dRatio = dstRatio;
+
+			final int newRed = clamp((((destPixel >> 16) & 0xFF) * dRatio + ((srcPixel >> 16) & 0xFF) * sRatio) >> 8);
+			final int newGreen = clamp((((destPixel >> 8) & 0xFF) * dRatio + ((srcPixel >> 8) & 0xFF) * sRatio) >> 8);
+			final int newBlue = clamp(((destPixel & 0xFF) * dRatio + (srcPixel & 0xFF) * sRatio) >> 8);
+			return 0xFF000000 | (newRed << 16) | (newGreen << 8) | newBlue;
+		}
+	}
+
+	private final class SubBlender implements PixelBlender
+	{
+		public int blendPixels(final int srcPixel, final int destPixel)
+		{
+			final int sRatio = srcRatio;
+			final int dRatio = dstRatio;
+
+			final int newRed = clamp((((destPixel >> 16) & 0xFF) * dRatio - ((srcPixel >> 16) & 0xFF) * sRatio) >> 8);
+			final int newGreen = clamp((((destPixel >> 8) & 0xFF) * dRatio - ((srcPixel >> 8) & 0xFF) * sRatio) >> 8);
+			final int newBlue = clamp(((destPixel & 0xFF) * dRatio - (srcPixel & 0xFF) * sRatio) >> 8);
+			return 0xFF000000 | (newRed << 16) | (newGreen << 8) | newBlue;
+		}
+	}
 }

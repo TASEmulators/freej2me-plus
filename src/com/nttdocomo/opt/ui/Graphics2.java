@@ -40,8 +40,8 @@ public class Graphics2 extends com.nttdocomo.ui.Graphics
 		if (operator < 0 || operator > 2)   { throw new IllegalArgumentException("Invalid operator: " + operator); }
 		if (srcRatio < 0 || srcRatio > 255) { throw new IllegalArgumentException("Invalid srcRatio: " + srcRatio); }
 		if (dstRatio < 0 || dstRatio > 255) { throw new IllegalArgumentException("Invalid dstRatio: " + dstRatio); }
-	
-		this.renderMode = operator;
+
+		this.pixBlender = getPixelBlender(operator);
 		this.srcRatio = srcRatio;
 		this.dstRatio = dstRatio;
 	}
