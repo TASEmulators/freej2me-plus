@@ -125,72 +125,84 @@ public class Display implements Controllable
 		Runnable call = null;
 		while(true)
 		{
-			// Stop processing events when paused.
-			while (Mobile.isPaused)
+			try
 			{
-				try { Thread.sleep(50); }
-				catch(Exception e) { }
-			}
-
-			Runnable pendingPaint = null;
-			int inputCount = 0, serialCount = 0;
-
-			synchronized (eventLock)
-			{
-				// If we have no serial events to process, and no current displayable change, wait.
-				while(serializedEvents.isEmpty() && inputEvents.isEmpty()
-					&& paintEvent.get() == null  &&
-					setCurrentRequest.get() == null)
+				// Stop processing events when paused.
+				while (Mobile.isPaused)
 				{
-					try { eventLock.wait(); }
-					catch (Exception e) { }
+					try { Thread.sleep(50); }
+					catch(Exception e) { }
 				}
-
-				pendingPaint = paintEvent.getAndSet(null);
-
-				// For inputs and serial calls we process only the ones that
-				// were queued until this method was called.
-				inputCount = inputEvents.size();
-				serialCount = serializedEvents.size();
-
-				/*
-				 * MIDP docs don't specify anything exact on when setCurrent should be processed,
-				 * it just says it is not guaranteed to happen before the "next event delivery"
-				 * so let's do it right before any events.
-				 */
-				call = setCurrentRequest.getAndSet(null);
-			}
-
-			// Inputs go before anything else.
-			while(inputCount > 0)
-			{
-				Runnable inputTask = null;
+	
+				Runnable pendingPaint = null;
+				int inputCount = 0, serialCount = 0;
+	
 				synchronized (eventLock)
 				{
-					inputTask = inputEvents.poll();
+					// If we have no serial events to process, and no current displayable change, wait.
+					while(serializedEvents.isEmpty() && inputEvents.isEmpty()
+						&& paintEvent.get() == null  &&
+						setCurrentRequest.get() == null)
+					{
+						try { eventLock.wait(); }
+						catch (Exception e) { }
+					}
+	
+					pendingPaint = paintEvent.getAndSet(null);
+	
+					// For inputs and serial calls we process only the ones that
+					// were queued until this method was called.
+					inputCount = inputEvents.size();
+					serialCount = serializedEvents.size();
+	
+					/*
+					 * MIDP docs don't specify anything exact on when setCurrent should be processed,
+					 * it just says it is not guaranteed to happen before the "next event delivery"
+					 * so let's do it right before any events.
+					 */
+					call = setCurrentRequest.getAndSet(null);
 				}
-				if (inputTask != null) { inputTask.run(); }
 
-				inputCount--;
-			}
-
-			// Service paints, then serial calls
-			if (pendingPaint != null) { pendingPaint.run(); }
-
-			while (serialCount > 0)
-			{
-				Runnable pendingSerial = null;
-				synchronized (eventLock)
+				if(call != null)
 				{
-					pendingSerial = serializedEvents.poll();
+					call.run();
+					synchronized (eventLock)
+					{
+						inputEvents.clear();
+						inputCount = 0;
+					}
 				}
+	
+				// Inputs go before any other events.
+				while(inputCount > 0)
+				{
+					Runnable inputTask = null;
+					synchronized (eventLock)
+					{
+						inputTask = inputEvents.poll();
+					}
+					if (inputTask != null) { inputTask.run(); }
 
-				if (pendingSerial != null) { pendingSerial.run(); }
-
-				serialCount--;
+					inputCount--;
+				}
+	
+				// Service paints, then serial calls
+				if (pendingPaint != null) { pendingPaint.run(); }
+	
+				while (serialCount > 0)
+				{
+					Runnable pendingSerial = null;
+					synchronized (eventLock)
+					{
+						pendingSerial = serializedEvents.poll();
+					}
+	
+					if (pendingSerial != null) { pendingSerial.run(); }
+	
+					serialCount--;
+				}
 			}
-
-			if(call != null) { call.run(); }
+			catch (Exception e) { Mobile.log(Mobile.LOG_WARNING, Display.class.getPackage().getName() + "." + Display.class.getSimpleName() + ": " + "Error in event thread: "+ e.getMessage()); }
 		}
 	}
 
