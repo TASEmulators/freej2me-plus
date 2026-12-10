@@ -414,11 +414,7 @@ public abstract class Canvas extends Displayable
 		height = h;
 	}
 
-	public int getHeight()
-	{
-		if (Mobile.isKDDI) { return (height - ((!fullscreen ) ? barHeight : 0)); }
-		return height;
-	}
+	public int getHeight() { return (height - ((!fullscreen ) ? barHeight : 0)); }
 
 	public boolean getFullScreen() { return fullscreen; }
 
@@ -427,15 +423,20 @@ public abstract class Canvas extends Displayable
 		// The command bar shouldn't influence canvas drawing operations, so it's added directly to the frontBuffer after swapping.
 		javax.microedition.lcdui.Graphics graphics = Mobile.getPlatform().getLcdFrontbufferGraphics();
 
-		// Fade the command bar if there's one second left to hide it
-		long fadeStart = 1000000000L;
-		float alphaFactor = 0.8f;
-		if (MobilePlatform.timeToUnfocus < fadeStart)
+		// Reset translation and clip for good measure
+		graphics.translate(-graphics.getTranslateX(), -graphics.getTranslateY());
+		graphics.setClip(0, 0, Mobile.getPlatform().lcdWidth, Mobile.getPlatform().lcdHeight);
+
+		// Fade the command bar if there's about one second left to hide it
+		long fadeStart = 1250000000L;
+		float alphaFactor = 0.7f;
+		if (MobilePlatform.timeToUnfocus < fadeStart && fullscreen)
 		{
-			alphaFactor = Math.max(0f, Math.min(0.8f, MobilePlatform.timeToUnfocus / 1000000000.0f));
+			alphaFactor = Math.max(0f, Math.min(0.7f, MobilePlatform.timeToUnfocus / 1250000000.0f));
 		}
 
-		LCDUIRenderer.drawCommandBar(graphics, null, commands, null, width, height, barHeight, alphaFactor, Mobile.lcduiBGColor, false);
+		LCDUIRenderer.drawCommandBar(graphics, null, commands, null, Mobile.getPlatform().lcdWidth,
+			Mobile.getPlatform().lcdHeight, barHeight, alphaFactor, Mobile.lcduiBGColor, false);
 	}
 
 	public void addCommand(Command cmd)	{ super.addCommand(cmd); }

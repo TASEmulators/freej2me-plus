@@ -481,6 +481,7 @@ public final class FJGUI
 	final JCheckBox MCV3HorFovFix = new JCheckBox("MascotCapsuleV3 Horizontal FOV Fix", false);
 	final JCheckBox nightbikefix = new JCheckBox("NightBike(yorunobaiku) Fix", false);
 	final JCheckBox makeFieldsVolatile = new JCheckBox("Make all MIDlet fields volatile", true);
+	final JCheckBox unsyncMethods = new JCheckBox("Un-sync MIDlet methods", false);
 
 	final JCheckBoxMenuItem deleteTemporaryKJXFiles = new JCheckBoxMenuItem("Delete KJX files' temporary JAR/JAD", true);
 	final JCheckBoxMenuItem dumpAudioData = new JCheckBoxMenuItem("Dump Audio Streams", false);
@@ -681,6 +682,8 @@ public final class FJGUI
 			"By default, J2ME never explicitly makes a Canvas repaint itself when it is brought to the screen (set as current), the apps should do so when appropriate. This setting forces repaints to happen in that case, fixing apps that would get stuck in a blank or black screen at boot."));
 		gridPanel.add(createSettingCard(makeFieldsVolatile, "Make all MIDlet fields volatile",
 			"Marking fields as volatile helps with thread visibility and fixes multiple instances of deadlocks and random freezing. So far, this flag fixes far more apps than it breaks, so it's enabled by default... try disabling if you find an app that freezes and other flags don't help it."));
+		gridPanel.add(createSettingCard(unsyncMethods, "Un-sync MIDlet methods",
+			"It is expected that an application using the Synchronized keyword in its methods knows what it's doing. Some apps like Phantom Spider 3D don't, and the result is a deadlock on the audio thread. Enabling this might help fix some instances of freezing."));
 		gridPanel.add(createSettingCard(doNotTranslateDrawRGB, "Don't translate drawRGB calls",
 			"By default, J2ME drawRGB calls are affected by the graphics translation. However, Peggle for Sony Ericsson expects those to NOT be translated while Nokia versions work normally, this is also replicated in real hardware. Use this setting whenever objects are missing in Sony Ericsson apps."));
 		gridPanel.add(createSettingCard(overridePlatChecks, "Override Mobile Platform checks",
@@ -1090,6 +1093,7 @@ public final class FJGUI
 		setToggle(MCV3HorFovFix, "compatmcv3horizfovfix", false);
 		setToggle(nightbikefix, "compatNightBikeFix", false);
 		setToggle(makeFieldsVolatile, "compatMakeFieldsVolatile", true);
+		setToggle(unsyncMethods, "compatUnsyncMethods", true);
 
 		// Special System Toggleable Settings. No use trying to commonize those
 		// in a "setSysToggle" since they are only two.
@@ -1544,6 +1548,7 @@ public final class FJGUI
 		updateToggle(MCV3HorFovFix, "compatmcv3horizfovfix");
 		updateToggle(nightbikefix, "compatNightBikeFix");
 		updateToggle(makeFieldsVolatile, "compatMakeFieldsVolatile");
+		updateToggle(unsyncMethods, "compatUnsyncMethods");
 
 		// Sys Settings
 		updateRadioGroup(logLevels, logLevelValues, "logLevel", true);

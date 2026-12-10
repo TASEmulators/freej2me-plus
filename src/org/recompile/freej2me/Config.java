@@ -162,6 +162,7 @@ public class Config
 				settings.put("compatmcv3horizfovfix", "off");
 				settings.put("compatNightBikeFix", "off");
 				settings.put("compatMakeFieldsVolatile", "on");
+				settings.put("compatUnsyncMethods", "off");
 				settings.put("fpshack", "Disabled");
 				settings.put("spdhackm3ghalfres", "off");
 				settings.put("m3gantialiasmode", "app");
@@ -248,6 +249,7 @@ public class Config
 		if (!settings.containsKey("compatmcv3horizfovfix")) { settings.put("compatmcv3horizfovfix", "off"); }
 		if (!settings.containsKey("compatNightBikeFix")) { settings.put("compatNightBikeFix", "off"); }
 		if (!settings.containsKey("compatMakeFieldsVolatile")) { settings.put("compatMakeFieldsVolatile", "on"); }
+		if (!settings.containsKey("compatUnsyncMethods")) { settings.put("compatUnsyncMethods", "off"); }
 		if (!settings.containsKey("fpshack")) { settings.put("fpshack", "Disabled"); }
 		if (!settings.containsKey("spdhackm3ghalfres")) { settings.put("spdhackm3ghalfres", "off"); }
 		if (!settings.containsKey("m3gantialiasmode")) { settings.put("m3gantialiasmode", "app"); }

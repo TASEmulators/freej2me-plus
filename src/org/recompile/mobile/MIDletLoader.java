@@ -1339,6 +1339,9 @@ public class MIDletLoader extends URLClassLoader
 				}
 			}
 
+			// This fixes apps that synchronize on objects improperly like Phantom Spider 3D.
+			if (Mobile.compatUnsyncMethods && (access & Opcodes.ACC_SYNCHRONIZED) != 0) { access &= ~Opcodes.ACC_SYNCHRONIZED; }
+
 			MethodVisitor visitor = super.visitMethod(access, name, mappedDesc, mapDesc(signature), mappedExceptions);
 
 			// SKT security check bypass

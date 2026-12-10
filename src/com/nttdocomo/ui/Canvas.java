@@ -88,15 +88,20 @@ public abstract class Canvas extends Frame
 
 		final int barHeight = Font.getDefaultFont().getHeight();
 
-		// Fade the command bar if there's one second left to hide it
-		long fadeStart = 1000000000L;
-		float alphaFactor = 0.8f;
+		// Reset translation and clip for good measure
+		graphics.translate(-graphics.getTranslateX(), -graphics.getTranslateY());
+		graphics.setClip(0, 0, Mobile.getPlatform().lcdWidth, Mobile.getPlatform().lcdHeight);
+
+		// Fade the command bar if there's about one second left to hide it
+		long fadeStart = 1250000000L;
+		float alphaFactor = 0.7f;
 		if (MobilePlatform.timeToUnfocus < fadeStart)
 		{
-			alphaFactor = Math.max(0f, Math.min(0.8f, MobilePlatform.timeToUnfocus / 1000000000.0f));
+			alphaFactor = Math.max(0f, Math.min(0.7f, MobilePlatform.timeToUnfocus / 1250000000.0f));
 		}
 
-		javax.microedition.lcdui.LCDUIRenderer.drawCommandBar(graphics, null, null, null, width, height, barHeight, alphaFactor, Mobile.lcduiBGColor, false);
+		javax.microedition.lcdui.LCDUIRenderer.drawCommandBar(graphics, null, null, null, Mobile.getPlatform().lcdWidth,
+			Mobile.getPlatform().lcdHeight, barHeight, alphaFactor, Mobile.lcduiBGColor, false);
 
 		int baseAlpha = (int)(0xFF * alphaFactor);
 		graphics.setAlphaRGB((baseAlpha << 24) | Mobile.lcduiTextColor);

@@ -928,6 +928,20 @@ struct retro_core_option_v2_definition core_options[] =
 		"on"
 	},
 	{
+		"freej2me_compatUnsyncMethods",
+		"Compatibility Settings > Un-sync MIDlet methods",
+		"Un-sync MIDlet methods",
+		"It is expected that an application using the Synchronized keyword in its methods knows what it's doing. Some apps like Phantom Spider 3D don't, and the result is a deadlock on the audio thread. Enabling this might help fix some instances of freezing.",
+		"It is expected that an application using the Synchronized keyword in its methods knows what it's doing. Some apps like Phantom Spider 3D don't, and the result is a deadlock on the audio thread. Enabling this might help fix some instances of freezing.",
+		"compat_settings",
+		{
+			{ "on",  "Enabled"            },
+			{ "off", "Disabled (Default)" },
+			{ NULL, NULL },
+		},
+		"off"
+	},
+	{
 		"freej2me_compatnotranslatedrawrgb",
 		"Compatibility Settings > Don't translate drawRGB calls",
 		"Don't translate drawRGB calls",
@@ -1648,6 +1662,17 @@ struct retro_core_option_definition core_options_v1 [] =
 		"on"
 	},
 	{
+		"freej2me_compatUnsyncMethods",
+		"Un-sync MIDlet methods",
+		"It is expected that an application using the Synchronized keyword in its methods knows what it's doing. Some apps like Phantom Spider 3D don't, and the result is a deadlock on the audio thread. Enabling this might help fix some instances of freezing.",
+		{
+			{ "on",  "Enabled"            },
+			{ "off", "Disabled (Default)" },
+			{ NULL, NULL },
+		},
+		"off"
+	},
+	{
 		"freej2me_compatnotranslatedrawrgb",
 		"Don't translate drawRGB calls",
 		"By default, J2ME drawRGB calls are affected by the graphics translation. However, Peggle for Sony Ericsson expects those to NOT be translated while Nokia versions work normally, this is also replicated in real hardware. Use this setting whenever objects are missing in Sony Ericsson apps.",
@@ -1925,6 +1950,10 @@ static const struct retro_variable vars[] =
 	{ /* Make all MIDlet fields volatile */
 		"freej2me_compatMakeFieldsVolatile",
 		"Make all MIDlet fields volatile; on|off"
+	},
+	{ /* Un-sync MIDlet methods */
+		"freej2me_compatUnsyncMethods",
+		"Un-sync MIDlet methods; off|on",
 	},
 	{ /* Do not translate on drawRGB calls */
 		"freej2me_compatnotranslatedrawrgb",

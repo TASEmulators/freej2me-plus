@@ -321,6 +321,7 @@ public class Libretro
 								Mobile.config.settings.put("spdhacknopcmupsample", Integer.parseInt(cfgtokens[43]) == 1 ? "on" : "off");
 
 								Mobile.config.settings.put("compatMakeFieldsVolatile", Integer.parseInt(cfgtokens[44]) == 1 ? "on" : "off");
+								Mobile.config.settings.put("compatUnsyncMethods", Integer.parseInt(cfgtokens[45]) == 1 ? "on" : "off");
 
 								Mobile.config.saveConfig();
 								settingsChanged();
