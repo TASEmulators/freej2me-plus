@@ -1655,6 +1655,8 @@ public abstract class PlatformGraphics implements DirectGraphics,
 		if(width == 0 || height == 0) { return; }
 
 		int[] data = new int[width * height];
+		final int alphaMask = transparency ? 0 : 0xFF000000;
+		NokiaPixelSetter setter = getNokiaPixelSetter(format);
 
 		// Prepare the pixel data
 		for (int row = 0; row < height; row++)
@@ -1663,8 +1665,7 @@ public abstract class PlatformGraphics implements DirectGraphics,
 			for (int col = 0; col < width; col++)
 			{
 				if(srcIndex + col >= pixels.length) { continue; } // Ignore if accessing out of bounds
-				data[row * width + col] = pixelToColor(pixels[srcIndex + col], format);
-				if (!transparency) { data[row * width + col] |= 0xFF000000; } // Set alpha to 255
+				data[row * width + col] = setter.pixelToColor(pixels[srcIndex + col]) | alphaMask;
 			}
 		}
 
@@ -2029,6 +2030,9 @@ public abstract class PlatformGraphics implements DirectGraphics,
 		if(x+width >= canvasWidth) { width = canvasWidth-x; }
 		if(y+height >= canvasHeight) { height = canvasHeight-y; }
 
+		NokiaPixelSetter setter = getNokiaPixelSetter(format);
+		NokiaPixelGetter getter = getNokiaPixelGetter(format);
+
 		for(int row=0; row<height; row++)
 		{
 			for (int col=0; col<width; col++)
@@ -2037,7 +2041,7 @@ public abstract class PlatformGraphics implements DirectGraphics,
 				int pixelIndex = offset + col + (row * scanlength);
 				// We have to alpha blend this, Lemmings is a game that reuses the same short[] array for drawing terrain here
 				// If we just add the canvas pixel directly to it, the transparency will override anything previously in the array pos
-				pixels[pixelIndex] = colorToShortPixel(pixBlender.blendPixels(canvasPixel, pixelToColor(pixels[pixelIndex], format)), format);
+				pixels[pixelIndex] = getter.colorToShortPixel(pixBlender.blendPixels(canvasPixel, setter.pixelToColor(pixels[pixelIndex])));
 			}
 		}
 	}
@@ -2056,117 +2060,6 @@ public abstract class PlatformGraphics implements DirectGraphics,
 			case DirectGraphics.TYPE_BYTE_332_RGB:
 			case DirectGraphics.TYPE_BYTE_8_GRAY:
 				return 1;
-			default:
-				throw new IllegalArgumentException("Unsupported format: " + format);
-		}
-	}
-
-	private int pixelToColor(short c, int format)
-	{
-		int a = 0xFF;
-		int r = 0;
-		int g = 0;
-		int b = 0;
-
-		/*
-		 * Here we cast to USHORT_4444_ARGB if the game just tries sending the pixels with the
-		 * "default" short pixel format FreeJ2ME "accepts" (it doesn't expose any of the valid ones
-		 * as a way to try and make the game send pixels in their native format. Works for karma studios games.)
-		 */
-		if(format == 0) { format = DirectGraphics.TYPE_USHORT_4444_ARGB; }
-
-		switch (format)
-		{
-			case DirectGraphics.TYPE_USHORT_1555_ARGB:
-				a = ((c >> 15) & 0x01) * 0xFF; // just 1 bit for alpha
-				r = (c >> 10) & 0x1F;
-				g = (c >> 5) & 0x1F;
-				b = c & 0x1F;
-				r = (r << 3) | (r >> 2);
-				g = (g << 3) | (g >> 2);
-				b = (b << 3) | (b >> 2);
-				break;
-			case DirectGraphics.TYPE_USHORT_444_RGB:
-				r = (c >> 8) & 0xF;
-				g = (c >> 4) & 0xF;
-				b = c & 0xF;
-				r = (r << 4) | r;
-				g = (g << 4) | g;
-				b = (b << 4) | b;
-				break;
-			case DirectGraphics.TYPE_USHORT_4444_ARGB:
-				a = (c >> 12) & 0xF;
-				r = (c >> 8) & 0xF;
-				g = (c >> 4) & 0xF;
-				b = c & 0xF;
-				a = (a << 4) | a;
-				r = (r << 4) | r;
-				g = (g << 4) | g;
-				b = (b << 4) | b;
-				break;
-			case DirectGraphics.TYPE_USHORT_555_RGB:
-				r = (c >> 10) & 0x1F;
-				g = (c >> 5) & 0x1F;
-				b = c & 0x1F;
-				r = (r << 3) | (r >> 2);
-				g = (g << 3) | (g >> 2);
-				b = (b << 3) | (b >> 2);
-				break;
-			case DirectGraphics.TYPE_USHORT_565_RGB:
-				r = (c >> 11) & 0x1F;
-				g = (c >> 5) & 0x3F;
-				b = c & 0x1F;
-				r = (r << 3) | (r >> 2);
-				g = (g << 2) | (g >> 4);
-				b = (b << 3) | (b >> 2);
-				break;
-			default:
-				throw new IllegalArgumentException("Unsupported format: " + format);
-		}
-
-		return (a << 24) | (r << 16) | (g << 8) | b;
-	}
-
-	private short colorToShortPixel(int c, int format)
-	{
-		int a, r, g, b;
-
-		/*
-		 * Here we cast to USHORT_4444_ARGB if the game just tries sending the pixels with the
-		 * "default" short pixel format FreeJ2ME "accepts" (it doesn't expose any of the valid ones
-		 * as a way to try and make the game send pixels in their native format. Works for karma studios games.)
-		 */
-		if(format == 0) { format = DirectGraphics.TYPE_USHORT_4444_ARGB; }
-
-		switch (format)
-		{
-			case DirectGraphics.TYPE_USHORT_1555_ARGB:
-				a = (c >>> 31) & 0x1;
-				r = (c >> 19) & 0x1F;
-				g = (c >> 11) & 0x1F;
-				b = (c >> 3) & 0x1F;
-				return (short) ((a << 15) | (r << 10) | (g << 5) | b);
-			case DirectGraphics.TYPE_USHORT_444_RGB:
-				r = (c >> 20) & 0xF;
-				g = (c >> 12) & 0xF;
-				b = (c >> 4) & 0xF;
-				return (short) ((r << 8) | (g << 4) | b);
-			case DirectGraphics.TYPE_USHORT_4444_ARGB:
-				a = (c >>> 28) & 0xF;
-				r = (c >> 20) & 0xF;
-				g = (c >> 12) & 0xF;
-				b = (c >> 4) & 0xF;
-				return (short) ((a << 12) | (r << 8) | (g << 4) | b);
-			case DirectGraphics.TYPE_USHORT_555_RGB:
-				r = (c >> 19) & 0x1F;
-				g = (c >> 11) & 0x1F;
-				b = (c >> 3) & 0x1F;
-				return (short) ((r << 10) | (g << 5) | b);
-			case DirectGraphics.TYPE_USHORT_565_RGB:
-				r = (c >> 19) & 0x1F;
-				g = (c >> 10) & 0x3F;
-				b = (c >> 3) & 0x1F;
-				return (short) ((r << 11) | (g << 5) | b);
 			default:
 				throw new IllegalArgumentException("Unsupported format: " + format);
 		}
@@ -3431,5 +3324,220 @@ public abstract class PlatformGraphics implements DirectGraphics,
 			final int newBlue = clamp(((destPixel & 0xFF) * dRatio - (srcPixel & 0xFF) * sRatio) >> 8);
 			return 0xFF000000 | (newRed << 16) | (newGreen << 8) | newBlue;
 		}
+	}
+
+	// Nokia draw/getPixel pipelines (byte types don't seem like enough of a
+	// bottleneck on any platforms that can run FJ2ME+, so they're left out
+	// for now)
+
+	public NokiaPixelSetter getNokiaPixelSetter(int format)
+	{
+		switch (format)
+		{
+			case DirectGraphics.TYPE_USHORT_1555_ARGB:
+				return NokiaPixelSetters.TYPE_USHORT_1555_ARGB;
+			case DirectGraphics.TYPE_USHORT_444_RGB:
+				return NokiaPixelSetters.TYPE_USHORT_444_RGB;
+			case DirectGraphics.TYPE_USHORT_555_RGB:
+				return NokiaPixelSetters.TYPE_USHORT_555_RGB;
+			case DirectGraphics.TYPE_USHORT_565_RGB:
+				return NokiaPixelSetters.TYPE_USHORT_565_RGB;
+			/*
+			 * Here we cast to USHORT_4444_ARGB if the game just tries sending the pixels with the
+			 * "default" short pixel format FreeJ2ME "accepts" (it doesn't expose any of the valid ones
+			 * as a way to try and make the game send pixels in their native format. Works for karma studios games.)
+			 */
+			case 0:
+			case DirectGraphics.TYPE_USHORT_4444_ARGB:
+				return NokiaPixelSetters.TYPE_USHORT_4444_ARGB;
+			default:
+				throw new IllegalArgumentException("Unsupported format: " + format);
+		}
+	}
+
+	public NokiaPixelGetter getNokiaPixelGetter(int format)
+	{
+		switch (format)
+		{
+			case DirectGraphics.TYPE_USHORT_1555_ARGB:
+				return NokiaPixelGetters.TYPE_USHORT_1555_ARGB;
+			case DirectGraphics.TYPE_USHORT_444_RGB:
+				return NokiaPixelGetters.TYPE_USHORT_444_RGB;
+			case DirectGraphics.TYPE_USHORT_555_RGB:
+				return NokiaPixelGetters.TYPE_USHORT_555_RGB;
+			case DirectGraphics.TYPE_USHORT_565_RGB:
+				return NokiaPixelGetters.TYPE_USHORT_565_RGB;
+			/*
+			 * Here we cast to USHORT_4444_ARGB if the game just tries sending the pixels with the
+			 * "default" short pixel format FreeJ2ME "accepts" (it doesn't expose any of the valid ones
+			 * as a way to try and make the game send pixels in their native format. Works for karma studios games.)
+			 */
+			case 0:
+			case DirectGraphics.TYPE_USHORT_4444_ARGB:
+				return NokiaPixelGetters.TYPE_USHORT_4444_ARGB;
+			default:
+				throw new IllegalArgumentException("Unsupported format: " + format);
+		}
+	}
+
+		
+	interface NokiaPixelSetter { int pixelToColor(final short c); }
+
+	interface NokiaPixelGetter { short colorToShortPixel(final int c); }
+
+	static class NokiaPixelSetters
+	{
+		static final NokiaPixelSetter TYPE_USHORT_1555_ARGB = new NokiaPixelSetter()
+		{
+			@Override
+			public synchronized int pixelToColor(final short c)
+			{
+				int a = 0xFF, r = 0, g = 0, b = 0;
+				a = ((c >> 15) & 0x01) * 0xFF; // just 1 bit for alpha
+				r = (c >> 10) & 0x1F;
+				g = (c >> 5) & 0x1F;
+				b = c & 0x1F;
+				r = (r << 3) | (r >> 2);
+				g = (g << 3) | (g >> 2);
+				b = (b << 3) | (b >> 2);
+				return (a << 24) | (r << 16) | (g << 8) | b;
+			}
+		};
+
+		static final NokiaPixelSetter TYPE_USHORT_444_RGB = new NokiaPixelSetter()
+		{
+			@Override
+			public synchronized int pixelToColor(final short c)
+			{
+				int a = 0xFF, r = 0, g = 0, b = 0;
+				r = (c >> 8) & 0xF;
+				g = (c >> 4) & 0xF;
+				b = c & 0xF;
+				r = (r << 4) | r;
+				g = (g << 4) | g;
+				b = (b << 4) | b;
+				return (a << 24) | (r << 16) | (g << 8) | b;
+			}
+		};
+
+		static final NokiaPixelSetter TYPE_USHORT_4444_ARGB = new NokiaPixelSetter()
+		{
+			@Override
+			public synchronized int pixelToColor(final short c)
+			{
+				int a = 0xFF, r = 0, g = 0, b = 0;
+				a = (c >> 12) & 0xF;
+				r = (c >> 8) & 0xF;
+				g = (c >> 4) & 0xF;
+				b = c & 0xF;
+				a = (a << 4) | a;
+				r = (r << 4) | r;
+				g = (g << 4) | g;
+				b = (b << 4) | b;
+				return (a << 24) | (r << 16) | (g << 8) | b;
+			}
+		};
+
+		static final NokiaPixelSetter TYPE_USHORT_555_RGB = new NokiaPixelSetter()
+		{
+			@Override
+			public synchronized int pixelToColor(final short c)
+			{
+				int a = 0xFF, r = 0, g = 0, b = 0;
+				r = (c >> 10) & 0x1F;
+				g = (c >> 5) & 0x1F;
+				b = c & 0x1F;
+				r = (r << 3) | (r >> 2);
+				g = (g << 3) | (g >> 2);
+				b = (b << 3) | (b >> 2);
+				return (a << 24) | (r << 16) | (g << 8) | b;
+			}
+		};
+
+		static final NokiaPixelSetter TYPE_USHORT_565_RGB = new NokiaPixelSetter()
+		{
+			@Override
+			public synchronized int pixelToColor(final short c)
+			{
+				int a = 0xFF, r = 0, g = 0, b = 0;
+				r = (c >> 11) & 0x1F;
+				g = (c >> 5) & 0x3F;
+				b = c & 0x1F;
+				r = (r << 3) | (r >> 2);
+				g = (g << 2) | (g >> 4);
+				b = (b << 3) | (b >> 2);
+				return (a << 24) | (r << 16) | (g << 8) | b;
+			}
+		};
+	}
+
+	static class NokiaPixelGetters
+	{
+		static final NokiaPixelGetter TYPE_USHORT_1555_ARGB = new NokiaPixelGetter()
+		{
+			@Override
+			public synchronized short colorToShortPixel(final int c)
+			{
+				int a, r, g, b;
+				a = (c >>> 31) & 0x1;
+				r = (c >> 19) & 0x1F;
+				g = (c >> 11) & 0x1F;
+				b = (c >> 3) & 0x1F;
+				return (short) ((a << 15) | (r << 10) | (g << 5) | b);
+			}
+		};
+
+		static final NokiaPixelGetter TYPE_USHORT_444_RGB = new NokiaPixelGetter()
+		{
+			@Override
+			public synchronized short colorToShortPixel(final int c)
+			{
+				int a, r, g, b;
+				r = (c >> 20) & 0xF;
+				g = (c >> 12) & 0xF;
+				b = (c >> 4) & 0xF;
+				return (short) ((r << 8) | (g << 4) | b);
+			}
+		};
+
+		static final NokiaPixelGetter TYPE_USHORT_4444_ARGB = new NokiaPixelGetter()
+		{
+			@Override
+			public synchronized short colorToShortPixel(final int c)
+			{
+				int a, r, g, b;
+				a = (c >>> 28) & 0xF;
+				r = (c >> 20) & 0xF;
+				g = (c >> 12) & 0xF;
+				b = (c >> 4) & 0xF;
+				return (short) ((a << 12) | (r << 8) | (g << 4) | b);
+			}
+		};
+
+		static final NokiaPixelGetter TYPE_USHORT_555_RGB = new NokiaPixelGetter()
+		{
+			@Override
+			public synchronized short colorToShortPixel(final int c)
+			{
+				int a, r, g, b;
+				r = (c >> 19) & 0x1F;
+				g = (c >> 11) & 0x1F;
+				b = (c >> 3) & 0x1F;
+				return (short) ((r << 10) | (g << 5) | b);
+			}
+		};
+
+		static final NokiaPixelGetter TYPE_USHORT_565_RGB = new NokiaPixelGetter()
+		{
+			@Override
+			public synchronized short colorToShortPixel(final int c)
+			{
+				int a, r, g, b;
+				r = (c >> 19) & 0x1F;
+				g = (c >> 10) & 0x3F;
+				b = (c >> 3) & 0x1F;
+				return (short) ((r << 11) | (g << 5) | b);
+			}
+		};
 	}
 }
