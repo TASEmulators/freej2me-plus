@@ -43,7 +43,7 @@ public abstract class GameCanvas extends Canvas
 		super(suppressKeyEvents);
 
 		// Only create the off-screen buffer if the application really wants to use it
-		if(getWidth() > 0 && getHeight() > 0) { buffer = Image.createImage(getWidth(), getHeight()); }
+		if(getWidth() > 0 && getHeight() > 0) { buffer = Image.createImage(getWidth(), fullscreen ? getHeight() : height); }
 	}
 
 	protected Graphics getGraphics() 
