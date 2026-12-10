@@ -1164,7 +1164,7 @@ public class PlatformPlayer implements Player
 			float factor = rate / 100000.0f;
 
 			if(player instanceof MIDIPlayer) { ((MIDIPlayer)player).midi.setTempoFactor(factor); }
-			else if(player instanceof SMAFPlayer) { ((SMAFPlayer)player).midi.setTempoFactor(factor); }
+			else if(player instanceof SMAFPlayer) { if(((SMAFPlayer)player).midi != null) ((SMAFPlayer)player).midi.setTempoFactor(factor); }
 
 			return rate;
 		}
