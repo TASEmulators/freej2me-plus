@@ -61,7 +61,7 @@ public class LCDUIRenderer
 	}
 
 	public static void drawCommandBar(Graphics graphics, String status, Vector<Command> commands, Command itemCommand,
-		int width, int totalHeight, int barHeight, float alphaFactor, int bgColor, boolean threeItems)
+		int width, int totalHeight, int barHeight, float alphaFactor, int bgColor, boolean threeItems, String backCmdName)
 	{
 		Font tmpFont = graphics.getFont();
 		graphics.setFont(commandFont);
@@ -151,8 +151,8 @@ public class LCDUIRenderer
 				graphics.drawString("Options",
 					(threeItems ? (width / 6) : (width >> 2)) - textCenter, startY, Graphics.TOP | Graphics.LEFT);
 	
-				textCenter = (graphics.getGraphics2D().getFontMetrics().stringWidth("Back")) >> 1;
-				graphics.drawString("Back",
+				textCenter = (graphics.getGraphics2D().getFontMetrics().stringWidth(backCmdName)) >> 1;
+				graphics.drawString(backCmdName,
 					(threeItems ? (5 * width / 6) : (3 * (width >> 2))) + textCenter, startY, Graphics.TOP | Graphics.RIGHT);
 	
 				if (status != null && itemCommand == null)

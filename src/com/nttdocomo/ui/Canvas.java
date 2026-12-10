@@ -101,7 +101,7 @@ public abstract class Canvas extends Frame
 		}
 
 		javax.microedition.lcdui.LCDUIRenderer.drawCommandBar(graphics, null, null, null, Mobile.getPlatform().lcdWidth,
-			Mobile.getPlatform().lcdHeight, barHeight, alphaFactor, Mobile.lcduiBGColor, false);
+			Mobile.getPlatform().lcdHeight, barHeight, alphaFactor, Mobile.lcduiBGColor, false, "");
 
 		int baseAlpha = (int)(0xFF * alphaFactor);
 		graphics.setAlphaRGB((baseAlpha << 24) | Mobile.lcduiTextColor);

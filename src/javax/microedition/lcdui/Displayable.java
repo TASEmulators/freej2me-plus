@@ -168,6 +168,7 @@ public abstract class Displayable
 			if(!commands.isEmpty())
 			{
 				if(currentCommand < 0) { currentCommand = 0; }
+				if(commands.get(currentCommand).getCommandType() == Command.BACK) { currentCommand++; }
 
 				int itemHeight = titleHeight;
 				int max = Math.min(commands.size(), (int)Math.floor(contentHeight / itemHeight));
@@ -237,7 +238,7 @@ public abstract class Displayable
 
 		LCDUIRenderer.drawCommandBar(graphics, status, !listCommands ? displayCommands : null,
 			itemCommand, width, height, commandsBarHeight, 1.0f,
-		Mobile.lcduiBGColor, isThreeItems);
+		Mobile.lcduiBGColor, isThreeItems, hasBackCommand() ? getBackCommandName() : "");
 
 		// Command list, when opened, only has two fixed commands
 		if(listCommands)
@@ -252,8 +253,8 @@ public abstract class Displayable
 
 			if(hasBackCommand())
 			{
-				textCenter = (graphics.getGraphics2D().getFontMetrics().stringWidth("Back"))>>1;
-				graphics.drawString("Back", (3 * (width >> 2)) + textCenter, startY, Graphics.TOP | Graphics.RIGHT);
+				textCenter = (graphics.getGraphics2D().getFontMetrics().stringWidth(getBackCommandName()))>>1;
+				graphics.drawString(getBackCommandName(), (3 * (width >> 2)) + textCenter, startY, Graphics.TOP | Graphics.RIGHT);
 			}
 		}
 
@@ -349,6 +350,16 @@ public abstract class Displayable
 		}
 
 		return false;
+	}
+
+	public String getBackCommandName()
+	{
+		for(int i = 0; i < commands.size(); i++)
+		{
+			if(isBackCommand(commands.get(i))) { return commands.get(i).getLabel(); }
+		}
+
+		return "Back";
 	}
 
 	public void _invalidate()

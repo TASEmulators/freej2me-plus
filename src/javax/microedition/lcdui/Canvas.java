@@ -436,7 +436,8 @@ public abstract class Canvas extends Displayable
 		}
 
 		LCDUIRenderer.drawCommandBar(graphics, null, commands, null, Mobile.getPlatform().lcdWidth,
-			Mobile.getPlatform().lcdHeight, barHeight, alphaFactor, Mobile.lcduiBGColor, false);
+			Mobile.getPlatform().lcdHeight, barHeight, alphaFactor, Mobile.lcduiBGColor, false,
+			hasBackCommand() ? getBackCommandName() : "");
 	}
 
 	public void addCommand(Command cmd)	{ super.addCommand(cmd); }
