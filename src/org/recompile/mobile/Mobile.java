@@ -188,6 +188,7 @@ public class Mobile
 	public static boolean compatMCV3HorizontalFovFix     = false;
 	public static boolean compatDoNotTranslateDrawRGB    = false;
 	public static boolean compatNightBikeFix             = false;
+	public static boolean compatMakeFieldsVolatile       = true;
 
 	// M3G Debug Rendering settings
 	public static boolean M3GRenderUntexturedPolygons = false;
@@ -1266,6 +1267,10 @@ public class Mobile
 		String NightBikeFix = config.settings.get("compatNightBikeFix");
 		if(NightBikeFix.equals("on"))        { compatNightBikeFix = true; }
 		else if (NightBikeFix.equals("off")) { compatNightBikeFix = false; }
+
+		String makeFieldsVolatile = config.settings.get("compatMakeFieldsVolatile");
+		if(makeFieldsVolatile.equals("on"))        { compatMakeFieldsVolatile = true; }
+		else if (makeFieldsVolatile.equals("off")) { compatMakeFieldsVolatile = false; }
 		
 		// Other settings
 		String fontOffset = config.settings.get("fontoffset");

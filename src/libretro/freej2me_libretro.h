@@ -914,6 +914,20 @@ struct retro_core_option_v2_definition core_options[] =
 		"off"
 	},
 	{
+		"freej2me_compatMakeFieldsVolatile",
+		"Compatibility Settings > Make all MIDlet fields volatile",
+		"Make all MIDlet fields volatile",
+		"Marking fields as volatile helps with thread visibility and fixes multiple instances of deadlocks and random freezing. So far, this flag fixes far more apps than it breaks, so it's enabled by default... try disabling if you find an app that freezes and other flags don't help it.",
+		"Marking fields as volatile helps with thread visibility and fixes multiple instances of deadlocks and random freezing. So far, this flag fixes far more apps than it breaks, so it's enabled by default... try disabling if you find an app that freezes and other flags don't help it.",
+		"compat_settings",
+		{
+			{ "on",  "Enabled (Default)" },
+			{ "off", "Disabled"          },
+			{ NULL, NULL },
+		},
+		"on"
+	},
+	{
 		"freej2me_compatnotranslatedrawrgb",
 		"Compatibility Settings > Don't translate drawRGB calls",
 		"Don't translate drawRGB calls",
@@ -1623,6 +1637,17 @@ struct retro_core_option_definition core_options_v1 [] =
 		"off"
 	},
 	{
+		"freej2me_compatMakeFieldsVolatile",
+		"Make all MIDlet fields volatile",
+		"Marking fields as volatile helps with thread visibility and fixes multiple instances of deadlocks and random freezing. So far, this flag fixes far more apps than it breaks, so it's enabled by default... try disabling if you find an app that freezes and other flags don't help it.",
+		{
+			{ "on",  "Enabled (Default)" },
+			{ "off", "Disabled"          },
+			{ NULL, NULL },
+		},
+		"on"
+	},
+	{
 		"freej2me_compatnotranslatedrawrgb",
 		"Don't translate drawRGB calls",
 		"By default, J2ME drawRGB calls are affected by the graphics translation. However, Peggle for Sony Ericsson expects those to NOT be translated while Nokia versions work normally, this is also replicated in real hardware. Use this setting whenever objects are missing in Sony Ericsson apps.",
@@ -1896,6 +1921,10 @@ static const struct retro_variable vars[] =
 	{ /* Force Canvas to repaint on MIDP setCurrent */
 		"freej2me_compatrepaintonsetcurrent",
 		"Repaint on MIDP Display setCurrent; off|on"
+	},
+	{ /* Make all MIDlet fields volatile */
+		"freej2me_compatMakeFieldsVolatile",
+		"Make all MIDlet fields volatile; on|off"
 	},
 	{ /* Do not translate on drawRGB calls */
 		"freej2me_compatnotranslatedrawrgb",

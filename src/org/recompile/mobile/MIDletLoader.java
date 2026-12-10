@@ -1307,7 +1307,10 @@ public class MIDletLoader extends URLClassLoader
 						break;
 				}
 			}
-			
+
+			// This fixes a lot of apps with jank thread handling.
+			if (Mobile.compatMakeFieldsVolatile && (access & Opcodes.ACC_FINAL) == 0) { access |= Opcodes.ACC_VOLATILE; }
+				
 			return super.visitField(access, name, mapDesc(desc), mapDesc(signature), value);
 		}
 

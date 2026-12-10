@@ -335,11 +335,18 @@ public class Display implements Controllable
 					// sizeChanged should be called immediately before showNotify for canvas,
 					// so i'm assuming this is the place it should be called for other Displayables
 					// as well.
-					current.sizeChanged(current.getWidth(), current.getHeight());
+					if (current instanceof Canvas)
+					{
+						current.sizeChanged(current.getWidth(), current.getHeight());
 
-					// Call upon showNotify right before the new canvas is made visible (flushed
-					// to screen)
-					if (current instanceof Canvas) { ((Canvas) current).showNotify(); }
+						// Call upon showNotify right before the new canvas is made visible (flushed
+						// to screen)
+						((Canvas) current).showNotify();
+					}
+					else
+					{
+						current.sizeChanged(Mobile.getPlatform().lcdWidth, Mobile.getPlatform().lcdHeight);
+					}
 
 					// Call upon hideNotify right after removing the previous canvas from the display
 					if (prev instanceof Canvas) { ((Canvas) prev).hideNotify(); }

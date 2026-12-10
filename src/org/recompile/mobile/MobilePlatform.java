@@ -485,7 +485,7 @@ public class MobilePlatform
 	// For a reference of these shift values, look into com.nttdocomo.ui.Display
 	private static void updateDoJaKeyState(int key, boolean pressed)
 	{
-		int mask = 0, eventKey = 0;
+		int mask = 0, eventKey = -1;
 		switch (key)
 		{
 			case Canvas.UP:
@@ -570,7 +570,7 @@ public class MobilePlatform
 			//	eventKey = com.nttdocomo.ui.Display.KEY_CLEAR;
 			//	break;
 			default:
-				mask = 0;
+				return;
 		}
 
 		boolean canvasPresent = (com.nttdocomo.ui.Display.getCurrent() != null && com.nttdocomo.ui.Display.getCurrent() instanceof com.nttdocomo.ui.Canvas);

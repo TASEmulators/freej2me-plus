@@ -480,6 +480,7 @@ public final class FJGUI
 	final JCheckBox ignoreVolumeChanges = new JCheckBox("Ignore volume changes", false);
 	final JCheckBox MCV3HorFovFix = new JCheckBox("MascotCapsuleV3 Horizontal FOV Fix", false);
 	final JCheckBox nightbikefix = new JCheckBox("NightBike(yorunobaiku) Fix", false);
+	final JCheckBox makeFieldsVolatile = new JCheckBox("Make all MIDlet fields volatile", true);
 
 	final JCheckBoxMenuItem deleteTemporaryKJXFiles = new JCheckBoxMenuItem("Delete KJX files' temporary JAR/JAD", true);
 	final JCheckBoxMenuItem dumpAudioData = new JCheckBoxMenuItem("Dump Audio Streams", false);
@@ -678,6 +679,8 @@ public final class FJGUI
 			"By default, J2ME expects canvas repaints to be queued up, and applications can either request serviceRepaints() or use serial calls to synchronize rendering. However, this setting may help cases where an app is freezing by deadlocking on event sync."));
 		gridPanel.add(createSettingCard(repaintOnSetCurrent, "Repaint on MIDP Display setCurrent",
 			"By default, J2ME never explicitly makes a Canvas repaint itself when it is brought to the screen (set as current), the apps should do so when appropriate. This setting forces repaints to happen in that case, fixing apps that would get stuck in a blank or black screen at boot."));
+		gridPanel.add(createSettingCard(makeFieldsVolatile, "Make all MIDlet fields volatile",
+			"Marking fields as volatile helps with thread visibility and fixes multiple instances of deadlocks and random freezing. So far, this flag fixes far more apps than it breaks, so it's enabled by default... try disabling if you find an app that freezes and other flags don't help it."));
 		gridPanel.add(createSettingCard(doNotTranslateDrawRGB, "Don't translate drawRGB calls",
 			"By default, J2ME drawRGB calls are affected by the graphics translation. However, Peggle for Sony Ericsson expects those to NOT be translated while Nokia versions work normally, this is also replicated in real hardware. Use this setting whenever objects are missing in Sony Ericsson apps."));
 		gridPanel.add(createSettingCard(overridePlatChecks, "Override Mobile Platform checks",
@@ -688,7 +691,8 @@ public final class FJGUI
 			"Media playback is probably the J2ME subsystem whose implementation and utilization varies the most by vendor. Some applications go as far as setting volume changes to streams they already stopped beforehand, which can cause playback issues. Enabling this option helps work around this."));
 		gridPanel.add(createSettingCard(MCV3HorFovFix, "MascotCapsuleV3 Horizontal FOV Fix",
 			"Might help games meant for portrait resolutions work better in landscape resolutions. Usually not needed unless you're running a game that uses this 3D engine, and is forcing a different resolution than the app's expected one."));
-		gridPanel.add(createSettingCard(nightbikefix, "J-Phone NightBike(yorunobaiku) Fix","Allows the VCENTER anchoring flag to be used for string rendering, which is not allowed in MIDP spec but some vendors like J-Phone/SoftBank do seem to allow it."));
+		gridPanel.add(createSettingCard(nightbikefix, "J-Phone NightBike(yorunobaiku) Fix",
+			"Allows the VCENTER anchoring flag to be used for string rendering, which is not allowed in MIDP spec but some vendors like J-Phone/SoftBank do seem to allow it."));
 
 
 		// Wrap grid in container so it doesn't stretch items infinitely
@@ -1085,6 +1089,7 @@ public final class FJGUI
 		setToggle(ignoreVolumeChanges, "compatignorevolumechanges", false);
 		setToggle(MCV3HorFovFix, "compatmcv3horizfovfix", false);
 		setToggle(nightbikefix, "compatNightBikeFix", false);
+		setToggle(makeFieldsVolatile, "compatMakeFieldsVolatile", true);
 
 		// Special System Toggleable Settings. No use trying to commonize those
 		// in a "setSysToggle" since they are only two.
@@ -1538,6 +1543,7 @@ public final class FJGUI
 		updateToggle(ignoreVolumeChanges, "compatignorevolumechanges");
 		updateToggle(MCV3HorFovFix, "compatmcv3horizfovfix");
 		updateToggle(nightbikefix, "compatNightBikeFix");
+		updateToggle(makeFieldsVolatile, "compatMakeFieldsVolatile");
 
 		// Sys Settings
 		updateRadioGroup(logLevels, logLevelValues, "logLevel", true);

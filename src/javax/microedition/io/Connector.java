@@ -94,7 +94,7 @@ public class Connector
 		}
 
 		// Stub for patched DoJa apps.
-		if(name.startsWith("dojanetstub://")) { return new HttpConnectionImpl(name); }
+		if(name.startsWith("dojanetstub:/")) { return new HttpConnectionImpl(name); }
 		
 		throw new ConnectionNotFoundException("Unsupported protocol: " + name);
 	}
