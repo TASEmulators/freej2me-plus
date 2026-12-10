@@ -108,7 +108,7 @@ jobs:
       - name: Package everything into a zip
         run: |
           mkdir runtimes
-          mv lr-cores/freej2me_plus_runtime_* runtimes/
+          mv lr-cores/freej2me_plus_libretro_runtime_* runtimes/
           cd lr-cores
           zip -r ../freej2me_plus_libretro-nightly.zip *
           cd ..
