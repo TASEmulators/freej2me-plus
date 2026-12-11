@@ -115,12 +115,16 @@ public class MIDletEnhancements
 	}
 
 	/* Bypass for some chinese DRMs that look for random class names as an emu indicator. */
-	public static void checkClassName(String name) throws ClassNotFoundException
+	public static String checkClassName(String name) throws ClassNotFoundException
 	{
+		if (name == null) { return null; }
+		
 		if (name != null && name.startsWith("com.sprintpcs."))
 		{
 			Mobile.log(Mobile.LOG_WARNING, Mobile.class.getPackage().getName() + "." + Mobile.class.getSimpleName() + ": " + "Bypassing emulator check: " + name);
 			throw new ClassNotFoundException(name);
 		}
+
+		return MIDletLoader.mapInternalName(name.replace('.', '/')).replace('/', '.');
 	}
 }

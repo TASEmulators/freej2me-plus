@@ -82,7 +82,7 @@ public class Font extends PlatformFont
 		return off + len;
 	}
 
-	public int[] getSupportedFontSizes() { return supportedSizes; }
+	public static int[] getSupportedFontSizes() { return supportedSizes; }
 
 	public int stringWidth(XString xStr) { return stringWidth(xStr.getString()); }
 	

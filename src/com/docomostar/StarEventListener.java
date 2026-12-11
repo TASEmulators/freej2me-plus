@@ -16,7 +16,8 @@
 */
 package com.docomostar;
 
-public interface StarEventListener extends com.docomostar.util.EventListener
+// Usually extends com.docomostar.util.EventListener, but FJ2ME+ overrides to DoJa
+public interface StarEventListener extends com.nttdocomo.util.EventListener
 {
 	void updateStarApplication(StarEventObject event);
 }

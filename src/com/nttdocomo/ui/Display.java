@@ -125,6 +125,13 @@ public class Display
 
 		try
 		{
+			// Star requires initializing the canvas before any paint.
+			if (current instanceof Canvas && Mobile.DoJaVersion > 51)
+			{
+				Canvas canvas = (Canvas) current;
+				canvas.initStar();
+				if(Mobile.compatRepaintOnSetCurrent) { canvas.repaint(); }
+			}
 			// Flush the frame's contents to the screen.
 			Mobile.getPlatform().flushGraphics(current.platformImage,
 				0, 0, current.getWidth(), current.getHeight()

@@ -21,6 +21,9 @@ import org.recompile.mobile.MobilePlatform;
 
 public abstract class Canvas extends Frame
 {
+	// Star needs the canvas to be initialized before paints
+	private boolean initialized = false;
+	
 	public Runnable postFlushDraw = new Runnable()
 	{
 		@Override
@@ -81,6 +84,23 @@ public abstract class Canvas extends Frame
 		}
 	}
 
+	// DoCoMo Star 
+	public void init(Graphics g) { } // Overridden by apps
+
+	public void initStar() // Called by Display
+	{
+		if (!initialized)
+		{
+			initialized = true;
+			if (Mobile.DoJaVersion > 51 && graphics != null)
+			{
+				graphics.reset(0, 0, getWidth(), getHeight());
+				init(graphics);
+			}
+		}
+	}
+	
+	// Differs from lcdui canvas a bit.
 	public void paintCommandsBar()
 	{
 		// The command bar shouldn't influence canvas drawing operations, so it's added directly to the frontBuffer after swapping.

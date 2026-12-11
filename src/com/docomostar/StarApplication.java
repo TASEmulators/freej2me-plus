@@ -76,6 +76,7 @@ public abstract class StarApplication
 	private static StarApplication instance;
 	private static StarApplicationManager manager;
 	private StarEventListener listener;
+	private int appState = STAR_STATE_STARTED;
 	
 	public StarApplication()
 	{
@@ -94,9 +95,15 @@ public abstract class StarApplication
 		
 	}
 
+	public final void enterFullActive()
+	{
+		this.appState = STAR_STATE_FULLACTIVE;
+		activated(ACTIVATED_FROM_STARTED_STATE);
+	}
+
 	public final int getAppState()
 	{
-		return 0;
+		return appState;
 	}
 
 	public final void suspend()
@@ -146,7 +153,7 @@ public abstract class StarApplication
 
 	public final int getAppType()
 	{
-		return 0;
+		return STAR_TYPE_FULLAPPLI;
 	}
 
 	public final void changeAppType(int type, Hashtable params)
@@ -156,7 +163,7 @@ public abstract class StarApplication
 
 	public final int getAppFaceState()
 	{
-		return 0;
+		return STAR_FACESTATE_FULL_NORMAL;
 	}
 
 	public static final StarApplication getThisStarApplication()

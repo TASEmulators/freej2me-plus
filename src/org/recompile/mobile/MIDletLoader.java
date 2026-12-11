@@ -400,27 +400,35 @@ public class MIDletLoader extends URLClassLoader
 
 		try
 		{
-			while (start == null)
+			if (MIDletLoader.isStar)
 			{
-				try
-				{
-					if(MIDletLoader.isStar) { start = mainClass.getDeclaredMethod("started"); }
-					else if(Mobile.isDoJa)
-					{
-						start = mainClass.getDeclaredMethod("start");
-					}
-					else { start = mainClass.getDeclaredMethod("startApp"); }
-					start.setAccessible(true);
-				}
-				catch (NoSuchMethodException e)
-				{
-					mainClass = mainClass.getSuperclass();
-					if (mainClass == null || mainClass == MIDlet.class || mainClass == IApplication.class) { throw e; }
-
-					mainClass = loadClass(mainClass.getName(), true);
-				}
+				StarAppliInst.started(StarApplication.LAUNCHED_FROM_MENU);
+				StarAppliInst.enterFullActive();
 			}
-			start.invoke(Mobile.isDoJa ? IAppliInst : midletInst);
+			else
+			{
+				while (start == null)
+				{
+					try
+					{
+						if(Mobile.isDoJa) { start = mainClass.getDeclaredMethod("start"); }
+						else { start = mainClass.getDeclaredMethod("startApp"); }
+						start.setAccessible(true);
+					}
+					catch (NoSuchMethodException e)
+					{
+						mainClass = mainClass.getSuperclass();
+						if (mainClass == null || mainClass == MIDlet.class ||
+							mainClass == IApplication.class || mainClass == StarApplication.class)
+						{ 
+							throw e;
+						}
+	
+						mainClass = loadClass(mainClass.getName(), true);
+					}
+				}
+				start.invoke(Mobile.isDoJa ? IAppliInst : midletInst);
+			}
 		}
 		catch (Exception e)
 		{
@@ -696,7 +704,7 @@ public class MIDletLoader extends URLClassLoader
 
 			vendorname = "Keitai-DoJa"; // Used to generate the basename for Scratchpad RMS copies
 
-			Mobile.log(Mobile.LOG_INFO, "Loading i-Appli: " + name[0] +" | Main Class: " + className[0]);
+			Mobile.log(Mobile.LOG_INFO, "Loading " + (MIDletLoader.isStar ? "Star" : "") + " i-Appli: " + name[0] +" | Main Class: " + className[0]);
 			reg = new Registry(className[0]);
 		}
 	}
@@ -862,14 +870,14 @@ public class MIDletLoader extends URLClassLoader
 		//Temp fix for Disney Brain Pop, because for some reason it would hang here but it works when mapped to normal java getResourceAsStream
 		if(mainClass.getName().equals("com.nttdocomo.ui.i"))
 		{
-    		String path = resource.substring(12);
-        	return super.getResourceAsStream(path);
-        }
+			String path = resource.substring(12);
+			return super.getResourceAsStream(path);
+		}
 
 		int pathIdx = resource.indexOf("file:/");
 		if (pathIdx != -1)
 		{
-   			resource = resource.substring(pathIdx + "file:/".length());
+			resource = resource.substring(pathIdx + "file:/".length());
 		}
 
 		
@@ -999,49 +1007,11 @@ public class MIDletLoader extends URLClassLoader
 
 		checkAPIUsage(name);
 
-		// MascotCapsule3D vendor classes get transformed into the base ones
-		if (name.startsWith("com.jblend.graphics.j3d.") ||
-			name.startsWith("com.vodafone.v10.graphics.j3d.") ||
-			name.startsWith("com.motorola.graphics.j3d.") ||
-			name.startsWith("com.nec.mascotcapsule.v3.") ||
-			name.startsWith("com.j_phone.amuse.j3d."))
+		String mappedName = mapInternalName(name.replace('.', '/')).replace('/', '.');
+		if (!mappedName.equals(name))
 		{
-			// Allow Graphics3D to load normally as an interface (PlatformGraphics implements them)
-			if (!name.endsWith(".Graphics3D"))
-			{
-				// Swap to MascotCapsule package
-				String className = name.substring(name.lastIndexOf('.'));
-				String mappedClassName = "com.mascotcapsule.micro3d.v3" + className;
-
-				Mobile.log(Mobile.LOG_DEBUG, MIDletLoader.class.getPackage().getName() + "." + MIDletLoader.class.getSimpleName() + ": " + "Redirecting vendor class " + name + " -> " + mappedClassName);
-
-				// Recursively load the MascotCapsule class instead
-				return loadClass(mappedClassName);
-			}
-		}
-
-		// Same idea for DoCoMoStar in relation to DoJa.
-		if (name.startsWith("com.docomostar."))
-		{
-			// These all differ almost entirely from DoJa in how they work.
-			if (!name.endsWith(".AccessToken") &&
-				!name.endsWith(".EventListener") &&
-				!name.endsWith(".StarAccessToken") &&
-				!name.endsWith(".StarApplication") &&
-				!name.endsWith(".StarApplicationManager") &&
-				!name.endsWith(".StarEventObject") &&
-				!name.endsWith(".StarEventObjct") &&
-				!name.endsWith(".StarStorageService"))
-			{
-				// Swap to DoJa package
-				String className = name.substring(name.lastIndexOf('.'));
-				String mappedClassName = "com.nttdocomo." + className;
-
-				Mobile.log(Mobile.LOG_DEBUG, MIDletLoader.class.getPackage().getName() + "." + MIDletLoader.class.getSimpleName() + ": " + "Redirecting Star class " + name + " -> " + mappedClassName);
-
-				// Recursively load the DoJa class instead
-				return loadClass(mappedClassName);
-			}
+			Mobile.log(Mobile.LOG_DEBUG, MIDletLoader.class.getPackage().getName() + "." + MIDletLoader.class.getSimpleName() + ": Redirecting class " + name + " -> " + mappedName);
+			return loadClass(mappedName);
 		}
 
 		// zb3: this needs to be improved as this won't transform games
@@ -1085,7 +1055,7 @@ public class MIDletLoader extends URLClassLoader
 			ClassReader reader = new ClassReader(stream);
 			ClassWriter writer = new ClassWriter(ClassWriter.COMPUTE_MAXS);
 			ASMVisitor visitor = new ASMVisitor(writer);
-			reader.accept(visitor, ClassReader.SKIP_DEBUG);
+			reader.accept(visitor, ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES);
 			code = writer.toByteArray();
 			
 			Class midletClass = defineClass(name.replace("/", "."), code, 0, code.length);
@@ -1117,7 +1087,6 @@ public class MIDletLoader extends URLClassLoader
 		else { return ""; }
 	}
 
-
 /* **************************************************************
  * Special Siemens Stuff
  * ************************************************************** */
@@ -1145,6 +1114,96 @@ public class MIDletLoader extends URLClassLoader
 		}
 	}
 
+	// Rewrites vendor package/class names to another's. Right now this is
+	// only used to rename Star packages to DoJa ones, and vendor
+	// MascotCapsule "implementations" (that are really just the default
+	// MCv3 implementation in a another package) to the base mascotcapsule
+	// package, leaving Graphics3D alone because that class was turned
+	// into an interface on those (which PlatformGraphics implements).
+	public static String mapSingleInternalName(String internalName)
+	{
+		if (internalName == null) { return null; }
+		
+		// Remap MCv3 vendor packages to standard ones.
+		if (internalName.startsWith("com/jblend/graphics/j3d/") ||
+			internalName.startsWith("com/vodafone/v10/graphics/j3d/") ||
+			internalName.startsWith("com/motorola/graphics/j3d/") ||
+			internalName.startsWith("com/nec/mascotcapsule/v3/") ||
+			internalName.startsWith("com/j_phone/amuse/j3d/"))
+		{
+			if (internalName.endsWith("/Graphics3D")) { return internalName; }
+			return "com/mascotcapsule/micro3d/v3" + internalName.substring(internalName.lastIndexOf('/'));
+		}
+		
+		// Remap docomostar packages to nttdocomo ones (they'll differ in some points and i'll have
+		// to bridge them, but doing this is far better than nearly duplicating a massive spec)
+		if (internalName.startsWith("com/docomostar/"))
+		{
+			if (internalName.startsWith("com/docomostar/Star") ||
+				internalName.equals("com/docomostar/fs/AccessToken") ||
+				internalName.equals("com/docomostar/fs/StarAccessToken") ||
+				internalName.equals("com/docomostar/fs/StarStorageService"))
+			{
+				return internalName;
+			}
+		
+			// These are the classes i've found so far that are on a different subpackage from nttdocomo
+			if (internalName.equals("com/docomostar/media/MediaManager"))   { return "com/nttdocomo/ui/MediaManager"; }
+			if (internalName.equals("com/docomostar/media/MediaImage"))     { return "com/nttdocomo/ui/MediaImage"; }
+			if (internalName.equals("com/docomostar/media/MediaSound"))     { return "com/nttdocomo/ui/MediaSound"; }
+			if (internalName.equals("com/docomostar/media/MediaResource"))  { return "com/nttdocomo/ui/MediaResource"; }
+			if (internalName.equals("com/docomostar/media/EncodedImage"))   { return "com/nttdocomo/ui/EncodedImage"; }
+			if (internalName.equals("com/docomostar/media/ExifData"))       { return "com/nttdocomo/ui/ExifData"; }
+			if (internalName.equals("com/docomostar/media/AvatarData"))     { return "com/nttdocomo/ui/AvatarData"; }
+			if (internalName.equals("com/docomostar/media/MediaException")) { return "com/nttdocomo/ui/UIException"; }
+			if (internalName.equals("com/docomostar/system/PhoneSystem"))   { return "com/nttdocomo/ui/PhoneSystem"; }
+			if (internalName.equals("com/docomostar/system/Phone"))         { return "com/nttdocomo/util/Phone"; }
+			if (internalName.equals("com/docomostar/opt/system/PhoneSystem2")) { return "com/nttdocomo/opt/ui/PhoneSystem2"; }
+		
+			return "com/nttdocomo/" + internalName.substring("com/docomostar/".length());
+		}
+		
+		return internalName;
+	}
+	
+	static String mapInternalName(String internalName)
+	{
+		if (internalName == null) { return null; }
+		if (internalName.length() > 0 && internalName.charAt(0) == '[')
+		{
+			return mapDesc(internalName);
+		}
+		return mapSingleInternalName(internalName);
+	}
+
+	// Similar to the above, but renames type descriptors
+	public static String mapDesc(String desc)
+	{
+		if (desc == null || desc.indexOf('L') == -1) { return desc; }
+		
+		StringBuilder sb = new StringBuilder(desc.length());
+		int i = 0;
+		int len = desc.length();
+		while (i < len)
+		{
+			char c = desc.charAt(i);
+			if (c == 'L')
+			{
+				int semi = desc.indexOf(';', i + 1);
+				if (semi != -1)
+				{
+					String internal = desc.substring(i + 1, semi);
+					sb.append('L').append(mapSingleInternalName(internal)).append(';');
+					i = semi + 1;
+					continue;
+				}
+			}
+			sb.append(c);
+			i++;
+		}
+		return sb.toString();
+	}
+
 
 /* **************************************************************
  * Instrumentation
@@ -1159,90 +1218,8 @@ public class MIDletLoader extends URLClassLoader
 		{
 			super(visitor);
 		}
-		
+
 		public long getStaticFieldBytes() { return staticFieldBytes; }
-
-		// Rewrites vendor package/class names to another's. Right now this is
-		// only used to rename Star packages to DoJa ones, and vendor
-		// MascotCapsule "implementations" (that are really just the default
-		// MCv3 implementation in a another package) to the base mascotcapsule
-		// package, leaving Graphics3D alone because that class was turned
-		// into an interface on those (which PlatformGraphics implements).
-		private String mapInternalName(String internalName)
-		{
-			if (internalName == null) { return null; }
-
-			if (internalName.startsWith("com/jblend/graphics/j3d/") ||
-				internalName.startsWith("com/vodafone/v10/graphics/j3d/") ||
-				internalName.startsWith("com/motorola/graphics/j3d/") ||
-				internalName.startsWith("com/nec/mascotcapsule/v3/") ||
-				internalName.startsWith("com/j_phone/amuse/j3d/"))
-			{
-				// Skip Graphics3D so it stays an interface
-				if (internalName.endsWith("/Graphics3D"))
-				{
-					return internalName;
-				}
-
-				// Swap package name, keeping the class name intact
-				String className = internalName.substring(internalName.lastIndexOf('/'));
-				return "com/mascotcapsule/micro3d/v3" + className;
-			}
-
-			// Same idea for DoCoMoStar in relation to DoJa.
-			if (internalName.startsWith("com/docomostar/"))
-			{
-				// These all differ almost entirely from DoJa in how they work.
-				if (internalName.endsWith("/AccessToken") ||
-					internalName.endsWith("/EventListener") ||
-					internalName.endsWith("/StarAccessToken") ||
-					internalName.endsWith("/StarApplication") ||
-					internalName.endsWith("/StarApplicationManager") ||
-					internalName.endsWith("/StarEventObject") ||
-					internalName.endsWith("/StarEventObjct") ||
-					internalName.endsWith("/StarStorageService"))
-				{
-					return internalName;
-				}
-				// Swap package name, keeping the class name intact
-				String className = internalName.substring(internalName.lastIndexOf('/'));
-				return "com/nttdocomo" + className;
-			}
-
-			return internalName;
-		}
-
-		// Similar to the above, but renames type descriptors
-		private String mapDesc(String desc)
-		{
-			if (desc == null) { return null; }
-
-			String rewritten = desc;
-			for (String vendor : new String[]{"com/jblend/graphics/j3d", "com/vodafone/v10/graphics/j3d", "com/motorola/graphics/j3d", "com/nec/mascotcapsule/v3", "com/j_phone/amuse/j3d"})
-			{
-				if (rewritten.contains(vendor) && !rewritten.contains("/Graphics3D"))
-				{
-					rewritten = rewritten.replace(vendor, "com/mascotcapsule/micro3d/v3");
-				}
-			}
-
-			// DoCoMoStar to DoJa
-			for (String vendor : new String[]{"com/docomostar"})
-			{
-				if (rewritten.contains(vendor) && !rewritten.contains("/AccessToken") &&
-					!rewritten.contains("/EventListener") &&
-					!rewritten.contains("/StarAccessToken") &&
-					!rewritten.contains("/StarApplication") &&
-					!rewritten.contains("/StarApplicationManager") &&
-					!rewritten.contains("/StarEventObject") &&
-					!rewritten.contains("/StarEventObjct") &&
-					!rewritten.contains("/StarStorageService"))
-				{
-					rewritten = rewritten.replace(vendor, "com/nttdocomo");
-				}
-			}
-			return rewritten;
-		}
 
 		public void visit(final int version, final int access, final String name, final String signature, final String superName, final String[] interfaces)
 		{
@@ -1415,9 +1392,9 @@ public class MIDletLoader extends URLClassLoader
 				}
 				else if (opcode == Opcodes.INVOKESTATIC && "java/lang/Class".equals(owner) && "forName".equals(name) && "(Ljava/lang/String;)Ljava/lang/Class;".equals(desc)) // Override Class.forName() calls. DRMs use this.
 				{
-					mv.visitInsn(Opcodes.DUP);
-					// Run a quick class check that throws ClassNotFoundException if it's one of the known DRM check classes.
-					mv.visitMethodInsn(Opcodes.INVOKESTATIC, "org/recompile/mobile/MIDletEnhancements", "checkClassName", "(Ljava/lang/String;)V");
+					// Run a quick class check that throws ClassNotFoundException if it's one of the known DRM check classes. Also renames
+					// vendor mcv3/star classes to their overridden counterparts.
+					mv.visitMethodInsn(Opcodes.INVOKESTATIC, "org/recompile/mobile/MIDletEnhancements", "checkClassName", "(Ljava/lang/String;)Ljava/lang/String;");
 					mv.visitMethodInsn(opcode, owner, name, desc);
 				}
 				else if (opcode == INVOKEVIRTUAL && name.equals("getResourceAsStream") && owner.equals("java/lang/Class"))
@@ -1465,51 +1442,12 @@ public class MIDletLoader extends URLClassLoader
 				{
 					String strValue = (String) value;
 
-					// Check for mascotcapsulev3 vendor renames (as both slash and dot notations to be safe)
-					for (String vendor : new String[]{"com/jblend/graphics/j3d", "com/vodafone/v10/graphics/j3d", "com/motorola/graphics/j3d", "com/nec/mascotcapsule/v3"})
+					// Check for mascotcapsulev3 and Star vendor packages (as both slash and dot notations to be safe)
+					String candidate = strValue.replace('.', '/');
+					String mapped = mapSingleInternalName(candidate);
+					if (!mapped.equals(candidate))
 					{
-						if (strValue.contains(vendor) && !strValue.contains("/Graphics3D"))
-						{
-							strValue = strValue.replace(vendor, "com/mascotcapsule/micro3d/v3");
-						}
-					}
-					for (String vendor : new String[]{"com.jblend.graphics.j3d", "com.vodafone.v10.graphics.j3d", "com.motorola.graphics.j3d", "com.nec.mascotcapsule.v3"})
-					{
-						if (strValue.contains(vendor) && !strValue.contains(".Graphics3D"))
-						{
-							strValue = strValue.replace(vendor, "com.mascotcapsule.micro3d.v3");
-						}
-					}
-
-					// DoCoMoStar to DoJa
-					for (String vendor : new String[]{"com/docomostar"})
-					{
-						if (strValue.contains(vendor) && !strValue.contains("/AccessToken") &&
-							!strValue.contains("/EventListener") &&
-							!strValue.contains("/StarAccessToken") &&
-							!strValue.contains("/StarApplication") &&
-							!strValue.contains("/StarApplicationManager") &&
-							!strValue.contains("/StarEventObject") &&
-							!strValue.contains("/StarEventObjct") &&
-							!strValue.contains("/StarStorageService"))
-						{
-							strValue = strValue.replace(vendor, "com/nttdocomo");
-						}
-					}
-
-					for (String vendor : new String[]{"com.docomostar"})
-					{
-						if (strValue.contains(vendor) && !strValue.contains(".AccessToken") &&
-							!strValue.contains(".EventListener") &&
-							!strValue.contains(".StarAccessToken") &&
-							!strValue.contains(".StarApplication") &&
-							!strValue.contains(".StarApplicationManager") &&
-							!strValue.contains(".StarEventObject") &&
-							!strValue.contains(".StarEventObjct") &&
-							!strValue.contains(".StarStorageService"))
-						{
-							strValue = strValue.replace(vendor, "com.nttdocomo");
-						}
+						strValue = strValue.indexOf('/') != -1 ? mapped : mapped.replace('/', '.');
 					}
 					
 					value = strValue;
