@@ -1114,16 +1114,24 @@ public class MIDletLoader extends URLClassLoader
 		}
 	}
 
-	// Rewrites vendor package/class names to another's. Right now this is
-	// only used to rename Star packages to DoJa ones, and vendor
-	// MascotCapsule "implementations" (that are really just the default
-	// MCv3 implementation in a another package) to the base mascotcapsule
-	// package, leaving Graphics3D alone because that class was turned
-	// into an interface on those (which PlatformGraphics implements).
+	// Rewrites vendor package/class names to another's, used to skip the need
+	// to duplicate a bunch of code all around, like DoJa/Star and the multiple
+	// MascotCapsuleV3 vendor renames for example.
 	public static String mapSingleInternalName(String internalName)
 	{
 		if (internalName == null) { return null; }
-		
+
+		// Remap fareastone/gcjsp vendor packages to vodafone, which seems to be what they're
+		// entirely based off of.
+		if (internalName.startsWith("tw/com/fareastone/v10/"))
+		{
+			internalName = "com/vodafone/v10/" + internalName.substring("tw/com/fareastone/v10/".length());
+		}
+		else if (internalName.startsWith("com/gcjsp/v10/"))
+		{
+			internalName = "com/vodafone/v10/" + internalName.substring("com/gcjsp/v10/".length());
+		}
+	
 		// Remap MCv3 vendor packages to standard ones.
 		if (internalName.startsWith("com/jblend/graphics/j3d/") ||
 			internalName.startsWith("com/vodafone/v10/graphics/j3d/") ||

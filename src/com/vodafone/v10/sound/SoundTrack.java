@@ -63,7 +63,7 @@ public class SoundTrack extends PhraseTrackBase
 
 	public void resume() { super.resume(); }
 
-	public void removePhrase() 
+	public void removeSound() 
 	{ 
 		this.sound = null; 
 		super.removePhrase();

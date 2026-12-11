@@ -1078,6 +1078,8 @@ public class PlatformPlayer implements Player
 			{
 				SMAFPlayer sequencer = (SMAFPlayer) player;
 
+				if(sequencer.synthesizer == null) { return; }
+				
 				MidiChannel midiChannels[] = sequencer.synthesizer.getChannels();
 
 				if(sequencer.isRunning())
