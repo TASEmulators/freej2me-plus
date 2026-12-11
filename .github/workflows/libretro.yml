@@ -86,11 +86,11 @@ jobs:
           fi
           # The jar for Java 8 and later, as upstream builds it; JDK 21 refuses the default 5
           ant build-runtime -Dsource.version=8 -Dtarget.version=8 -Dplatform=${{ matrix.platform }} "-Druntime.jdk.home=$JAVA_HOME"
-          ls -la build/freej2me_plus_runtime_*
+          ls -la build/freej2me_plus_libretro_runtime_*
       - uses: actions/upload-artifact@v7
         with:
           name: runtime-${{ matrix.platform }}
-          path: build/freej2me_plus_runtime_*
+          path: build/freej2me_plus_libretro_runtime_*
 
   release-libretro:
     needs: [libretro-linux-win32, libretro-macos, libretro-runtime]

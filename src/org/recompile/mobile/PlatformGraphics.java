@@ -544,7 +544,7 @@ public abstract class PlatformGraphics implements DirectGraphics,
 			x = AnchorX(x, destw, anchor);
 			y = AnchorY(y, desth, anchor);
 
-			drawTransformedImage(image, x, y, destw, desth, subx, suby, subw, subh, transform);
+			drawTransformedImage(image.getDataBuffer(), x, y, destw, desth, subx, suby, subw, subh, transform, image.getWidth());
 		}
 	}
 
@@ -556,11 +556,8 @@ public abstract class PlatformGraphics implements DirectGraphics,
 		
 		// drawTransformedImage should calculate the proper anchoring here, as there may
 		// be scaling involved.
+		final boolean rotate90 = (transform & 0x04) != 0;
 		transform = mapTransToDoJa(transform);
-		boolean rotate90 = (transform == FLIP_ROTATE_RIGHT ||
-				transform == FLIP_ROTATE_LEFT ||
-				transform == FLIP_ROTATE_RIGHT_VERTICAL ||
-				transform == FLIP_ROTATE_RIGHT_HORIZONTAL);
 
 		int destw = rotate90 ? height_dest : width_dest;
 		int desth = rotate90 ? width_dest : height_dest;
@@ -568,7 +565,7 @@ public abstract class PlatformGraphics implements DirectGraphics,
 		int drawX = AnchorX(x, destw, anchor);
 		int drawY = AnchorY(y, desth, anchor);
 
-		drawTransformedImage(image, drawX, drawY, destw, desth, subx, suby, subw, subh, transform);
+		drawTransformedImage(image.getDataBuffer(), drawX, drawY, destw, desth, subx, suby, subw, subh, transform, image.getWidth());
 	}
 
 	public void drawRGB(int[] rgbData, int offset, int scanlength, int x, int y, int width, int height, boolean processAlpha)
@@ -1608,8 +1605,17 @@ public abstract class PlatformGraphics implements DirectGraphics,
 				throw new IllegalArgumentException("Unsupported format: " + format);
 		}
 
-		Image img = Image.createRGBImage(data, width, height, true);
-		drawRegion(img, 0, 0, width, height, manipulation, x, y, 0);
+		// No transform lets us just do a drawRGB call, which is slightly faster.
+		if (manipulation == 0)
+		{
+		    drawRGB(data, 0, width, x, y, width, height, true);
+		    return;
+		}
+		
+		final boolean rotate90 = (manipulation & 0x04) != 0; // 90/270 rotations swap w/h
+		drawTransformedImage(data, x, y, rotate90 ? height : width,
+			rotate90 ? width  : height,
+			0, 0, width, height, manipulation, width);
 	}
 
 	public void drawPixels(int[] pixels, boolean transparency, int offset, int scanlength, int x, int y, int width, int height, int manipulation, int format)
@@ -1624,8 +1630,16 @@ public abstract class PlatformGraphics implements DirectGraphics,
 
 		if(width == 0 || height == 0) { return; }
 
+		// Fast path: No transform here is pretty much just drawRGB.
+		if (manipulation == 0)
+		{
+		    drawRGB(pixels, offset, scanlength, x, y, width, height, transparency);
+		    return;
+		}
+
 		// Create the temporary BufferedImage and get its DataBuffer to manipulate it directly.
 		int[] data = new int[width * height];
+		final int alphaMask = transparency ? 0 : 0xFF000000;
 
 		for (int row = 0; row < height; row++)
 		{
@@ -1633,13 +1647,14 @@ public abstract class PlatformGraphics implements DirectGraphics,
 			for (int col = 0; col < width; col++)
 			{
 				if(srcIndex + col >= pixels.length) { continue; } // Ignore if accessing out of bounds
-				if (!transparency) { pixels[srcIndex + col] |= 0xFF000000; } // Set alpha to 255
-				data[row * width + col] = pixels[srcIndex + col];
+				data[row * width + col] = pixels[srcIndex + col] | alphaMask;
 			}
 		}
 
-		Image img = Image.createRGBImage(data, width, height, transparency);
-		drawRegion(img, 0, 0, width, height, manipulation, x, y, 0);
+		final boolean rotate90 = (manipulation & 0x04) != 0; // 90/270 rotations swap w/h
+		final int dstW = rotate90 ? height : width;
+		final int dstH = rotate90 ? width  : height;
+		drawTransformedImage(data, x, y, dstW, dstH, 0, 0, width, height, manipulation, width);
 	}
 
 	public void drawPixels(short[] pixels, boolean transparency, int offset, int scanlength, int x, int y, int width, int height, int manipulation, int format)
@@ -1669,8 +1684,17 @@ public abstract class PlatformGraphics implements DirectGraphics,
 			}
 		}
 
-		Image img = Image.createRGBImage(data, width, height, transparency);
-		drawRegion(img, 0, 0, width, height, manipulation, x, y, 0);
+		// No transform lets us just do a drawRGB call, which is slightly faster.
+		if (manipulation == 0)
+		{
+		    drawRGB(data, 0, width, x, y, width, height, true);
+		    return;
+		}
+
+		final boolean rotate90 = (manipulation & 0x04) != 0; // 90/270 rotations swap w/h
+		drawTransformedImage(data, x, y, rotate90 ? height : width,
+			rotate90 ? width  : height,
+			0, 0, width, height, manipulation, width);
 	}
 
 	public void drawPolygon(int[] xPoints, int xOffset, int[] yPoints, int yOffset, int nPoints, int argbColor)
@@ -2513,7 +2537,7 @@ public abstract class PlatformGraphics implements DirectGraphics,
 		// Nothing to draw?
 		if (width == 0 || height == 0 || swidth == 0 || sheight == 0) { return; }
 
-		drawTransformedImage(image, dx, dy, width, height, sx, sy, swidth, sheight, this.dojaflipMode);
+		drawTransformedImage(image.getDataBuffer(), dx, dy, width, height, sx, sy, swidth, sheight, this.dojaflipMode, image.getWidth());
 	}
 
 	public void drawSpriteSet(com.nttdocomo.ui.SpriteSet sprites)
@@ -2959,7 +2983,7 @@ public abstract class PlatformGraphics implements DirectGraphics,
 
 	// Base transformed image drawing method. drawScaledImage, drawRegion and
 	// directGraphics' drawImage() use this
-	public void drawTransformedImage(PlatformImage image, int dx, int dy, int width, int height, int sx, int sy, int swidth, int sheight, int transform)
+	public void drawTransformedImage(int[] imgData, int dx, int dy, int width, int height, int sx, int sy, int swidth, int sheight, int transform, int imgWidth)
 	{
 		try
 		{
@@ -3009,8 +3033,6 @@ public abstract class PlatformGraphics implements DirectGraphics,
 
 			final int xLim = sx + origSwidth - 1;
 			final int yLim = sy + origSheight - 1;
-			final int imgWidth = image.getWidth();
-			final int[] imgData = image.getDataBuffer();
 
 			final int stepX = (int) (((long) swidth << 16) / width);
 			final int stepY = (int) (((long) sheight << 16) / height);
@@ -3086,7 +3108,11 @@ public abstract class PlatformGraphics implements DirectGraphics,
 						final int srcPixel = imgData[(imgY * imgWidth) + rowX];
 						final int alpha = srcPixel >>> 24;
 
-						if (alpha != 0)
+						if(!(pixBlender instanceof ReplaceBlender) && alpha != 0)
+						{
+							canvasData[dIdx] = pixBlender.blendPixels(srcPixel, canvasData[dIdx]);
+						}
+						else if (alpha != 0) // Replace has faster paths.
 						{
 							if (alpha == 255) { canvasData[dIdx] = srcPixel; }
 							else { canvasData[dIdx] = pixBlender.blendPixels(srcPixel, canvasData[dIdx]); }
