@@ -36,6 +36,7 @@
 			bootclasspath="${compile.jdk.home}/lib/rt.jar"
 			>
 			<include name="org/objectweb/asm/**"/>
+			<exclude name="org/objectweb/asm/tree/**"/>
 			<exclude name="org/objectweb/asm/package.html"/>
 			<compilerarg value="-nowarn"/>
 		</javac>
@@ -70,7 +71,7 @@
 	-->
 	<target name="jar-standalone" depends="compile" description="Builds the Standalone JAR">
 		<echo message="Building JAR - Standalone" />
-		<jar destfile="build/freej2me_plus.jar">
+		<jar destfile="build/freej2me_plus.jar" level="9">
 			<!-- Exclude Libretro classes -->
 			<fileset dir="build/classes" excludes="**/Libretro*.class"/>
 			<fileset dir="resources" />
@@ -85,7 +86,7 @@
 
 	<target name="jar-libretro" depends="compile" description="Builds the Libretro JAR">
 		<echo message="Building JAR - Libretro" />
-		<jar destfile="build/freej2me_plus-lr.jar">
+		<jar destfile="build/freej2me_plus-lr.jar" level="9">
 			<!-- Exclude GUI classes (FreeJ2ME.class is only needed for GUI) -->
 			<fileset dir="build/classes" excludes="**/FJGUI*.class, **/FreeJ2ME*.class, org/recompile/freej2me/gamepad/**, org/recompile/freej2me/debug/** **/ScreenShot*.class"/>
 			<fileset dir="resources" />
