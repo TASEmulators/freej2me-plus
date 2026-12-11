@@ -210,7 +210,8 @@ public class AffineTrans
 			throw new IllegalArgumentException("Invalid lookAt vectors");
 		}
 		fx /= flen; fy /= flen; fz /= flen;
-	
+
+		// side = normalize(forward x up)
 		double rx = fy * up.z - fz * up.y;
 		double ry = fz * up.x - fx * up.z;
 		double rz = fx * up.y - fy * up.x;
