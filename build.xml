@@ -123,7 +123,7 @@
 			<matches string="${platform}" pattern="^windows"/>
 		</condition>
 		<property name="temp.dir" value="build/temp"/>
-		<property name="runtime.target.dir" value="${temp.dir}/freej2me_plus_runtime/${platform}"/>
+		<property name="runtime.target.dir" value="${temp.dir}/freej2me_plus_libretro_runtime/${platform}"/>
 	</target>
 
 	<target name="runtime-image" depends="jar-libretro,runtime-platform">
@@ -152,12 +152,12 @@
 	</target>
 
 	<target name="runtime-zip" if="runtime.windows">
-		<property name="archive.output" value="build/freej2me_plus_runtime_${platform}.zip"/>
+		<property name="archive.output" value="build/freej2me_plus_libretro_runtime_${platform}.zip"/>
 		<zip destfile="${archive.output}" basedir="${temp.dir}"/>
 	</target>
 
 	<target name="runtime-tar" unless="runtime.windows">
-		<property name="archive.output" value="build/freej2me_plus_runtime_${platform}.tar.gz"/>
+		<property name="archive.output" value="build/freej2me_plus_libretro_runtime_${platform}.tar.gz"/>
 		<tar destfile="${archive.output}" compression="gzip" longfile="posix">
 			<tarfileset dir="${temp.dir}" excludes="**/bin/**,**/lib/jspawnhelper"/>
 			<tarfileset dir="${temp.dir}" includes="**/bin/**,**/lib/jspawnhelper" filemode="755"/>

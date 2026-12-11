@@ -7,13 +7,13 @@
  *
  * "ant build-runtime" makes a runtime for it with jlink: java.base and
  * java.desktop, the two modules FreeJ2ME-Plus uses, ~50 MB instead of a whole
- * JRE, as freej2me_plus_runtime_<platform>.zip. The core uses the one for its
+ * JRE, as freej2me_plus_libretro_runtime_<platform>.zip. The core uses the one for its
  * own platform only, so a system directory shared between machines of
  * different kinds (synced, or on a card) can hold one runtime for each:
  *
- *   system/freej2me_plus_runtime_<platform>.zip    as downloaded; unpacked
+ *   system/freej2me_plus_libretro_runtime_<platform>.zip    as downloaded; unpacked
  *                                                  once, again when it changes
- *   system/freej2me_plus_runtime/<platform>/       the runtime, unpacked by the
+ *   system/freej2me_plus_libretro_runtime/<platform>/       the runtime, unpacked by the
  *                                                  core or by hand
  *
  * The archive is a .tar.gz, or a .zip for Windows (see build.xml), so that the
@@ -213,8 +213,8 @@ bool bundled_jre_find(const char *systemDir,
 	struct stat st;
 	FILE *f;
 
-	snprintf(archive, sizeof(archive), "%s%sfreej2me_plus_runtime_" RUNTIME_PLATFORM RUNTIME_ARCHIVE_EXT, systemDir, SLASH);
-	snprintf(parentDir, sizeof(parentDir), "%s%sfreej2me_plus_runtime", systemDir, SLASH);
+	snprintf(archive, sizeof(archive), "%s%sfreej2me_plus_libretro_runtime_" RUNTIME_PLATFORM RUNTIME_ARCHIVE_EXT, systemDir, SLASH);
+	snprintf(parentDir, sizeof(parentDir), "%s%sfreej2me_plus_libretro_runtime", systemDir, SLASH);
 	snprintf(runtimeDir, sizeof(runtimeDir), "%s%s" RUNTIME_PLATFORM, parentDir, SLASH);
 	snprintf(java, java_len, "%s%sbin%s" JAVA_EXE, runtimeDir, SLASH, SLASH);
 	snprintf(stampPath, sizeof(stampPath), "%s%s.source", runtimeDir, SLASH);
@@ -253,8 +253,8 @@ bool bundled_jre_find(const char *systemDir,
 
 	/* Into a directory of its own first, so that an interrupted unpack never
 	 * passes for a complete one. The archive holds
-	 * freej2me_plus_runtime/<platform>/. */
-	snprintf(tmpDir, sizeof(tmpDir), "%s%sfreej2me_plus_runtime.tmp", systemDir, SLASH);
+	 * freej2me_plus_libretro_runtime/<platform>/. */
+	snprintf(tmpDir, sizeof(tmpDir), "%s%sfreej2me_plus_libretro_runtime.tmp", systemDir, SLASH);
 	remove_tree(tmpDir);
 	make_dirs(tmpDir);
 	if (!run_tar(archive, tmpDir))
@@ -263,11 +263,11 @@ bool bundled_jre_find(const char *systemDir,
 		remove_tree(tmpDir);
 		return false;
 	}
-	snprintf(unpacked, sizeof(unpacked), "%s%sfreej2me_plus_runtime%s" RUNTIME_PLATFORM, tmpDir, SLASH, SLASH);
+	snprintf(unpacked, sizeof(unpacked), "%s%sfreej2me_plus_libretro_runtime%s" RUNTIME_PLATFORM, tmpDir, SLASH, SLASH);
 	snprintf(current, sizeof(current), "%s%sbin%s" JAVA_EXE, unpacked, SLASH, SLASH);
 	if (!file_exists(current))
 	{
-		log(RETRO_LOG_ERROR, "%s holds no freej2me_plus_runtime/" RUNTIME_PLATFORM "/bin/" JAVA_EXE "\n", archive);
+		log(RETRO_LOG_ERROR, "%s holds no freej2me_plus_libretro_runtime/" RUNTIME_PLATFORM "/bin/" JAVA_EXE "\n", archive);
 		remove_tree(tmpDir);
 		return false;
 	}
