@@ -1519,6 +1519,19 @@ public class Graphics3D {
 			int[] vertexCoords, int[] normals,
 			int[] textureCoords, int[] colors
 	) {
+		renderPrimitives(
+			texture, x, y, layout, effect,
+			command, 0, numPrimitives,
+			vertexCoords, normals, textureCoords, colors);
+	}
+
+	public final void renderPrimitives(
+			Texture texture, int x, int y,
+			FigureLayout layout, Effect3D effect,
+			int command, int primOffset, int numPrimitives,
+			int[] vertexCoords, int[] normals,
+			int[] textureCoords, int[] colors
+	) {
 		if (disposed) return;
 		if (layout == null || effect == null || vertexCoords == null) {
 			throw new NullPointerException(layout + " " + effect + " " + vertexCoords);
@@ -1563,36 +1576,44 @@ public class Graphics3D {
 		setProjection(layout);
 		setEffect(effect);
 
+		int colOffset = ((command & PDATA_COLOR_MASK) == PDATA_COLOR_PER_FACE) ? primOffset : 0;
+		
 		switch (primType) {
 			case PRIMITVE_POINTS:
-				submitPoints(trans, command, numPrimitives, vertexCoords, 0, colors, 0);
+				submitPoints(trans, command, numPrimitives, vertexCoords, primOffset * 3, colors, colOffset);
 				break;
 			case PRIMITVE_LINES:
-				submitLines(trans, command, numPrimitives, vertexCoords, 0, colors, 0);
+				submitLines(trans, command, numPrimitives, vertexCoords, primOffset * 6, colors, colOffset);
 				break;
-			case PRIMITVE_TRIANGLES:
+			case PRIMITVE_TRIANGLES: {
+				int normOffset = ((command & PDATA_NORMAL_MASK) == PDATA_NORMAL_PER_VERTEX) ? primOffset * 9 : primOffset * 3;
 				submitPrimitivePolygons(
 						texture, trans,
 						command, numPrimitives, false,
-						vertexCoords, 0, normals, 0,
-						textureCoords, 0, colors, 0
+						vertexCoords, primOffset * 9, normals, normOffset,
+						textureCoords, primOffset * 6, colors, colOffset
 				);
 				break;
-			case PRIMITVE_QUADS:
+			}
+			case PRIMITVE_QUADS: {
+				int normOffset = ((command & PDATA_NORMAL_MASK) == PDATA_NORMAL_PER_VERTEX) ? primOffset * 12 : primOffset * 3;
 				submitPrimitivePolygons(
 						texture, trans,
 						command, numPrimitives, true,
-						vertexCoords, 0, normals, 0,
-						textureCoords, 0, colors, 0
+						vertexCoords, primOffset * 12, normals, normOffset,
+						textureCoords, primOffset * 8, colors, colOffset
 				);
 				break;
-			case PRIMITVE_POINT_SPRITES:
-				submitSprites(texture, trans, command, numPrimitives, vertexCoords, 0, textureCoords, 0);
+			}
+			case PRIMITVE_POINT_SPRITES: {
+				int sprOffset = ((command & PDATA_SPRITE_PARAMS_MASK) == PDATA_POINT_SPRITE_PARAMS_PER_CMD) ? 0 : primOffset * 8;
+				submitSprites(texture, trans, command, numPrimitives, vertexCoords, primOffset * 3, textureCoords, sprOffset);
 				break;
+			}
 			default:
 				throw new IllegalArgumentException();
 		}
-
+	
 		primCmdAccum += (int) (System.currentTimeMillis() - startTime);
 	}
 

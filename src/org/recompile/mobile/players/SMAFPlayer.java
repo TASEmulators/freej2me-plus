@@ -187,15 +187,6 @@ public class SMAFPlayer extends BasicPlayer implements MetaEventListener, LineLi
 		isExplicitStop = true;
 		
 		stopPcmClips();
-		
-		if (this.midi != null)
-		{
-			synchronized (this.midi)
-			{
-				if (this.midi.isRunning()) { this.midi.stop(); }
-				this.midi.removeMetaEventListener(this);
-			}
-		}
 
 		curTime = getMediaTime();
 
@@ -394,13 +385,13 @@ public class SMAFPlayer extends BasicPlayer implements MetaEventListener, LineLi
 						if (wavClips[i] != null) { wavClips[i].setMicrosecondPosition(0); }
 					}
 				}
-			}
-
-			if (this.midi != null)
-			{
-				synchronized (this.midi)
+				
+				if (this.midi != null)
 				{
-					this.midi.setMicrosecondPosition(now);
+					synchronized (this.midi)
+					{
+						this.midi.setMicrosecondPosition(now);
+					}
 				}
 			}
 		}
@@ -419,9 +410,9 @@ public class SMAFPlayer extends BasicPlayer implements MetaEventListener, LineLi
 	@Override
 	public long getMediaTime()
 	{
-		if (this.midi != null)
+		synchronized(pcmClipLock)
 		{
-			synchronized (this.midi)
+			if (this.midi != null)
 			{
 				curTime = this.midi.getMicrosecondPosition();
 			}
@@ -443,13 +434,14 @@ public class SMAFPlayer extends BasicPlayer implements MetaEventListener, LineLi
 
 	protected long getSequenceTick()
 	{
-		if (this.midi != null)
+		synchronized(pcmClipLock)
 		{
-			synchronized (this.midi)
+			if (this.midi != null)
 			{
 				return this.midi.getTickPosition();
 			}
 		}
+
 		return 0L;
 	}
 
@@ -502,6 +494,15 @@ public class SMAFPlayer extends BasicPlayer implements MetaEventListener, LineLi
 	{
 		synchronized (pcmClipLock)
 		{
+			if (this.midi != null)
+			{
+				synchronized (this.midi)
+				{
+					if (this.midi.isRunning()) { this.midi.stop(); }
+					this.midi.removeMetaEventListener(this);
+				}
+			}
+			
 			if (wavClips == null) { return; }
 			for (int i = 0; i < wavClips.length; i++)
 			{

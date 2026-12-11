@@ -2820,13 +2820,22 @@ public abstract class PlatformGraphics implements DirectGraphics,
 
 	public void renderPrimitives(com.nttdocomo.opt.ui.j3d.PrimitiveArray primitives, int offset, int length, int command)
 	{
+		if (primitives == null) { throw new NullPointerException("Primitive array cannot be null"); }
+		if (offset < 0 || length < 0 || offset + length > primitives.size())
+		{
+			throw new ArrayIndexOutOfBoundsException("Invalid offset/length");
+		}
+		if (length == 0) { return; }
+			
 		if(mcv3gc == null)
 		{
 			mcv3gc = new Graphics3D();
 			mcv3gc.bind(this);
 		}
 
-		int pCommand = command | (primitives.getType() << 24);
+		int type = primitives.getType();
+		int param = primitives.getParam();
+		int pCommand = (command & 0xFF) | (param & 0xFF00) | (type << 24);
 
 		Texture activeTexture = null;
 		if (mcv3textures != null && mcv3ActiveTextureIdx >= 0 &&
@@ -2837,11 +2846,15 @@ public abstract class PlatformGraphics implements DirectGraphics,
 
 		int[] vertices = primitives.getVertexArray();
 		int[] normals = primitives.getNormalArray();
-		int[] texCoords = primitives.getTextureCoordArray();
+		int[] texCoords = (type == com.nttdocomo.opt.ui.j3d.Graphics3D.PRIMITIVE_POINT_SPRITES)
+			? primitives.getPointSpriteArray() : primitives.getTextureCoordArray();
 		int[] colors = primitives.getColorArray();
 
+		// MascotME has a method to allow arbitrary offsets rather than
+		// hardcoding a 0-offset. Far more efficient than making a bunch of 
+		// temp copies here whenever offset > 0.
 		mcv3gc.renderPrimitives(activeTexture, 0, 0, mcv3layout, mcv3effect, pCommand,
-			length, vertices, normals, texCoords, colors);
+			offset, length, vertices, normals, texCoords, colors);
 	}
 
 	public void setAmbientLight(int intensity)
@@ -2929,53 +2942,28 @@ public abstract class PlatformGraphics implements DirectGraphics,
 
 	public void setViewTrans(com.nttdocomo.opt.ui.j3d.AffineTrans at)
 	{
-		// It seems that on DoJa, the Y and Z axis may be flipped compared to
-		// MascotCapsuleV3. At least it's the case in Sonic 2.
-
-		// If the matrix is already pre-flipped, just use it as is.
-		if (at.m11 < 0)
-		{
-			mcv3layout.setAffineTrans(new AffineTrans(
-				at.m00, at.m01, at.m02, at.m03,
-				at.m10, at.m11, at.m12, at.m13,
-				at.m20, at.m21, at.m22, at.m23
-			));
-		}
-		else
-		{
-			// Standard 3D world camera, thus requiring DoJa to
-			// MascotCapsuleV3 coordinate inversion
-			mcv3layout.setAffineTrans(new AffineTrans(
-				 at.m00,  at.m01,  at.m02,  at.m03,
-				-at.m10, -at.m11, -at.m12, -at.m13,
-				-at.m20, -at.m21, -at.m22, -at.m23
-			));
-		}
+		if (at == null) { throw new NullPointerException("AffineTrans cannot be null"); }
+		
+		mcv3layout.setAffineTrans(new AffineTrans(
+			at.m00, at.m01, at.m02, at.m03,
+			at.m10, at.m11, at.m12, at.m13,
+			at.m20, at.m21, at.m22, at.m23
+		));
 	}
 
 	public void setViewTrans(int index) { mcv3layout.selectAffineTrans(index); }
 
 	public void setViewTransArray(com.nttdocomo.opt.ui.j3d.AffineTrans[] ats)
 	{
+		if (ats == null) { throw new NullPointerException("AffineTrans array cannot be null"); }
 		AffineTrans[] viewTrans = new AffineTrans[ats.length];
 
-		// Same idea as above. Pre-flipped? Use as is.
 		for(int i = 0; i < ats.length; i++)
 		{
-			if (ats[i].m11 < 0)
-			{
-				viewTrans[i] = new AffineTrans(
-					ats[i].m00, ats[i].m01, ats[i].m02, ats[i].m03,
-					ats[i].m10, ats[i].m11, ats[i].m12, ats[i].m13,
-					ats[i].m20, ats[i].m21, ats[i].m22, ats[i].m23);
-			}
-			else
-			{
-				viewTrans[i] = new AffineTrans(
-					ats[i].m00, ats[i].m01, ats[i].m02, ats[i].m03,
-					-ats[i].m10, -ats[i].m11, -ats[i].m12, -ats[i].m13,
-					-ats[i].m20, -ats[i].m21, -ats[i].m22, -ats[i].m23);
-			}
+			viewTrans[i] = new AffineTrans(
+				ats[i].m00, ats[i].m01, ats[i].m02, ats[i].m03,
+				ats[i].m10, ats[i].m11, ats[i].m12, ats[i].m13,
+				ats[i].m20, ats[i].m21, ats[i].m22, ats[i].m23);
 		}
 
 		mcv3layout.setAffineTrans(viewTrans);
@@ -3130,6 +3118,7 @@ public abstract class PlatformGraphics implements DirectGraphics,
 		catch (Exception e)
 		{
 			Mobile.log(Mobile.LOG_ERROR, PlatformGraphics.class.getPackage().getName() + "." + PlatformGraphics.class.getSimpleName() + ": " + "drawTransformedImage: " + e.getMessage());
+			e.printStackTrace();
 		}
 	}
 

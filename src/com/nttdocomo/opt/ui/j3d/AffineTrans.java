@@ -200,34 +200,46 @@ public class AffineTrans
 			throw new NullPointerException("Vector arguments cannot be null");
 		}
 
-		// Forward = normalize(position - look)
-		double fx = (position.x - look.x) / 4096.0;
-		double fy = (position.y - look.y) / 4096.0;
-		double fz = (position.z - look.z) / 4096.0;
+		// Forward = normalize(look - position)
+		double fx = look.x - position.x;
+		double fy = look.y - position.y;
+		double fz = look.z - position.z;
 		double flen = java.lang.Math.sqrt(fx * fx + fy * fy + fz * fz);
-		if (flen != 0) { fx /= flen; fy /= flen; fz /= flen; }
-
-		// Right = normalize(up x forward)
-		double ux = up.x / 4096.0, uy = up.y / 4096.0, uz = up.z / 4096.0;
-		double rx = uy * fz - uz * fy;
-		double ry = uz * fx - ux * fz;
-		double rz = ux * fy - uy * fx;
+		if (flen == 0 || (up.x == 0 && up.y == 0 && up.z == 0))
+		{
+			throw new IllegalArgumentException("Invalid lookAt vectors");
+		}
+		fx /= flen; fy /= flen; fz /= flen;
+	
+		double rx = fy * up.z - fz * up.y;
+		double ry = fz * up.x - fx * up.z;
+		double rz = fx * up.y - fy * up.x;
 		double rlen = java.lang.Math.sqrt(rx * rx + ry * ry + rz * rz);
-		if (rlen != 0) { rx /= rlen; ry /= rlen; rz /= rlen; }
-
-		// Up = forward x right
-		ux = fy * rz - fz * ry;
-		uy = fz * rx - fx * rz;
-		uz = fx * ry - fy * rx;
-
-		m00 = (int) (rx * ONE); m01 = (int) (ry * ONE); m02 = (int) (rz * ONE);
-		m03 = (int) (- (rx * position.x + ry * position.y + rz * position.z));
-
-		m10 = (int) (ux * ONE); m11 = (int) (uy * ONE); m12 = (int) (uz * ONE);
-		m13 = (int) (- (ux * position.x + uy * position.y + uz * position.z));
-
-		m20 = (int) (fx * ONE); m21 = (int) (fy * ONE); m22 = (int) (fz * ONE);
-		m23 = (int) (- (fx * position.x + fy * position.y + fz * position.z));
+		if (rlen == 0)
+		{
+			throw new IllegalArgumentException("up vector is parallel to look direction");
+		}
+		rx /= rlen; ry /= rlen; rz /= rlen;
+	
+		// up = forward x side
+		double ux = fy * rz - fz * ry;
+		double uy = fz * rx - fx * rz;
+		double uz = fx * ry - fy * rx;
+	
+		m00 = (int) java.lang.Math.round(rx * ONE);
+		m01 = (int) java.lang.Math.round(ry * ONE);
+		m02 = (int) java.lang.Math.round(rz * ONE);
+		m03 = (int) java.lang.Math.round(-(rx * position.x + ry * position.y + rz * position.z));
+	
+		m10 = (int) java.lang.Math.round(ux * ONE);
+		m11 = (int) java.lang.Math.round(uy * ONE);
+		m12 = (int) java.lang.Math.round(uz * ONE);
+		m13 = (int) java.lang.Math.round(-(ux * position.x + uy * position.y + uz * position.z));
+	
+		m20 = (int) java.lang.Math.round(fx * ONE);
+		m21 = (int) java.lang.Math.round(fy * ONE);
+		m22 = (int) java.lang.Math.round(fz * ONE);
+		m23 = (int) java.lang.Math.round(-(fx * position.x + fy * position.y + fz * position.z));
 	}
 
 	public void transform(Vector3D v, Vector3D result)
