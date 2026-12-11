@@ -1615,7 +1615,7 @@ public abstract class PlatformGraphics implements DirectGraphics,
 		final boolean rotate90 = (manipulation & 0x04) != 0; // 90/270 rotations swap w/h
 		drawTransformedImage(data, x, y, rotate90 ? height : width,
 			rotate90 ? width  : height,
-			0, 0, width, height, manipulation, width);
+			0, 0, width, height, mapTransToDoJa(manipulation), width);
 	}
 
 	public void drawPixels(int[] pixels, boolean transparency, int offset, int scanlength, int x, int y, int width, int height, int manipulation, int format)
@@ -1654,7 +1654,7 @@ public abstract class PlatformGraphics implements DirectGraphics,
 		final boolean rotate90 = (manipulation & 0x04) != 0; // 90/270 rotations swap w/h
 		final int dstW = rotate90 ? height : width;
 		final int dstH = rotate90 ? width  : height;
-		drawTransformedImage(data, x, y, dstW, dstH, 0, 0, width, height, manipulation, width);
+		drawTransformedImage(data, x, y, dstW, dstH, 0, 0, width, height, mapTransToDoJa(manipulation), width);
 	}
 
 	public void drawPixels(short[] pixels, boolean transparency, int offset, int scanlength, int x, int y, int width, int height, int manipulation, int format)
@@ -1694,7 +1694,7 @@ public abstract class PlatformGraphics implements DirectGraphics,
 		final boolean rotate90 = (manipulation & 0x04) != 0; // 90/270 rotations swap w/h
 		drawTransformedImage(data, x, y, rotate90 ? height : width,
 			rotate90 ? width  : height,
-			0, 0, width, height, manipulation, width);
+			0, 0, width, height, mapTransToDoJa(manipulation), width);
 	}
 
 	public void drawPolygon(int[] xPoints, int xOffset, int[] yPoints, int yOffset, int nPoints, int argbColor)
