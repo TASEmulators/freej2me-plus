@@ -174,6 +174,7 @@ public class Config
 				settings.put("m3gdisablefog", "off");
 				settings.put("spdhackmcv3halfres", "off");
 				settings.put("spdhackmcv3nolighting", "off");
+				settings.put("mcv3perspcorrmode", "on");
 				settings.put("dojaversion", "200");
 				saveConfig();
 			}
@@ -261,6 +262,7 @@ public class Config
 		if (!settings.containsKey("m3gdisablefog")) { settings.put("m3gdisablefog", "off"); }
 		if (!settings.containsKey("spdhackmcv3halfres")) { settings.put("spdhackmcv3halfres", "off"); }
 		if (!settings.containsKey("spdhackmcv3nolighting")) { settings.put("spdhackmcv3nolighting", "off"); }
+		if (!settings.containsKey("mcv3perspcorrmode")) { settings.put("mcv3perspcorrmode", "on"); }
 		if (!settings.containsKey("dojaversion")) { settings.put("dojaversion", "" + Mobile.DoJaVersion); }
 	}
 

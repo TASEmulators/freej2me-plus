@@ -97,8 +97,11 @@ public class Mobile
 	// Mobile should contain flags to any and all "speedhacks" present in FreeJ2ME
 	public static boolean noAlphaOnBlankImages = false;
 	public static boolean noPCMUpsampling = false;
+
+	// MCv3 menu specifics
 	public static boolean halfResMCV3Raster = false;
 	public static boolean MCV3NoLighting = false;
+	public static boolean MCV3PerspectiveCorrection = true;
 
 	// M3G menu specifics
 	public static boolean halfResM3GRaster = false;
@@ -1179,6 +1182,7 @@ public class Mobile
 		if(speedHackNoPCMUpsample.equals("on"))        { noPCMUpsampling = true; }
 		else if (speedHackNoPCMUpsample.equals("off")) { noPCMUpsampling = false; }
 
+		// MCv3 Menu
 		String speedHackMCV3HalfRes = config.settings.get("spdhackmcv3halfres");
 		if(speedHackMCV3HalfRes.equals("on"))        { halfResMCV3Raster = true; }
 		else if (speedHackMCV3HalfRes.equals("off")) { halfResMCV3Raster = false; }
@@ -1186,6 +1190,10 @@ public class Mobile
 		String speedHackMCV3NoLighting = config.settings.get("spdhackmcv3nolighting");
 		if(speedHackMCV3NoLighting.equals("on"))        { MCV3NoLighting = true; }
 		else if (speedHackMCV3NoLighting.equals("off")) { MCV3NoLighting = false; }
+
+		String MCv3PCorr = config.settings.get("mcv3perspcorrmode");
+		if(MCv3PCorr.equals("on"))        { MCV3PerspectiveCorrection = true; }
+		else if (MCv3PCorr.equals("off")) { MCV3PerspectiveCorrection = false; }
 
 		// M3G Menu
 		String speedHackM3GHalfRes = config.settings.get("spdhackm3ghalfres");

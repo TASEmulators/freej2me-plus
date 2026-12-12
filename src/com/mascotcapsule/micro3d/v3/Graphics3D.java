@@ -90,6 +90,7 @@ public class Graphics3D {
 	private int fbWidth, fbHeight;
 	private int clipX, clipY, clipW, clipH;
 	private int fbDrawCounter;
+	private boolean usePerspectiveCorrection;
 	//private DummyCanvas dummyCanvas;
 	
 	private long prevStatsCheck;
@@ -335,7 +336,8 @@ public class Graphics3D {
 				(/*Mobile.MCV3NoNearClipping ? 0 :*/ NEAR_CLIP) |
 				(/*Mobile.MCV3NoFarClipping ? 0 :*/ FAR_CLIP) |
 				(/*Mobile.MCV3NoToonSplitting ? 0 :*/ TOON_SPLIT);
-		
+
+		usePerspectiveCorrection = Mobile.MCV3PerspectiveCorrection;
 		fbDrawCounter = 0;
 		
 		//if (!MascotME.doNotClear) {
@@ -468,7 +470,7 @@ public class Graphics3D {
 			primDataUsed = 0;
 			sortPrimCount = 0;
 			flushPrimBufferReserved();
-			
+			usePerspectiveCorrection = Mobile.MCV3PerspectiveCorrection;
 			//Draw fb on screen (FreeJ2ME+ skips this, isn't needed since we have Graphics FB access)
 			//if (!MascotME.no2DInbetween) {
 			//	int prevClipX = boundGraphics.getClipX();
@@ -973,6 +975,15 @@ public class Graphics3D {
 		} else {
 			boolean useColorKey = (header & Figure.MAT_COLORKEY) != 0;
 
+			int z0 = 0, z1 = 0, z2 = 0;
+			if (usePerspectiveCorrection) {
+				int zData = polyData[sortEntry];
+				z0 = zData >>> 16;
+				z1 = zData & 0xffff;
+				z2 = polyData[sortEntry + 1];
+				sortEntry += 2;
+			}
+						
 			int data = polyData[sortEntry];
 			int au = (data >>> 16) << (Rasterizer.fp - 8);
 			int av = (data & 0x0000ffff) << (Rasterizer.fp - 8);
@@ -991,6 +1002,19 @@ public class Graphics3D {
 			if (tex.palette.length == 256) {
 				if (lighting) tex.generateShadedPalette();
 				else as = 0;
+			}
+
+			if (z0 > 0 && (z0 != z1 || z1 != z2) &&
+				Rasterizer.fillTrianglePerspective(frameBuffer, fbWidth,
+				clipX1, clipY1, clipX2, clipY2,
+				x0, y0, z0, x1, y1, z1, x2, y2, z2,
+				au, av, bu, bv, cu, cv,
+				tex, useColorKey,
+				lighting && !flatLighting, as, bs, cs,
+				aeu, aev, beu, bev, ceu, cev, sphereTex,
+				blendMode
+			)) {
+				return;
 			}
 
 			if (!lighting || flatLighting) {
@@ -2551,7 +2575,7 @@ public class Graphics3D {
 				6 + //Vertices xy * 3
 				(lighting ? 1 : 0) +
 				(envMapping ? (flatNormals ? 1 : 2) : 0) +
-				(texturing ? 3: 1)//Uvs or color;
+				(texturing ? (usePerspectiveCorrection ? 5 : 3) : 1) //(Z * 3 + UVs) or color
 				;
 	}
 	
@@ -2717,6 +2741,17 @@ public class Graphics3D {
 					primDataUsed += 2;
 				}
 			}
+		}
+
+		if (hasTex && usePerspectiveCorrection) {
+			if (projectionMode == PROJ_PERSPECTIVE) {
+				primData[primDataUsed    ] = (projVtx[v03 + 2] << 16) | (projVtx[v13 + 2] & 0xffff);
+				primData[primDataUsed + 1] = projVtx[v23 + 2];
+			} else {
+				primData[primDataUsed    ] = 0;
+				primData[primDataUsed + 1] = 0;
+			}
+			primDataUsed += 2;
 		}
 		
 		this.primDataUsed = primDataUsed;

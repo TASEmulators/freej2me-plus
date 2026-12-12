@@ -4282,4 +4282,373 @@ public class Rasterizer {
 			}
 		}
 	}
+
+	final static boolean fillTrianglePerspective(
+			int[] frameBuffer, int fbWidth,
+			int clipX1, int clipY1, int clipX2, int clipY2,
+			int ax, int ay, int az,
+			int bx, int by, int bz,
+			int cx, int cy, int cz,
+			int au, int av, int bu, int bv, int cu, int cv,
+			Texture tex, boolean useColorKey,
+			boolean smoothLight, int as, int bs, int cs,
+			int aeu, int aev, int beu, int bev, int ceu, int cev,
+			Texture envMap,
+			int blendMode) {
+		int t;
+		if (ay > by) {
+			t = ax; ax = bx; bx = t;
+			t = ay; ay = by; by = t;
+			t = az; az = bz; bz = t;
+			t = au; au = bu; bu = t;
+			t = av; av = bv; bv = t;
+			if (smoothLight) { t = as; as = bs; bs = t; }
+			if (envMap != null) { t = aeu; aeu = beu; beu = t; t = aev; aev = bev; bev = t; }
+		}
+		if (by > cy) {
+			t = bx; bx = cx; cx = t;
+			t = by; by = cy; cy = t;
+			t = bz; bz = cz; cz = t;
+			t = bu; bu = cu; cu = t;
+			t = bv; bv = cv; cv = t;
+			if (smoothLight) { t = bs; bs = cs; cs = t; }
+			if (envMap != null) { t = beu; beu = ceu; ceu = t; t = bev; bev = cev; cev = t; }
+		}
+		if (ay > by) {
+			t = ax; ax = bx; bx = t;
+			t = ay; ay = by; by = t;
+			t = az; az = bz; bz = t;
+			t = au; au = bu; bu = t;
+			t = av; av = bv; bv = t;
+			if (smoothLight) { t = as; as = bs; bs = t; }
+			if (envMap != null) { t = aeu; aeu = beu; beu = t; t = aev; aev = bev; bev = t; }
+		}
+
+		if (cy == ay || cy <= clipY1 || ay >= clipY2) return true;
+
+		final long denom = (long) (bx - cx) * (ay - cy) - (long) (ax - cx) * (by - cy);
+		if (denom == 0) return false;
+
+		final int minU = au < bu ? (au < cu ? au : cu) : (bu < cu ? bu : cu);
+		final int maxU = au > bu ? (au > cu ? au : cu) : (bu > cu ? bu : cu);
+		final int minV = av < bv ? (av < cv ? av : cv) : (bv < cv ? bv : cv);
+		final int maxV = av > bv ? (av > cv ? av : cv) : (bv > cv ? bv : cv);
+
+		final double invDenom = 1.0 / (double) denom;
+		final double dyAC = ay - cy, dyBC = by - cy;
+		final double dxBC = bx - cx, dxAC = ax - cx;
+
+		final double aw = 1.0 / (double) az, bw = 1.0 / (double) bz, cw = 1.0 / (double) cz;
+		final double auz = au * aw, buz = bu * bw, cuz = cu * cw;
+		final double avz = av * aw, bvz = bv * bw, cvz = cv * cw;
+
+		final double dw_dx  = ((bw - cw)   * dyAC - (aw - cw)   * dyBC) * invDenom;
+		final double dw_dy  = ((aw - cw)   * dxBC - (bw - cw)   * dxAC) * invDenom;
+		final double duz_dx = ((buz - cuz) * dyAC - (auz - cuz) * dyBC) * invDenom;
+		final double duz_dy = ((auz - cuz) * dxBC - (buz - cuz) * dxAC) * invDenom;
+		final double dvz_dx = ((bvz - cvz) * dyAC - (avz - cvz) * dyBC) * invDenom;
+		final double dvz_dy = ((avz - cvz) * dxBC - (bvz - cvz) * dxAC) * invDenom;
+
+		final double dw_dx8  = dw_dx * 8.0;
+		final double duz_dx8 = duz_dx * 8.0;
+		final double dvz_dx8 = dvz_dx * 8.0;
+
+		double dsz_dx = 0.0, dsz_dy = 0.0, dsz_dx8 = 0.0, asz = 0.0;
+		int minS = as, maxS = as;
+		if (smoothLight) {
+			asz = as * aw;
+			final double bsz = bs * bw, csz = cs * cw;
+			dsz_dx = ((bsz - csz) * dyAC - (asz - csz) * dyBC) * invDenom;
+			dsz_dy = ((asz - csz) * dxBC - (bsz - csz) * dxAC) * invDenom;
+			dsz_dx8 = dsz_dx * 8.0;
+			minS = as < bs ? (as < cs ? as : cs) : (bs < cs ? bs : cs);
+			maxS = as > bs ? (as > cs ? as : cs) : (bs > cs ? bs : cs);
+			if (minS < 0) minS = 0;
+			if (maxS > (31 << fp)) maxS = (31 << fp);
+		}
+
+		final boolean hasEnv = (envMap != null);
+		double deuz_dx = 0.0, deuz_dy = 0.0, deuz_dx8 = 0.0, aeuz = 0.0;
+		double devz_dx = 0.0, devz_dy = 0.0, devz_dx8 = 0.0, aevz = 0.0;
+		int minEU = 0, maxEU = 0, minEV = 0, maxEV = 0;
+		int[] envTexBitmap = null;
+		int envTexWBit = 0, envTexWMask = 0, envTexLenMask = 0;
+		if (hasEnv) {
+			aeuz = aeu * aw; aevz = aev * aw;
+			final double beuz = beu * bw, ceuz = ceu * cw;
+			final double bevz = bev * bw, cevz = cev * cw;
+			deuz_dx = ((beuz - ceuz) * dyAC - (aeuz - ceuz) * dyBC) * invDenom;
+			deuz_dy = ((aeuz - ceuz) * dxBC - (beuz - ceuz) * dxAC) * invDenom;
+			devz_dx = ((bevz - cevz) * dyAC - (aevz - cevz) * dyBC) * invDenom;
+			devz_dy = ((aevz - cevz) * dxBC - (bevz - cevz) * dxAC) * invDenom;
+			deuz_dx8 = deuz_dx * 8.0;
+			devz_dx8 = devz_dx * 8.0;
+			minEU = aeu < beu ? (aeu < ceu ? aeu : ceu) : (beu < ceu ? beu : ceu);
+			maxEU = aeu > beu ? (aeu > ceu ? aeu : ceu) : (beu > ceu ? beu : ceu);
+			minEV = aev < bev ? (aev < cev ? aev : cev) : (bev < cev ? bev : cev);
+			maxEV = aev > bev ? (aev > cev ? aev : cev) : (bev > cev ? bev : cev);
+			envTexBitmap = envMap.envmapData;
+			envTexWBit = envMap.widthBit;
+			envTexWMask = (1 << envTexWBit) - 1;
+			envTexLenMask = envTexBitmap.length - 1;
+		}
+
+		final byte[] texBitmap = tex.bitmapData;
+		final int texWBit = tex.widthBit;
+		final int texWMask = (1 << texWBit) - 1;
+		final int texLenMask = texBitmap.length - 1;
+
+		final boolean fastReplace = !smoothLight && !hasEnv && blendMode == 0 && !useColorKey
+				&& (((as >> fp) == 31 && tex.palette.length > 256) || (as == 0 && tex.palette.length == 256));
+		final int[] texPal = fastReplace ? tex.origPalette : tex.palette;
+		final int flatShadeOffset = (as >> shadeFpShift) & 0x1f00;
+		int colorKeyIdx = useColorKey ? 0 : 256;
+		if ((blendMode == 2 || blendMode == 3) && !hasEnv && tex.firstColorIsBlack) colorKeyIdx = 0;
+
+		final int dx_start = ((cx - ax) << fp) / (cy - ay);
+		int dx_end = (by != ay) ? (((bx - ax) << fp) / (by - ay)) : 0;
+
+		int x_start = ax << fp;
+		int x_end = x_start;
+		int y_start = ay;
+		int y_end = by;
+
+		for (int half = 0; half < 2; half++) {
+			if (y_end > y_start && y_end > clipY1) {
+				int xs = x_start;
+				int xe = x_end;
+				int ys = y_start;
+
+				if (ys < clipY1) {
+					int skip = clipY1 - ys;
+					xs += dx_start * skip;
+					xe += dx_end * skip;
+					ys = clipY1;
+				}
+
+				int xLeft, dxLeft, xRight, dxRight;
+				if (xs < xe || (xs == xe && dx_start < dx_end)) {
+					xLeft = xs; dxLeft = dx_start;
+					xRight = xe; dxRight = dx_end;
+				} else {
+					xLeft = xe; dxLeft = dx_end;
+					xRight = xs; dxRight = dx_start;
+				}
+
+				final int ye = y_end < clipY2 ? y_end : clipY2;
+				int rowOffset = ys * fbWidth;
+
+				for (int y = ys; y < ye; y++, rowOffset += fbWidth, xLeft += dxLeft, xRight += dxRight) {
+					int px1 = xLeft >> fp;
+					int px2 = xRight >> fp;
+					if (px1 < clipX1) px1 = clipX1;
+					if (px2 > clipX2) px2 = clipX2;
+					if (px1 >= px2) continue;
+
+					final double dy = (double) (y - ay);
+					final double dx = (double) (px1 - ax);
+
+					double w0  = aw  + dx * dw_dx  + dy * dw_dy;
+					double uz0 = auz + dx * duz_dx + dy * duz_dy;
+					double vz0 = avz + dx * dvz_dx + dy * dvz_dy;
+
+					double invW = w0 > 1e-9 ? (1.0 / w0) : 1e9;
+					int u0 = (int) (uz0 * invW);
+					int v0 = (int) (vz0 * invW);
+					if (u0 < minU) u0 = minU; else if (u0 > maxU) u0 = maxU;
+					if (v0 < minV) v0 = minV; else if (v0 > maxV) v0 = maxV;
+
+					int fbIdx = rowOffset + px1;
+					int count = px2 - px1;
+
+					if (fastReplace) {
+						while (count >= 8) {
+							w0  += dw_dx8;
+							uz0 += duz_dx8;
+							vz0 += dvz_dx8;
+							invW = w0 > 1e-9 ? (1.0 / w0) : 1e9;
+							int u1 = (int) (uz0 * invW);
+							int v1 = (int) (vz0 * invW);
+							if (u1 < minU) u1 = minU; else if (u1 > maxU) u1 = maxU;
+							if (v1 < minV) v1 = minV; else if (v1 > maxV) v1 = maxV;
+
+							int u = u0, v = v0;
+							final int du = (u1 - u0) >> 3;
+							final int dv = (v1 - v0) >> 3;
+
+							frameBuffer[fbIdx    ] = texPal[texBitmap[(((v >> fp) << texWBit) | ((u >> fp) & texWMask)) & texLenMask] & 0xFF]; u += du; v += dv;
+							frameBuffer[fbIdx + 1] = texPal[texBitmap[(((v >> fp) << texWBit) | ((u >> fp) & texWMask)) & texLenMask] & 0xFF]; u += du; v += dv;
+							frameBuffer[fbIdx + 2] = texPal[texBitmap[(((v >> fp) << texWBit) | ((u >> fp) & texWMask)) & texLenMask] & 0xFF]; u += du; v += dv;
+							frameBuffer[fbIdx + 3] = texPal[texBitmap[(((v >> fp) << texWBit) | ((u >> fp) & texWMask)) & texLenMask] & 0xFF]; u += du; v += dv;
+							frameBuffer[fbIdx + 4] = texPal[texBitmap[(((v >> fp) << texWBit) | ((u >> fp) & texWMask)) & texLenMask] & 0xFF]; u += du; v += dv;
+							frameBuffer[fbIdx + 5] = texPal[texBitmap[(((v >> fp) << texWBit) | ((u >> fp) & texWMask)) & texLenMask] & 0xFF]; u += du; v += dv;
+							frameBuffer[fbIdx + 6] = texPal[texBitmap[(((v >> fp) << texWBit) | ((u >> fp) & texWMask)) & texLenMask] & 0xFF]; u += du; v += dv;
+							frameBuffer[fbIdx + 7] = texPal[texBitmap[(((v >> fp) << texWBit) | ((u >> fp) & texWMask)) & texLenMask] & 0xFF];
+
+							u0 = u1;
+							v0 = v1;
+							fbIdx += 8;
+							count -= 8;
+						}
+						if (count > 0) {
+							int du = 0, dv = 0;
+							if (count > 1) {
+								w0  += count * dw_dx;
+								uz0 += count * duz_dx;
+								vz0 += count * dvz_dx;
+								invW = w0 > 1e-9 ? (1.0 / w0) : 1e9;
+								int u1 = (int) (uz0 * invW);
+								int v1 = (int) (vz0 * invW);
+								if (u1 < minU) u1 = minU; else if (u1 > maxU) u1 = maxU;
+								if (v1 < minV) v1 = minV; else if (v1 > maxV) v1 = maxV;
+								du = (u1 - u0) / count;
+								dv = (v1 - v0) / count;
+							}
+							int u = u0, v = v0;
+							for (; count > 0; count--, fbIdx++, u += du, v += dv) {
+								frameBuffer[fbIdx] = texPal[texBitmap[(((v >> fp) << texWBit) | ((u >> fp) & texWMask)) & texLenMask] & 0xFF];
+							}
+						}
+					} else {
+						double sz0 = smoothLight ? (asz + dx * dsz_dx + dy * dsz_dy) : 0.0;
+						int s0 = 0;
+						if (smoothLight) {
+							s0 = (int) (sz0 * invW);
+							if (s0 < minS) s0 = minS; else if (s0 > maxS) s0 = maxS;
+						}
+						double euz0 = hasEnv ? (aeuz + dx * deuz_dx + dy * deuz_dy) : 0.0;
+						double evz0 = hasEnv ? (aevz + dx * devz_dx + dy * devz_dy) : 0.0;
+						int eu0 = 0, ev0 = 0;
+						if (hasEnv) {
+							eu0 = (int) (euz0 * invW);
+							ev0 = (int) (evz0 * invW);
+							if (eu0 < minEU) eu0 = minEU; else if (eu0 > maxEU) eu0 = maxEU;
+							if (ev0 < minEV) ev0 = minEV; else if (ev0 > maxEV) ev0 = maxEV;
+						}
+
+						// Perspective correction matches M3G's "High" setting: 8-pixel-wide spans.
+						// Remains fast, and also retains MCV3's PS1-esque look.
+						while (count > 0) {
+							final int span = count >= 8 ? 8 : count;
+							int u1 = u0, v1 = v0, du = 0, dv = 0;
+							int s1 = s0, ds = 0;
+							int eu1 = eu0, ev1 = ev0, deu = 0, dev = 0;
+							if (span == 8) {
+								w0  += dw_dx8;
+								uz0 += duz_dx8;
+								vz0 += dvz_dx8;
+								invW = w0 > 1e-9 ? (1.0 / w0) : 1e9;
+								u1 = (int) (uz0 * invW);
+								v1 = (int) (vz0 * invW);
+								if (u1 < minU) u1 = minU; else if (u1 > maxU) u1 = maxU;
+								if (v1 < minV) v1 = minV; else if (v1 > maxV) v1 = maxV;
+								du = (u1 - u0) >> 3;
+								dv = (v1 - v0) >> 3;
+								if (smoothLight) {
+									sz0 += dsz_dx8;
+									s1 = (int) (sz0 * invW);
+									if (s1 < minS) s1 = minS; else if (s1 > maxS) s1 = maxS;
+									ds = (s1 - s0) >> 3;
+								}
+								if (hasEnv) {
+									euz0 += deuz_dx8;
+									evz0 += devz_dx8;
+									eu1 = (int) (euz0 * invW);
+									ev1 = (int) (evz0 * invW);
+									if (eu1 < minEU) eu1 = minEU; else if (eu1 > maxEU) eu1 = maxEU;
+									if (ev1 < minEV) ev1 = minEV; else if (ev1 > maxEV) ev1 = maxEV;
+									deu = (eu1 - eu0) >> 3;
+									dev = (ev1 - ev0) >> 3;
+								}
+							} else if (span > 1) {
+								w0  += span * dw_dx;
+								uz0 += span * duz_dx;
+								vz0 += span * dvz_dx;
+								invW = w0 > 1e-9 ? (1.0 / w0) : 1e9;
+								u1 = (int) (uz0 * invW);
+								v1 = (int) (vz0 * invW);
+								if (u1 < minU) u1 = minU; else if (u1 > maxU) u1 = maxU;
+								if (v1 < minV) v1 = minV; else if (v1 > maxV) v1 = maxV;
+								du = (u1 - u0) / span;
+								dv = (v1 - v0) / span;
+								if (smoothLight) {
+									sz0 += span * dsz_dx;
+									s1 = (int) (sz0 * invW);
+									if (s1 < minS) s1 = minS; else if (s1 > maxS) s1 = maxS;
+									ds = (s1 - s0) / span;
+								}
+								if (hasEnv) {
+									euz0 += span * deuz_dx;
+									evz0 += span * devz_dx;
+									eu1 = (int) (euz0 * invW);
+									ev1 = (int) (evz0 * invW);
+									if (eu1 < minEU) eu1 = minEU; else if (eu1 > maxEU) eu1 = maxEU;
+									if (ev1 < minEV) ev1 = minEV; else if (ev1 > maxEV) ev1 = maxEV;
+									deu = (eu1 - eu0) / span;
+									dev = (ev1 - ev0) / span;
+								}
+							}
+
+							int u = u0, v = v0, s = s0, eu = eu0, ev = ev0;
+							for (int k = 0; k < span; k++, fbIdx++, u += du, v += dv, s += ds, eu += deu, ev += dev) {
+								int color = texBitmap[(((v >> fp) << texWBit) | ((u >> fp) & texWMask)) & texLenMask];
+								if (color != colorKeyIdx) {
+									int shadeBits = smoothLight ? ((s >> shadeFpShift) & 0x1f00) : flatShadeOffset;
+									color = texPal[shadeBits | (color & 0xFF)];
+
+									if (hasEnv) {
+										int envPx = envTexBitmap[(((ev >> fp) << envTexWBit) | ((eu >> fp) & envTexWMask)) & envTexLenMask];
+										if (envPx != 0) {
+											int tmp = (((color + envPx - ((color ^ envPx) & 0x01010101)) >> 8) & 0x010101) * 0xff;
+											color = 0xff000000 | (color + envPx - tmp) | tmp;
+										}
+									}
+
+									switch (blendMode) {
+										default:
+											frameBuffer[fbIdx] = color;
+											break;
+										case 1: {
+											int dst = frameBuffer[fbIdx];
+											frameBuffer[fbIdx] = 0xff000000 | ((dst & color) + (((dst ^ color) >> 1) & 0x7F7F7F));
+											break;
+										}
+										case 2: {
+											int dst = frameBuffer[fbIdx];
+											int tmp = (((dst + color - ((dst ^ color) & 0x01010101)) >> 8) & 0x010101) * 0xff;
+											frameBuffer[fbIdx] = 0xff000000 | (dst + color - tmp) | tmp;
+											break;
+										}
+										case 3: {
+											int dst = frameBuffer[fbIdx];
+											int tmp = (((~dst + color - ((~dst ^ color) & 0x01010101)) >> 8) & 0x010101) * 0xff;
+											frameBuffer[fbIdx] = 0xff000000 | ((dst | tmp) - (color | tmp));
+											break;
+										}
+									}
+								}
+							}
+
+							u0 = u1;
+							v0 = v1;
+							s0 = s1;
+							eu0 = eu1;
+							ev0 = ev1;
+							count -= span;
+						}
+					}
+				}
+			}
+
+			if (half == 1 || by >= clipY2 || cy == by) break;
+
+			x_start = (ax << fp) + dx_start * (by - ay);
+			x_end = bx << fp;
+			dx_end = ((cx - bx) << fp) / (cy - by);
+			y_start = by;
+			y_end = cy;
+		}
+
+		return true;
+	}
 }

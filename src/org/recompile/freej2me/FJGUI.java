@@ -158,6 +158,9 @@ public final class FJGUI
 	/* Log Level submenu */
 	final JMenu logLevel = new JMenu("Log Level");
 
+	/* Main MascotCapsuleV3 submenu */
+	final JMenu MCV3Settings = new JMenu("MascotCapsuleV3 Settings");
+	
 	/* Main M3G submenu */
 	final JMenu M3GSettings = new JMenu("M3G Settings");
 
@@ -419,8 +422,11 @@ public final class FJGUI
 	// Speedhacks
 	final JCheckBoxMenuItem noAlphaOnBlankImages = new JCheckBoxMenuItem("No alpha on blank images", false);
 	final JCheckBoxMenuItem noPCMUpsampling = new JCheckBoxMenuItem("Disable PCM Upsampling", false);
-	final JCheckBoxMenuItem MCV3HalfRes = new JCheckBoxMenuItem("Render MascotCapsuleV3 at Half Res", false);
-	final JCheckBoxMenuItem MCV3NoLighting = new JCheckBoxMenuItem("Disable MascotCapsuleV3's lighting", false);
+
+	// MascotCapsuleV3 JMenu
+	final JCheckBoxMenuItem MCV3HalfRes = new JCheckBoxMenuItem("Halve Resolution", false);
+	final JCheckBoxMenuItem MCV3NoLighting = new JCheckBoxMenuItem("Disable lighting", false);
+	final JCheckBoxMenuItem MCV3PerspectiveCorrection = new JCheckBoxMenuItem("Enable Perspective Correction", true);
 
 	// M3G JMenu
 	final JCheckBoxMenuItem M3GHalfRes = new JCheckBoxMenuItem("Halve Resolution", false);
@@ -1080,8 +1086,9 @@ public final class FJGUI
 		setToggle(noPCMUpsampling, "spdhacknopcmupsample", false);
 		setToggle(M3GHalfRes, "spdhackm3ghalfres", false);
 		setToggle(M3GDisableFog, "m3gdisablefog", false);
-		setToggle(MCV3HalfRes, "spdhackmcv3halfres", true);
+		setToggle(MCV3HalfRes, "spdhackmcv3halfres", false);
 		setToggle(MCV3NoLighting, "spdhackmcv3nolighting", true);
+		setToggle(MCV3PerspectiveCorrection, "mcv3perspcorrmode", false);
 		setToggle(fantasyZoneFix, "compatfantasyzonefix", true);
 		setToggle(transToOriginOnReset, "compattranstooriginonreset", false);
 		setToggle(immediateRepaints, "compatimmediaterepaints", true);
@@ -1091,7 +1098,7 @@ public final class FJGUI
 		setToggle(siemensFriendlyDrawing, "compatsiemensfriendlydrawing", true);
 		setToggle(ignoreVolumeChanges, "compatignorevolumechanges", false);
 		setToggle(MCV3HorFovFix, "compatmcv3horizfovfix", false);
-		setToggle(nightbikefix, "compatNightBikeFix", false);
+		setToggle(nightbikefix, "compatNightBikeFix", true);
 		setToggle(makeFieldsVolatile, "compatMakeFieldsVolatile", true);
 		setToggle(unsyncMethods, "compatUnsyncMethods", true);
 
@@ -1274,8 +1281,13 @@ public final class FJGUI
 		optionMenu.add(fpsCap);
 		optionMenu.add(unlockFPSHack);
 		optionMenu.add(fontOffset);
+		optionMenu.add(MCV3Settings);
 		optionMenu.add(M3GSettings);
 		optionMenu.add(speedHackMenu);
+
+		MCV3Settings.add(MCV3HalfRes);
+		MCV3Settings.add(MCV3NoLighting);
+		MCV3Settings.add(MCV3PerspectiveCorrection);
 
 		for(int i = 0; i < m3gAntiAliasValues.length; i++) { m3gAAMenu.add(m3gAntiAliasValues[i]); }
 		M3GSettings.add(m3gAAMenu);
@@ -1337,8 +1349,6 @@ public final class FJGUI
 
 		speedHackMenu.add(noAlphaOnBlankImages);
 		speedHackMenu.add(noPCMUpsampling);
-		speedHackMenu.add(MCV3HalfRes);
-		speedHackMenu.add(MCV3NoLighting);
 
 		// add all menus to menubar
 		menuBar.add(fileMenu);
@@ -1537,6 +1547,7 @@ public final class FJGUI
 		updateToggle(noPCMUpsampling, "spdhacknopcmupsample");
 		updateToggle(MCV3HalfRes, "spdhackmcv3halfres");
 		updateToggle(MCV3NoLighting, "spdhackmcv3nolighting");
+		updateToggle(MCV3PerspectiveCorrection, "mcv3perspcorrmode");
 		updateToggle(fantasyZoneFix, "compatfantasyzonefix");
 		updateToggle(transToOriginOnReset, "compattranstooriginonreset");
 		updateToggle(immediateRepaints, "compatimmediaterepaints");

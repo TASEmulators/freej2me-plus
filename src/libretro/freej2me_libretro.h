@@ -223,6 +223,11 @@ struct retro_core_option_v2_category option_categories[] =
 		"Settings that govern FreeJ2ME's M3G rendering speed and quality."
 	},
 	{
+		"mcv3_settings",
+		"MascotCapsuleV3 Renderer Settings",
+		"Settings that govern FreeJ2ME's MascotCapsuleV3 rendering speed and quality."
+	},
+	{
 		"compat_settings",
 		"Compatibility Settings",
 		"Options that help some specific games run, but that may break others."
@@ -815,11 +820,11 @@ struct retro_core_option_v2_definition core_options[] =
 	},
 	{
 		"freej2me_spdhackmcv3halfres",
-		"Speed Hacks > Render MascotCapsuleV3 at Half Resolution",
+		"MascotCapsuleV3 Renderer Settings > Render MascotCapsuleV3 at Half Resolution",
 		"Render MascotCapsuleV3 at Half Resolution",
-		"FreeJ2ME-Plus also uses a software renderer for MascotCapsuleV3 (courtesy of Roman Lahin, @rmn20), which can be intensive in more complex applications and higher phone resolutions. Use this if your cpu cannot keep up with full resolution rendering.",
-		"FreeJ2ME-Plus also uses a software renderer for MascotCapsuleV3 (courtesy of Roman Lahin, @rmn20), which can be intensive in more complex applications and higher phone resolutions. Use this if your cpu cannot keep up with full resolution rendering.",
-		"speed_hacks",
+		"FreeJ2ME-Plus uses a software renderer for MascotCapsuleV3, which can be intensive in more complex applications and higher phone resolutions. Use this if your cpu cannot keep up with full resolution rendering.",
+		"FreeJ2ME-Plus uses a software renderer for MascotCapsuleV3, which can be intensive in more complex applications and higher phone resolutions. Use this if your cpu cannot keep up with full resolution rendering.",
+		"mcv3_settings",
 		{
 			{ "on",  "Enabled"            },
 			{ "off", "Disabled (Default)" },
@@ -829,17 +834,31 @@ struct retro_core_option_v2_definition core_options[] =
 	},
 	{
 		"freej2me_spdhackmcv3nolight",
-		"Speed Hacks > Disable MascotCapsuleV3 lighting",
+		"MascotCapsuleV3 Renderer Settings > Disable MascotCapsuleV3 lighting",
 		"Disable MascotCapsuleV3 lighting",
 		"FreeJ2ME-Plus allows disabling all lighting operations on its MCV3 renderer. Helps games that use complex lighting setups, otherwise, doesn't have much of a performance impact.",
 		"FreeJ2ME-Plus allows disabling all lighting operations on its MCV3 renderer. Helps games that use complex lighting setups, otherwise, doesn't have much of a performance impact.",
-		"speed_hacks",
+		"mcv3_settings",
 		{
 			{ "on",  "Enabled"            },
 			{ "off", "Disabled (Default)" },
 			{ NULL, NULL },
 		},
 		"off"
+	},
+	{
+		"freej2me_mcv3perspcorr",
+		"MascotCapsuleV3 Renderer Settings > Enable Perspective Correction",
+		"Enable Perspective Correction",
+		"MascotCapsuleV3 usually doesn't need Perspective Correction, but some applications benefit a lot from it and thus is enabled by default. It costs some performance so if you need extra performance, disable it.",
+		"MascotCapsuleV3 usually doesn't need Perspective Correction, but some applications benefit a lot from it and thus is enabled by default. It costs some performance so if you need extra performance, disable it.",
+		"mcv3_settings",
+		{
+			{ "on",  "Enabled (Default)"  },
+			{ "off", "Disabled" },
+			{ NULL, NULL },
+		},
+		"on"
 	},
 	{
 		"freej2me_spdhackfpsunlock",
@@ -1574,7 +1593,7 @@ struct retro_core_option_definition core_options_v1 [] =
 	{
 		"freej2me_spdhackmcv3halfres",
 		"Render MascotCapsuleV3 at Half Resolution",
-		"FreeJ2ME-Plus also uses a software renderer for MascotCapsuleV3 (courtesy of Roman Lahin, @rmn20), which can be intensive in more complex applications and higher phone resolutions. Use this if your cpu cannot keep up with full resolution rendering.",
+		"FreeJ2ME-Plus uses a software renderer for MascotCapsuleV3, which can be intensive in more complex applications and higher phone resolutions. Use this if your cpu cannot keep up with full resolution rendering.",
 		{
 			{ "on",  "Enabled"            },
 			{ "off", "Disabled (Default)" },
@@ -1592,6 +1611,17 @@ struct retro_core_option_definition core_options_v1 [] =
 			{ NULL, NULL },
 		},
 		"off"
+	},
+	{
+		"freej2me_mcv3perspcorr",
+		"Enable Perspective Correction",
+		"MascotCapsuleV3 usually doesn't need Perspective Correction, but some applications benefit a lot from it and thus is enabled by default. It costs some performance so if you need extra performance, disable it.",
+		{
+			{ "on",  "Enabled (Default)"  },
+			{ "off", "Disabled" },
+			{ NULL, NULL },
+		},
+		"on"
 	},
 	{
 		"freej2me_spdhackfpsunlock",
@@ -1926,6 +1956,10 @@ static const struct retro_variable vars[] =
 	{ /* Disable MascotCapsuleV3 lighting */
 		"freej2me_spdhackmcv3nolight",
 		"Disable MascotCapsuleV3 lighting(SpeedHack); off|on",
+	},
+	{ /* Enable MascotCapsuleV3 Perspective Correction */
+		"freej2me_mcv3perspcorr",
+		"Enable MascotCapsuleV3 Perspective Correction; on|off"
 	},
 	{ /* Framerate Unlock Hack */
 		"freej2me_spdhackfpsunlock",

@@ -179,6 +179,8 @@ int dumpAudioStreams;
 int dumpGraphicsData;
 int deleteTemporaryKJXFiles;
 int loggingLevel;
+
+/* M3G settings */
 int m3gUntextured;
 int m3gWireframe;
 int M3GAntiAliasMode = 1;
@@ -189,6 +191,7 @@ int M3GPerspCorrFact = 7;
 int M3GMipmapMode = 1;
 int M3GDisableFog = 0; // Boolean
 int spdHackM3GHalfRes = 0; // Boolean
+
 int mcv3Heap;
 int mcv3TimeStats;
 int dojaVersion = 200;
@@ -200,11 +203,14 @@ unsigned int pointerInnerColor   = 0x000000;
 unsigned int pointerOutlineColor = 0xFFFFFF;
 unsigned int pointerClickedColor = 0xFFFF00;
 
+/* MascotCapsuleV3 settings */
+unsigned int MCV3PerspCorrMode = 0; // Boolean
+unsigned int spdHackMCV3HalfRes = 0; // Boolean
+unsigned int spdHackMCV3NoLight = 0; // Boolean
+
 /* Speed Hack section */
 unsigned int spdHackNoAlpha = 0; // Boolean
 unsigned int spdFrameRateUnlock = 0; // Boolean
-unsigned int spdHackMCV3HalfRes = 0; // Boolean
-unsigned int spdHackMCV3NoLight = 0; // Boolean
 unsigned int spdHackNoPCMUpsampling = 0; // Boolean
 
 /* Compatibility Settings section */
@@ -654,6 +660,13 @@ static void check_variables()
 		else if (!strcmp(var.value, "on"))   { spdHackMCV3NoLight = 1; }
 	}
 
+	var.key = "freej2me_mcv3perspcorr";
+	if (Environ(RETRO_ENVIRONMENT_GET_VARIABLE, &var) && var.value)
+	{
+		if (!strcmp(var.value, "off"))       { MCV3PerspCorrMode = 0; }
+		else if (!strcmp(var.value, "on"))   { MCV3PerspCorrMode = 1; }
+	}
+
 	var.key = "freej2me_spdhackfpsunlock";
 	if (Environ(RETRO_ENVIRONMENT_GET_VARIABLE, &var) && var.value)
 	{
@@ -785,12 +798,12 @@ static void check_variables()
 	/* Prepare a string to pass those core options to the Java app */
 	options_update = malloc(sizeof(char) * PIPE_MAX_LEN);
 
-	snprintf(options_update, PIPE_MAX_LEN, "FJ2ME_LR_OPTS:|%lux%lu|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d", screenRes[0], screenRes[1],
+	snprintf(options_update, PIPE_MAX_LEN, "FJ2ME_LR_OPTS:|%lux%lu|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d", screenRes[0], screenRes[1],
 		rotateScreen, phoneType, gameFPS, soundEnabled, customMidi, dumpAudioStreams, loggingLevel, spdHackNoAlpha, backlightColor, compatFantasyZoneFix,
 		compatTransToOriginOnGFXReset, customFont, fontOffset, dumpGraphicsData, deleteTemporaryKJXFiles, m3gUntextured, m3gWireframe, spdFrameRateUnlock, compatImmediateRepaintCalls,
 		compatOverridePlatCheck, compatSiemensFriendlyDraw, spdHackM3GHalfRes, dojaVersion, compatIgnoreVolumeChanges, spdHackMCV3HalfRes, spdHackMCV3NoLight, compatMCV3HorFovFix, mcv3Heap,
 		mcv3TimeStats,M3GAntiAliasMode, M3GBilinearMode, M3GDitheringMode, M3GPerspCorrMode, M3GPerspCorrFact, M3GMipmapMode, M3GDisableFog, compatRepaintOnSetCurrent,compatNightBikeFix, compatNoTranslateDrawRGB,
-		numSynths, spdHackNoPCMUpsampling, compatMakeFieldsVolatile, compatUnsyncMethods);
+		numSynths, spdHackNoPCMUpsampling, compatMakeFieldsVolatile, compatUnsyncMethods, MCV3PerspCorrMode);
 	
 	optstrlen = strlen(options_update);
 
