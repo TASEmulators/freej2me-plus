@@ -3103,4 +3103,16 @@ public class Graphics3D {
 			envUVs = bckEnvUVs;
 		}
 	}
+
+	// Updates the internal clip region to match the current PlatformGraphics clip.
+	// Called by PlatformGraphics when setClip/clipRect is invoked, to keep the
+	// 3D renderer's clip in sync with the 2D graphics context. This is needed
+	// because MCV3 vendor packages have Graphics3D as an interface that gets
+	// implemented by the Graphics context
+	public final void syncClip(int clipX, int clipY, int clipW, int clipH)
+	{
+		// Not bound yet, clip will be captured when bound
+		if (boundGraphics == null) return;
+		setClip(clipX, clipY, clipW, clipH);
+	}
 }

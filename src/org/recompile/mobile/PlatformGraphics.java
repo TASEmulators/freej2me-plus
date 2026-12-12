@@ -1283,6 +1283,9 @@ public abstract class PlatformGraphics implements DirectGraphics,
 		clipY = y;
 		clipWidth = width;
 		clipHeight = height;
+
+		// Update bound MascotCapsuleV3 renderer's clip as well.
+		if(mcv3gc != null) { mcv3gc.syncClip(x, y, width, height); }
 	}
 
 	public void clipRect(int x, int y, int width, int height)
@@ -1299,6 +1302,9 @@ public abstract class PlatformGraphics implements DirectGraphics,
 		clipHeight = Math.min(clipY + clipHeight, y + height) - newY;
 		clipX = newX;
 		clipY = newY;
+
+		// Update bound MascotCapsuleV3 renderer's clip as well.
+		if(mcv3gc != null) { mcv3gc.syncClip(x, y, width, height); }
 	}
 
 	public int getTranslateX() { return translateX; }
