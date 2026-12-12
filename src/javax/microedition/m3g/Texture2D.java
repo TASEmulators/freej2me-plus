@@ -39,10 +39,9 @@ public class Texture2D extends Transformable
 	private int wraps;
 	private int wrapt;
 
-	private boolean isNPOT;
-
 	Image2D texImage;
 	Image2D[] mipmaps;
+	float[] mipScales;
 
 	public Texture2D(Image2D image)
 	{
@@ -52,7 +51,6 @@ public class Texture2D extends Transformable
 		this.imageFilter = FILTER_NEAREST;
 		this.blending = FUNC_MODULATE;
 		this.blendColor = 0x00000000;
-		this.isNPOT = false;
 		this.setImage(image);
 	}
 
@@ -143,18 +141,20 @@ public class Texture2D extends Transformable
 			image.getHeight() > Graphics3D.MAX_TEXTURE_DIMENSION)
 			{ throw new java.lang.IllegalArgumentException("Invalid texture size"); }
 
-		if(!isPowerOfTwo(image.getWidth()) || !isPowerOfTwo(image.getHeight()))
+		if (!image.isPOT)
 		{
 			Mobile.log(Mobile.LOG_WARNING, Graphics3D.class.getPackage().getName() + "." + Graphics3D.class.getSimpleName() + ": " + "Texture (" + image.getWidth() + "," + image.getHeight() + ") is NPOT! Might cause render issues.");
-			this.isNPOT = true;
 		}
 
 		removeReference(this.texImage);
 		this.texImage = image;
 		addReference(this.texImage);
 
-		// Generate mipmaps for textures
-		generateMipmaps();
+		// Most of the time apps use BASE_LEVEL, so it makes sense to only
+		// allocate and track mipmaps if really needed.
+		mipmaps = null;
+		mipScales = null;
+		if (image.isMutable()) { generateMipmaps(); }
 	}
 
 	public void setWrapping(int wrapS, int wrapT)
@@ -166,8 +166,6 @@ public class Texture2D extends Transformable
 		this.wraps = wrapS;
 		this.wrapt = wrapT;
 	}
-
-	private static final boolean isPowerOfTwo(int value) { return value > 0 && ((value & (value-1)) == 0); }
 
 	@Override
 	void updateProperty(int property, float[] value)
@@ -199,83 +197,72 @@ public class Texture2D extends Transformable
 
 	// We make some texture coord optimizations in Graphics3D, NPOT
 	// breaks them so we must check whether this texture is NPOT.
-	final boolean isNPOT() { return this.isNPOT; }
+	final boolean isNPOT() { return !texImage.isPOT; }
 
 	// Generates all mipmaps from the image set to this Texture2D.
-	private final void generateMipmaps()
+	final void generateMipmaps()
 	{
-		if (texImage == null) return;
+		if (mipmaps != null) { return; }
+		final int size = Math.max(texImage.width, texImage.height);
+		final Image2D[] levels = new Image2D[32 - Integer.numberOfLeadingZeros(size)];
+		levels[0] = texImage;
+		
+		for (int i = 1; i < levels.length; i++) { levels[i] = createDownsampledLevel(levels[i - 1]); }
 
-		int w = texImage.getWidth();
-		int h = texImage.getHeight();
-
-		// Mipmaps will go all the way down to 1x1
-		int numLevels = 1 + (int)(Math.log(Math.max(w, h)) / Math.log(2));
-		mipmaps = new Image2D[numLevels];
-		mipmaps[0] = texImage;
-
-		Image2D current = texImage;
-		for (int i = 1; i < numLevels; i++)
+		// Cache the original width-based scale at each level so we don't need
+		// to constantly calculate it on-the-fly.
+		mipScales = Graphics3D.INV_MIP_TABLE;
+		if (!texImage.isPOT || texImage.width < texImage.height)
 		{
-			current = createDownsampledLevel(current);
-			mipmaps[i] = current;
-		}
-	}
-
-	// Creates a lower mipmap level of an image using 2x2 box filtering.
-	private final Image2D createDownsampledLevel(Image2D src)
-	{
-		int srcW = src.getWidth();
-		int srcH = src.getHeight();
-		int dstW = Math.max(1, srcW >> 1);
-		int dstH = Math.max(1, srcH >> 1);
-
-		// Create target Image2D matching source format
-		Image2D dst = new Image2D(src.getFormat(), dstW, dstH);
-
-		for (int y = 0; y < dstH; y++)
-		{
-			int sy = y * 2;
-			int sy2 = Math.min(sy + 1, srcH - 1);
-
-			for (int x = 0; x < dstW; x++)
+			mipScales = new float[levels.length];
+			for (int i = 0; i < levels.length; i++)
 			{
-				int sx = x * 2;
-				int sx2 = Math.min(sx + 1, srcW - 1);
-
-				// Fetch 2x2 neighborhood from source Image2D
-				int c00 = src.getPixel(sx,  sy);
-				int c10 = src.getPixel(sx2, sy);
-				int c08 = src.getPixel(sx,  sy2);
-				int c11 = src.getPixel(sx2, sy2);
-
-				// Average RGBA channels (2x2 Box Filter)
-				int a = (((c00 >>> 24) + (c10 >>> 24) + (c08 >>> 24) + (c11 >>> 24)) + 2) >> 2;
-				int r = ((((c00 >> 16) & 0xFF) + ((c10 >> 16) & 0xFF) + ((c08 >> 16) & 0xFF) + ((c11 >> 16) & 0xFF)) + 2) >> 2;
-				int g = ((((c00 >> 8)  & 0xFF) + ((c10 >> 8)  & 0xFF) + ((c08 >> 8)  & 0xFF) + ((c11 >> 8)  & 0xFF)) + 2) >> 2;
-				int b = ((((c00)       & 0xFF) + ((c10)       & 0xFF) + ((c08)       & 0xFF) + ((c11)       & 0xFF)) + 2) >> 2;
-
-				dst.setPixel(x, y, (a << 24) | (r << 16) | (g << 8) | b);
-			}
-		}
-
-		// Mipmaps don't need to show up in the M3G Viewer.
-		synchronized (Mobile.memM3GImages)
-		{
-			for (int i = Mobile.memM3GImages.size() - 1; i >= 0; i--)
-			{
-				java.lang.ref.WeakReference<Image2D> ref = Mobile.memM3GImages.get(i);
-				Image2D img = (ref != null) ? ref.get() : null;
-				if (img == dst) { Mobile.memM3GImages.remove(i); }
+				final int shift = texImage.widthShift - levels[i].widthShift;
+				mipScales[i] = Graphics3D.INV_MIP_TABLE[shift < 0 ? i : shift];
 			}
 		}
 		
+		mipmaps = levels;
+	}
+
+	// Creates a lower mipmap level of an image using 2x2 box filtering.
+	private static final Image2D createDownsampledLevel(Image2D src)
+	{
+		final int srcW = src.getWidth();
+		final int srcH = src.getHeight();
+		final int dstW = Math.max(1, srcW >> 1);
+		final int dstH = Math.max(1, srcH >> 1);
+
+		// Create target Image2D matching source format
+		final Image2D dst = new Image2D(src.getFormat(), dstW, dstH, false);
+		final int[] in = src.image, out = dst.image;
+		
+		final int dx = srcW > 1 ? 1 : 0, dy = srcH > 1 ? srcW : 0;
+		final int mask = 0x00FF00FF, rounding = 0x00020002;
+		int write = 0;
+		
+		for (int y = 0; y < dstH; y++)
+		{
+			int read = (y * 2) * srcW;
+			for (int x = 0; x < dstW; x++, read += 2)
+			{
+				final int c00 = in[read], c10 = in[read + dx];
+				final int c01 = in[read + dy], c11 = in[read + dy + dx];
+				final int rb = (c00 & mask) + (c10 & mask) + (c01 & mask) + (c11 & mask);
+				final int ag = ((c00 >>> 8) & mask) + ((c10 >>> 8) & mask) +
+					((c01 >>> 8) & mask) + ((c11 >>> 8) & mask);
+					
+				out[write++] = (((rb + rounding) >>> 2) & mask) | ((((ag + rounding) >>> 2) & mask) << 8);
+			}
+		}
 		return dst;
 	}
 
 	// Returns the image that matches a given LOD level.
 	public final Image2D getImageForLOD(int lod)
 	{
+		if (lod == 0) { return texImage; }
+		generateMipmaps();
 		return mipmaps[lod >= mipmaps.length ? mipmaps.length - 1 : lod];
 	}
 }

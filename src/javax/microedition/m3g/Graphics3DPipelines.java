@@ -247,6 +247,27 @@ final class Graphics3DPipelines
 			}
 		};
 
+		// Extra specialization: The mesh having a white base color is quite
+		// common since it's what VertexBuffer defaults to, and vertex colors
+		// aren't used all that often in M3G. Modulating against it is faster,
+		static final TextureBlender WHITE_RGB = new TextureBlender()
+		{
+			public int blend(int bg, int fg, int texBlendColor)
+			{ 
+				final int nzero = (fg & 0x007F7F7F) + 0x007F7F7F;
+				return (fg - ((nzero & fg & 0x00808080) >>> 7)) | 0xFF000000;
+			}
+		};
+
+		static final TextureBlender WHITE_RGBA = new TextureBlender()
+		{
+			public int blend(int bg, int fg, int texBlendColor)
+			{ 
+				final int nzero = (fg & 0x007F7F7F) + 0x007F7F7F;
+				return (fg - ((nzero & fg & 0x00808080) >>> 7));
+			}
+		};
+
 		static final TextureBlender MODULATE_RGBA = new TextureBlender()
 		{
 			public int blend(int bg, int fg, int texBlendColor)
@@ -312,60 +333,47 @@ final class Graphics3DPipelines
 			}
 		};
 
-		// For NPOT, escape the usage of modulo by using Barrett's fast reduction.
-		// We are hardly ever going to get coordinates over the short range
-		// (-32768,32767), so we also do not cast to long, remaining entirely
-		// within the 32-bit range with faster multiply-shifts instead of modulos.
 		static final TextureWrapper NPOT_REPEAT = new TextureWrapper()
 		{
 			@Override
 			public int wrap(int s, int t, int w, int h)
 			{
-				long invW = ((1L << 32) + w - 1) / w;
-				long invH = ((1L << 32) + h - 1) / h;
-
-				int qX = (int) ((s * invW) >>> 32);
-				int x = s - (qX * w);
-				if (x < 0) { x += w; }
-
-				int qY = (int) ((t * invH) >>> 32);
-				int y = t - (qY * h);
-				if (y < 0) { y += h; }
-
-				return (y << 16) | x;
+				return (repeat(t, h) << 16) | repeat(s, w);
 			}
 		};
 	}
 
+	// Most coordinates are in range or at most one tile away. Use a signed
+	// remainder only for more distant tiles, which is faster than Barrett's
+	// fast reduction, and even more so than a modulo.
+	static int repeat(int coord, int size)
+	{
+		if (coord < 0)
+		{
+			if (coord >= -size) { return coord + size; }
+			int r = coord % size;
+			return r < 0 ? r + size : r;
+		}
+		if (coord < size) { return coord; }
+		coord -= size;
+		return coord < size ? coord : coord % size;
+	}
 
 	// Mipmapping modes
 
 	interface MipmapMode
 	{
-		Image2D selectLevel(Texture2D texture, float s, float t,
+		int selectLevel(Texture2D texture, float s, float t,
 			float sStepX, float tStepX, float sStepY, float tStepY,
 			float dwdx, float dwdy, float invPw, int x, int y);
 	}
 
 	static final class MipmapModes
 	{
-		// Turned into a fast path where this isn't even allocated and the
-		// texturing code assigns the base level right away.
-		//public static final MipmapMode BASE_LEVEL = new MipmapMode()
-		//{
-		//	@Override
-		//	public Image2D selectLevel(Texture2D texture, float s, float t,
-		//		float sStepX, float tStepX, float sStepY, float tStepY,
-		//		float dwdx, float dwdy, float invPw, int x, int y)
-		//	{
-		//		return texture.getImage();
-		//	}
-		//};
-
 		static final MipmapMode NEAREST = new MipmapMode()
 		{
 			@Override
-			public Image2D selectLevel(Texture2D texture, float s, float t,
+			public int selectLevel(Texture2D texture, float s, float t,
 				float sStepX, float tStepX, float sStepY, float tStepY,
 				float dwdx, float dwdy, float invPw, int x, int y)
 			{
@@ -383,14 +391,14 @@ final class Graphics3DPipelines
 
 				final int mipNum = texture.mipmaps.length;
 
-				return texture.mipmaps[targetLevel >= mipNum ? mipNum - 1 : targetLevel];
+				return targetLevel >= mipNum ? mipNum - 1 : targetLevel;
 			}
 		};
 
 		static final MipmapMode LINEAR = new MipmapMode()
 		{
 			@Override
-			public Image2D selectLevel(Texture2D texture, float s, float t,
+			public int selectLevel(Texture2D texture, float s, float t,
 				float sStepX, float tStepX, float sStepY, float tStepY,
 				float dwdx, float dwdy, float invPw, int x, int y)
 			{
@@ -414,7 +422,7 @@ final class Graphics3DPipelines
 
 				final int mipNum = texture.mipmaps.length;
 
-				return texture.mipmaps[targetLevel >= mipNum ? mipNum - 1 : targetLevel];
+				return targetLevel >= mipNum ? mipNum - 1 : targetLevel;
 			}
 		};
 	}

@@ -43,6 +43,13 @@ public class Graphics3D
 	public static final int MODE_APP_CONTROLLED = 1;
 	public static final int MODE_FORCE_ENABLE  = 2;
 
+	// Constants for different span rendering modes, for the specialized span
+	// loops.
+	private static final int SPAN_GENERAL = 0;
+	private static final int SPAN_COLOR = 1;
+	private static final int SPAN_NEAREST = 2;
+	private static final int SPAN_AFFINE = 3;
+
 	// Pre-computed 1/(1<<N) lookup table for sizes 1 to 2048 in POT. Used by
 	// mipmapping.
 	static final float[] INV_MIP_TABLE = new float[12];
@@ -117,6 +124,13 @@ public class Graphics3D
 
 	private boolean depthEnabled;
 	private short[] depthBuffer;
+	// False means the entire physical depth target is still clear, so no
+	// need to do it again. clear() is already a rather cheap operation, but
+	// i'm running out of ideas to optimize this any further.
+	private boolean needsDepthClear;
+	private int[] backgroundColumns;
+	private int[] halfRows;
+	private final float[] spriteVertices = new float[12];
 	private float near;
 	private float far;
 
@@ -130,7 +144,7 @@ public class Graphics3D
 	private Transform camTr;
 
 	// Reusable rendering variables
-	static int canvasWidth, canvasHeight, paintPixel;
+	private int canvasWidth, canvasHeight;
 	int[] rasterData;
 	final CompositingMode defaultCompositing;
 	Graphics3DPipelines.CompositingBlender compBlender;
@@ -162,17 +176,28 @@ public class Graphics3D
 	final float[] tMidR = new float[NUM_TEXTURE_UNITS];
 	final float[] sTop = new float[NUM_TEXTURE_UNITS];
 	final float[] tTop = new float[NUM_TEXTURE_UNITS];
-	final float[][] coS = new float[NUM_TEXTURE_UNITS][3];
-	final float[][] coT = new float[NUM_TEXTURE_UNITS][3];
 	final static float[] sStepX = new float[NUM_TEXTURE_UNITS];
 	final static float[] sStepY = new float[NUM_TEXTURE_UNITS];
 	final static float[] tStepX = new float[NUM_TEXTURE_UNITS];
 	final static float[] tStepY = new float[NUM_TEXTURE_UNITS];
+	private static final int[] texBlendColors = new int[NUM_TEXTURE_UNITS];
 	final static Graphics3DPipelines.TextureBlender[] texBlenders = new Graphics3DPipelines.TextureBlender[NUM_TEXTURE_UNITS];
 	final static Graphics3DPipelines.TextureWrapper[] texWrappers = new Graphics3DPipelines.TextureWrapper[NUM_TEXTURE_UNITS];
 	final static Graphics3DPipelines.MipmapMode[] mipModes = new Graphics3DPipelines.MipmapMode[NUM_TEXTURE_UNITS];
 	final static TextureFilter[] texFilter = new TextureFilter[NUM_TEXTURE_UNITS];
 	TexturingMode texMode;
+
+	// Specialize span rendering. That's one of the last few optimizations left
+	// to do... and fully occluded spans also get skipped entirely.
+	private int spanMode, correctionSpan, rasterThreshold;
+
+	// Flags for configurable render settings, so we don't have to check them
+	// for each triangle.
+	private boolean rasterDither, rasterHalf, rasterPerspective;
+	private boolean rasterDepthTest, rasterDepthWrite, rasterColorWrite;
+	private int fogMode, fogRB, fogG;
+	private float fogFarNorm, fogDensity, invFogDiv;
+	private float zStep, pwStep;
 
 	final float[][] texVerts = new float[NUM_TEXTURE_UNITS][];
 	final Transform[] textr = new Transform[NUM_TEXTURE_UNITS];
@@ -183,7 +208,6 @@ public class Graphics3D
 	final Transform normalMatrix;
 	final Transform tr;
 	final Transform modelViewTr;
-	int yStart, yEnd;
 	float[] vertClip = null;
 	float[] eyePos = null;
 	float[] lightEyePos = null;
@@ -195,13 +219,12 @@ public class Graphics3D
 	float xTop, yTop, zTop;
 	float xMidL, yMid, zMidL;
 	float xBot, yBot, zBot;
-	float rHorizon, xMidR, zMidR;
+	float xMidR, zMidR;
 	float pwTop, pwMidL, pwBot, pwMidR;
 	static float dwdx, dwdy;
 
 	float rStepX = 0, gStepX = 0, bStepX = 0, aStepX = 0;
 	float rStepY = 0, gStepY = 0, bStepY = 0, aStepY = 0;
-	int deltaR = 0, deltaG = 0, deltaB = 0, deltaA = 0;
 	int stepA = 0, stepR = 0, stepG = 0, stepB = 0;
 
 	final float[] scaleBias = new float[4];
@@ -230,6 +253,7 @@ public class Graphics3D
 	private float[] renderDistanceData = new float[64];
 	private int currAlphaFactor = 256;
 	private int renderOpCount = 0;
+	private final ArrayList<Transform> nodeTransforms = new ArrayList<Transform>();
 
 	public Graphics3D()
 	{
@@ -368,11 +392,14 @@ public class Graphics3D
 		 * room), and the depth of a pixel must survive those changes, so the viewport
 		 * dimensions must never determine the buffer's size or row stride.
 		 */
-		if (this.depthBuffer == null || this.depthBuffer.length < canvasWidth * canvasHeight)
-			{ this.depthBuffer = new short[canvasWidth * canvasHeight]; }
-		// Per JSR-184 (clear), the depth buffer clears to the maximum depth value
-		// (1.0) in window coordinates; the current depth range does not affect it.
-		Arrays.fill(this.depthBuffer, DEPTH_CLEAR_VALUE);
+		if (depthBuffer)
+		{
+			final int size = canvasWidth * canvasHeight;
+			if (this.depthBuffer == null || this.depthBuffer.length < size)
+				{ this.depthBuffer = new short[size]; }
+			Arrays.fill(this.depthBuffer, 0, size, DEPTH_CLEAR_VALUE);
+		}
+		needsDepthClear = false;
 		this.depthEnabled = depthBuffer;
 		this.hints = hints;
 	}
@@ -395,66 +422,42 @@ public class Graphics3D
 		final boolean clearColor = (background == null) || background.isColorClearEnabled();
 		final boolean clearDepth = (background == null) || background.isDepthClearEnabled();
 
-		/*
-		 * If the background object is null:
-		 * Color buffer is cleared to transparent black
-		 * Depth buffer is cleared to the max depth value, 1.0.
-		 */
+		// As per JSR-184, clear() affects the visible part of the viewport: fill it
+		// with the background color first. The Background crop rectangle is a sampling
+		// window into the background image, NOT the destination rectangle. Painting
+		// the framebuffer directly keeps this independent from any origin or clip
+		// changes made to the bound Graphics after bindTarget.
+		final int width = viewClipR - viewClipL, height = viewClipB - viewClipT;
 
+		// Color and depth have the same stride, even on Image2D.
+		final int start = (originY + viewy + viewClipT) * canvasWidth + originX + viewx + viewClipL;
+		final boolean contiguous = width == canvasWidth;
+		final int count = contiguous ? width * height : width;
+		final int rows = contiguous ? 1 : height;
 		if (clearColor)
 		{
 			final Image2D bgImg = (background != null) ? background.image : null;
-
-			if (this.target instanceof Graphics)
+			final boolean imageTarget = target instanceof Image2D;
+			if (imageTarget && bgImg != null && bgImg.getFormat() != ((Image2D) target).getFormat())
+				{ throw new IllegalArgumentException("The background image to be cleared does not have the same format as the render target."); }
+			if (width == 0 || height == 0) { return; }
+			final int paintColor = imageTarget ? color : (0xFF000000 | color);
+			
+			if (bgImg == null || bgImg.image == rasterData)
 			{
-				/*
-				 * As per JSR-184, clear() affects the visible part of the viewport: fill it
-				 * with the background color first. The Background crop rectangle is a sampling
-				 * window into the background image, NOT the destination rectangle. Painting
-				 * the framebuffer directly keeps this independent from any origin or clip
-				 * changes made to the bound Graphics after bindTarget.
-				 */
-				final int paintColor = 0xFF000000 | color;
-				for (int py = viewClipT; py < viewClipB; py++)
-				{
-					final int rowStart = (originY + viewy + py) * canvasWidth + originX + viewx + viewClipL;
-					Arrays.fill(rasterData, rowStart, rowStart + (viewClipR - viewClipL), paintColor);
-				}
-
-				if (bgImg != null) { clearToTarget(background, bgImg, false); }
+				for (int i = 0, row = start; i < rows; i++, row += canvasWidth)
+					{ Arrays.fill(rasterData, row, row + count, paintColor); }
 			}
-			else if (this.target instanceof Image2D)
-			{
-				Image2D i2d = (Image2D) this.target;
-
-				if(bgImg != null && bgImg.getFormat() != i2d.getFormat())
-					{ throw new IllegalArgumentException("The background image to be cleared does not have the same format as the render target."); }
-
-				// Clear with color first
-				for (int py = viewClipT; py < viewClipB; py++)
-				{
-					int screenY = py + viewy;
-					for (int px = viewClipL; px < viewClipR; px++)
-					{
-						i2d.setPixel(px + viewx, screenY, color);
-					}
-				}
-
-				if (bgImg != null) { clearToTarget(background, bgImg, true); }
-			}
+			if (bgImg != null) { clearToTarget(background, bgImg, paintColor); }
 		}
 
-		/* The depth buffer is likewise cleared only inside the visible viewport. */
-		if (clearDepth)
+		// bindTarget has already cleared Z, don't repeat that work on the
+		// usual render sequence.
+		if (clearDepth && needsDepthClear && width > 0 && height > 0)
 		{
-			// Per JSR-184, the depth buffer always clears to the maximum depth
-			// value (1.0); the current depth range does not affect the clear.
-			final short farDepth = DEPTH_CLEAR_VALUE;
-			for (int py = viewClipT; py < viewClipB; py++)
-			{
-				final int rowStart = (originY + viewy + py) * canvasWidth + originX + viewx + viewClipL;
-				Arrays.fill(this.depthBuffer, rowStart, rowStart + (viewClipR - viewClipL), farDepth);
-			}
+			for (int i = 0, row = start; i < rows; i++, row += canvasWidth)
+				{ Arrays.fill(depthBuffer, row, row + count, DEPTH_CLEAR_VALUE); }
+			if (contiguous && height == canvasHeight) { needsDepthClear = false; }
 		}
 	}
 
@@ -533,12 +536,8 @@ public class Graphics3D
 
 	public synchronized void releaseTarget()
 	{
-		/* Ignore the call if no render target is bound. */
-		if(this.target != null)
-		{
-			/* If there is a render target, release it */
-			this.target = null;
-		}
+		this.target = null;
+		this.rasterData = null;
 	}
 
 	public synchronized void render(World world) { render(world, true); }
@@ -598,9 +597,18 @@ public class Graphics3D
 		/* Also per JSR-184, throw IllegalStateException if if node is not a Sprite3D, Mesh, or Group Object. */
 		if (!(node instanceof Mesh || node instanceof Sprite3D || node instanceof Group)) { throw new IllegalArgumentException("Node is not an instance of any of the following: Sprite3D, Mesh, Group"); }
 
-		renderOpCount = 0;
-		queueNode(node, transform, 256);
-		flushRenderQueue();
+		try
+		{
+			queueNode(node, transform, 256, 0);
+			flushRenderQueue();
+		}
+		finally
+		{
+			// Keep the transform scratch buffer and clear everything else...
+			for (int i = 0; i < renderOpCount * 4; i += 4)
+				{ renderObjData[i] = renderObjData[i + 1] = renderObjData[i + 2] = null; }
+			renderOpCount = 0;
+		}
 	}
 
 	public synchronized void render(VertexBuffer vertices, IndexBuffer triangles, Appearance appearance, Transform transform)
@@ -609,7 +617,37 @@ public class Graphics3D
 	public synchronized void render(VertexBuffer vertices, IndexBuffer triangles, Appearance appearance, Transform transform, int scope)
 	{ renderSubmesh(vertices, triangles, appearance, transform, scope, 256); }
 
-	private synchronized void renderSubmesh(VertexBuffer vertices, IndexBuffer triangles, Appearance appearance, Transform transform, int scope, int alphaFactor)
+	private static void transformVertices(Transform transform, VertexArray src, float[] dst, boolean texture)
+	{
+		final int dims = src.getComponentCount();
+		final int end = src.getVertexCount() * dims;
+		final int stride = texture ? 2 : 4;
+		final float[] m = transform.matrix;
+		final byte[] bytes = src.vertArrayByteSize;
+		final short[] shorts = src.vertArrayShortSize;
+		for (int i = 0, j = 0; i < end; i += dims, j += stride)
+		{
+			final float x, y, z;
+			if (bytes != null)
+			{
+				x = bytes[i]; y = bytes[i + 1]; z = dims == 3 ? bytes[i + 2] : 0;
+			}
+			else
+			{
+				x = shorts[i]; y = shorts[i + 1]; z = dims == 3 ? shorts[i + 2] : 0;
+			}
+			dst[j]     = m[0] * x + m[1] * y + m[2] * z + m[3];
+			dst[j + 1] = m[4] * x + m[5] * y + m[6] * z + m[7];
+			if (!texture)
+			{
+				dst[j + 2] = m[8] * x + m[9] * y + m[10] * z + m[11];
+				dst[j + 3] = m[12] * x + m[13] * y + m[14] * z + m[15];
+			}
+		}
+	}
+
+	// Called only from synchronized render entry points, like renderTriangleHalf.
+	private void renderSubmesh(VertexBuffer vertices, IndexBuffer triangles, Appearance appearance, Transform transform, int scope, int alphaFactor)
 	{
 		this.currAlphaFactor = alphaFactor;
 
@@ -633,8 +671,10 @@ public class Graphics3D
 		 * objects parked inside a Group), so ignoring this draws them all at the origin.
 		 */
 		if ((scope & this.currCam.getScope()) == 0) { return; }
+		final boolean wireframe = Mobile.M3GRenderWireframe || this.wireframeDebugFlag;
+		if (!wireframe && (viewClipL == viewClipR || viewClipT == viewClipB)) { return; }
 
-		final int projType = this.currCam.getProjection((float []) null);
+		final int projType = this.currCam.getProjection(projectionMatrix);
 
 		final CompositingMode compositingMode = appearance.getCompositingMode() != null ? appearance.getCompositingMode() : this.defaultCompositing;
 		compBlender = getCompositingBlender(compositingMode.getBlending());
@@ -652,17 +692,13 @@ public class Graphics3D
 
 		// Set up fog properties
 		final Fog fog = Mobile.m3gDisableFog ? null : appearance.getFog();
-		final float invFogDiv = fog != null ? M3GMath.fastReciprocal(fog.getFarDistance() - fog.getNearDistance()) : 0.0f;
 
 		perspectiveCorrection = fog != null || (perspectiveCorrection && (projType != Camera.PARALLEL)); // fog usage enables it
 		perspectiveCorrection = (Mobile.m3gPerspectiveCorrectionMode == MODE_FORCE_ENABLE)
 			|| (Mobile.m3gPerspectiveCorrectionMode == MODE_APP_CONTROLLED && perspectiveCorrection);
 
 		// Culling is disabled for wireframe mode.
-		if(Mobile.M3GRenderWireframe || this.wireframeDebugFlag || this.disableCullingDebugFlag) { cullingMode = PolygonMode.CULL_NONE; }
-
-		// We'll need the projection matrix for the next transformations
-		this.currCam.getProjection(projectionMatrix);
+		if (wireframe || this.disableCullingDebugFlag) { cullingMode = PolygonMode.CULL_NONE; }
 
 		// This one is also used by all position calculations
 		final VertexArray vertPos = vertices.getPositions(scaleBias);
@@ -670,23 +706,20 @@ public class Graphics3D
 
 		// Setup texture units first, if we have to use any. Texturing is done
 		// by layer, with each texture unit blending on top of another.
-		boolean hasTexture = false;
-
+		final int previousUnits = ACTIVE_TEXTURE_UNITS;
 		ACTIVE_TEXTURE_UNITS = 0;
-		if(!Mobile.M3GRenderUntexturedPolygons && !this.untexturedDebugFlag && !Mobile.M3GRenderWireframe && !this.wireframeDebugFlag)
+		if (!Mobile.M3GRenderUntexturedPolygons && !this.untexturedDebugFlag && !wireframe)
 		{
-			for (int i = 0; i < NUM_TEXTURE_UNITS; i++)
+			for (int slot = 0; slot < NUM_TEXTURE_UNITS; slot++)
 			{
-				Texture2D t = appearance.getTexture(i);
-				VertexArray texCoords = (t != null) ? vertices.getTexCoords(i, texScaleBias) : null;
+				Texture2D t = appearance.getTexture(slot);
+				VertexArray texCoords = (t != null) ? vertices.getTexCoords(slot, texScaleBias) : null;
 
-				if (t != null && texCoords != null)
+				if (texCoords != null)
 				{
 					// We have at least one texture, so texturing must be done.
-					hasTexture = true;
-
-					// joint-increment ACTIVE_TEXTURE_UNITS alongside assignment.
-					textures[ACTIVE_TEXTURE_UNITS++] = t;
+					final int i = ACTIVE_TEXTURE_UNITS++;
+					textures[i] = t;
 					texRepeatS[i] = (t.getWrappingS() == Texture2D.WRAP_REPEAT);
 					texRepeatT[i] = (t.getWrappingT() == Texture2D.WRAP_REPEAT);
 
@@ -696,18 +729,16 @@ public class Graphics3D
 						textr[i].postScale(t.texImage.getWidth(), t.texImage.getHeight(), 1.0f);
 					}
 
-					texcomptr.setIdentity();
 					t.getCompositeTransform(texcomptr);
 					textr[i].postMultiply(texcomptr);
 
 					textr[i].postTranslate(texScaleBias[1], texScaleBias[2], texScaleBias[3]);
 					textr[i].postScale(texScaleBias[0], texScaleBias[0], texScaleBias[0]);
 
-					if (texVerts[i] == null || vertLen > texVerts[i].length)
-						{ texVerts[i] = new float[vertLen]; }
-
-					// Transform texture coordinates into NDC
-					textr[i].transform(texCoords, texVerts[i], true);
+					// We only care for S and T components here, saves some time.
+					if (texVerts[i] == null || (vertLen >> 1) > texVerts[i].length)
+						{ texVerts[i] = new float[vertLen >> 1]; }
+					transformVertices(textr[i], texCoords, texVerts[i], true);
 
 					switch(Mobile.m3gMipmapMode)
 					{
@@ -728,22 +759,23 @@ public class Graphics3D
 					if(forceMipmappingDebugFlag) { mipModes[i] = getMipmapMode(Texture2D.FILTER_LINEAR); }
 
 					// Cache the texture blend and wrapping mode here as well.
+					texBlendColors[i] = t.getBlendColor();
 					texBlenders[i] = getTextureBlender(((textures[i].getBlending() & 7) << 3) |
 						(textures[i].texImage.getFormat() & 7));
 
 					texWrappers[i] = getCoordWrapper(t.texImage.getWidth(), t.texImage.getHeight(),
 						texRepeatS[i], texRepeatT[i], t.isNPOT());
 				}
-				else
-				{
-					// Clear the references if this unit is unused or was disabled.
-					textures[i] = null;
-					texVerts[i] = null;
-				}
 			}
 		}
+
+		for (int i = ACTIVE_TEXTURE_UNITS; i < previousUnits; i++) { textures[i] = null; }
+		final boolean hasTexture = ACTIVE_TEXTURE_UNITS != 0;
+		perspectiveCorrection &= hasTexture || fog != null;
+		
 		// Texturing mode we'll use per-pixel, saves some really complex
-		// branching in there, depending on the case.
+		// branching in rendering, depending on the render configuration (only
+		// mipmap + multi-unit go through the generalized pipeline).
 		texMode = getTexturingMode();
 
 		// Done with texture transforms, next up is preparing normals for
@@ -751,10 +783,7 @@ public class Graphics3D
 
 		final VertexArray vertNorms = vertices.getNormals();
 
-		modelViewTr.setIdentity();
-
-		// Apply the inverse of the camera's transform to the mesh (Eye/View Space)
-		if (this.currCamTransInv != null) { modelViewTr.postMultiply(this.currCamTransInv); }
+		modelViewTr.set(this.currCamTransInv);
 
 		// Transform mesh from local space to world space
 		// Receiving a null "transform" indicates that the identity matrix must
@@ -765,12 +794,10 @@ public class Graphics3D
 		{
 			normalMatrix.set(modelViewTr);
 
-			/*
-			 * JSR-184 states that lighting is undefined for a non-invertible
-			 * local-to-camera transform, and since undefined means we can treat
-			 * this any way we want, we'll set the matrix as the identity and
-			 * soldier onwards.
-			 */
+			 // JSR-184 states that lighting is undefined for a non-invertible
+			 // local-to-camera transform, and since undefined means we can treat
+			 // this any way we want, we'll set the matrix as the identity and
+			 // soldier onwards.
 			try
 			{
 				normalMatrix.invert();
@@ -789,7 +816,7 @@ public class Graphics3D
 			if (eyePos == null || vertLen > eyePos.length)
 				{ eyePos = new float[vertLen]; }
 
-			tr.transform(vertPos, eyePos, true);
+			transformVertices(tr, vertPos, eyePos, false);
 		}
 
 		// Normals done, so set up the lights.
@@ -846,10 +873,8 @@ public class Graphics3D
 		// same transforms as the normal step, except this time we go all the
 		// way to screen space and account for scaling.
 
-		tr.setIdentity();
-
 		// Apply projection matrix (Clip space)
-		tr.postMultiply(projectionMatrix);
+		tr.set(projectionMatrix);
 
 		// Transform mesh from local space to world space
 		// Receiving a null "transform" indicates that the identity matrix must
@@ -863,40 +888,18 @@ public class Graphics3D
 		// Transform vertex positions
 		if(vertClip == null || vertLen > vertClip.length)
 			{ vertClip = new float[vertLen]; }
-		tr.transform(vertPos, vertClip, true);
+		transformVertices(tr, vertPos, vertClip, false);
 
-		// Now with texture and vertex coordinates transformed, we generate the
-		// actual geometry, clip/cull it, and move it to NDC.
-
-
-		// Create Triangle objects (fromVertAndTris already does culling and clipping)
-		final Triangle[] trisScreen = Triangle.fromVertAndTris(
-			// Position and texture vertex data
-			vertClip, texVerts,
-			// Material and shading
-			material, shadingMode, twoSidedLighting, localCameraLight,
-			// Normal data
-			eyePos, vertNorms, normalMatrix,
-			// Lights
-			this.currLights, lightEyePos, lightEyeDir, scope,
-			// IndexArray, clipping, winding order and perspectiveCorrection
-			triangles.getIndexArray(), renderableTriangles, cullingMode, vertices,
-			windingOrder == PolygonMode.WINDING_CW, perspectiveCorrection, doAntiAlias);
-
-		// At this point the triangles in `trisScreen` are actually
-		// projected to Normalized Device Coordinates, but they will be tranformed
-		// to Screen space in-place, hence the name.
-
-		// Reset transform
+		// The viewport matrix is scale + translation. Apply it as the triangles
+		// are processed instead of transforming the sorted array again.
+		// Cheapens out triangle processing a bit, even if it's not the most
+		// time-consuming operation.
 		tr.setIdentity();
-
-		for (byte i = 0; i < ACTIVE_TEXTURE_UNITS; i++) { textr[i].setIdentity(); }
-
 
 		// Fit to viewport. Notice that Z is scaled slightly below the max limits
 		// for shorts (which is -32768, 32767), this is to make sure the
-		// multiplied Z values will always be in range and never overflow,
-		// saving us the need to clamp it for every pixel draw.
+		// usual depth range fits in a signed short with some headroom, so we
+		// don't have to clamp it on every pixel.
 		//
 		// Depth follows JSR-184 setDepthRange: zw = 0.5*(far-near)*(zndc+1) + near,
 		// scaled by 32200 into the short depth buffer. Getting this mapping right
@@ -916,35 +919,47 @@ public class Graphics3D
 			tr.postTranslate(1f, -1f, this.near * 32200.0f);
 		}
 
-		// -> Screen space
+		// Compute visible triangles, fromVertAndTris does culling and clipping.
+		final Triangle[] trisScreen = Triangle.fromVertAndTris(
+			// Position and texture vertex data
+			vertClip, texVerts, tr.matrix,
+			// Material and shading
+			material, shadingMode, twoSidedLighting, localCameraLight,
+			// Normal data
+			eyePos, vertNorms, normalMatrix,
+			// Lights
+			this.currLights, lightEyePos, lightEyeDir, scope,
+			// IndexArray, clipping, winding order and perspectiveCorrection
+			triangles.getIndexArray(), renderableTriangles, cullingMode, vertices,
+			windingOrder == PolygonMode.WINDING_CW, perspectiveCorrection, doAntiAlias);
 
-		// Perform viewport transform only on renderable triangles (saves an Arrays.copyOf call)
-		Triangle.transform(trisScreen, renderableTriangles[0], tr, textr, hasTexture);
+		if (renderableTriangles[0] == 0) { return; }
 
-		boolean hasColors = trisScreen[0].hasVertexColors(); // If one triangle has colors, all will have.
+		boolean hasColors = trisScreen[0].hasVertexColors; // If one triangle has colors, all will have.
 
-		final boolean usesDepth = this.depthEnabled && compositingMode.isDepthTestEnabled() && isDepthBufferEnabled();
-		final boolean usesDepthWrite = usesDepth && compositingMode.isDepthWriteEnabled();
+		final boolean usesDepth = this.depthEnabled && compositingMode.isDepthTestEnabled();
 		final float depthUnits = compositingMode.getDepthOffsetUnits();
 		final float depthFactor = compositingMode.getDepthOffsetFactor();
 		final boolean hasDepthOffset = usesDepth && (depthFactor != 0.0f || depthUnits != 0.0f);
 		float depthOffset = 0.0f;
 		final int defVertColor = vertices.getDefaultColor();
 
-		final boolean colorEnabled = compositingMode.isColorWriteEnabled();
-		final int alphaThreshold = (int) (compositingMode.getAlphaThreshold() * 255);
 		boolean usesMipmapping = false;
 
 		if (hasTexture)
 		{
-			for (byte i = 0; i < ACTIVE_TEXTURE_UNITS; i++)
+			for (int i = 0; i < ACTIVE_TEXTURE_UNITS; i++)
 			{
-				texFilter[i] = getTextureFilter(i, (Mobile.m3gBilinearFilterMode == MODE_FORCE_ENABLE)
+				texFilter[i] = getTextureFilter((byte) i, (Mobile.m3gBilinearFilterMode == MODE_FORCE_ENABLE)
 					|| (Mobile.m3gBilinearFilterMode == MODE_APP_CONTROLLED &&
 					((textures[i].getImageFilter() == Texture2D.FILTER_LINEAR))));
 
 				// Saves some work below, no need for mip derivatives
-				if(mipModes[i] != null) { usesMipmapping = true; }
+				if (mipModes[i] != null)
+				{
+					textures[i].generateMipmaps();
+					usesMipmapping = true;
+				}
 
 				// Also if any of the texture units uses REPLACE_FG for blend
 				// mode, we no longer care for vertex colors.
@@ -955,12 +970,22 @@ public class Graphics3D
 			}
 		}
 
+		prepareRasterizer(compositingMode, usesDepth, hasColors, defVertColor, fog, perspectiveCorrection);
+		if (rasterHalf)
+		{
+			// The first copy of each row pair in this draw must cover the whole
+			// clip (the background or previous draw may differ between rows).
+			final int pairs = (viewClipB + 1) >> 1;
+			if (halfRows == null || halfRows.length < pairs) { halfRows = new int[pairs]; }
+			Arrays.fill(halfRows, viewClipT >> 1, pairs, (viewClipL << 16) | viewClipR);
+		}
+
 		for (int tri_id = 0; tri_id < renderableTriangles[0]; tri_id++)
 		{
 			final Triangle tri = trisScreen[tri_id];
 
-			final float xA = tri.xA(), xB = tri.xB(), xC = tri.xC();
-			final float yA = tri.yA(), yB = tri.yB(), yC = tri.yC();
+			final float xA = tri.xA, xB = tri.xB, xC = tri.xC;
+			final float yA = tri.yA, yB = tri.yB, yC = tri.yC;
 
 			final float dxB = xB - xA, dyB = yB - yA;
 			final float dxC = xC - xA, dyC = yC - yA;
@@ -969,11 +994,11 @@ public class Graphics3D
 			// Degenerate triangle? Skip it.
 			if (denominator > -1e-6f && denominator < 1e-6f) { continue; }
 
-			if (Mobile.M3GRenderWireframe || this.wireframeDebugFlag)
+			if (wireframe)
 			{
 				final PlatformGraphics pgrp = (PlatformGraphics) this.target;
 				int tempcolor = pgrp.getColor();
-				pgrp.setColor(0xFF000000 | tri.colorA());
+				pgrp.setColor(0xFF000000 | tri.colorA);
 				pgrp.drawTriangle((int) xA, (int) yA, (int) xB, (int) yB, (int) xC, (int) yC);
 				pgrp.setColor(tempcolor);
 				continue;
@@ -990,12 +1015,21 @@ public class Graphics3D
 
 			if ((yBot - yTop) < 1e-6f || yBot < viewClipT || yTop > viewClipB) { continue; }
 
+			final int firstY = M3GMath.max((int) (yTop + 0.999999f), viewClipT);
+			final int endY = M3GMath.min((int) (yBot + 0.999999f), viewClipB);
+			if (firstY >= endY) { continue; }
+
 			// Survived the check above? Proceed to depth and DDA setups.
 			coX[0] = xA; coX[1] = xB; coX[2] = xC;
-			coZ[0] = tri.zA();  coZ[1] = tri.zB();  coZ[2] = tri.zC();
-			coW[0] = tri.iwA(); coW[1] = tri.iwB(); coW[2] = tri.iwC();
+			coZ[0] = tri.zA;  coZ[1] = tri.zB;  coZ[2] = tri.zC;
+			if (perspectiveCorrection)
+				{ coW[0] = tri.iwA; coW[1] = tri.iwB; coW[2] = tri.iwC; }
 
-			final float invDet = M3GMath.fastReciprocal(denominator);
+			// Equal corners (incl. flat shading) need no color gradients.
+			final int baseColor = hasColors ? tri.colorA : defVertColor;
+			final boolean interpolateColor = hasColors && (tri.colorB != baseColor || tri.colorC != baseColor);
+			final float invDet = (hasDepthOffset || usesMipmapping || interpolateColor)
+				? M3GMath.fastReciprocal(denominator) : 0.0f;
 
 			if (hasDepthOffset)
 			{
@@ -1009,75 +1043,15 @@ public class Graphics3D
 				depthOffset = (depthFactor * m) + (depthUnits * 1e-7f);
 			}
 
-			// Let's precalculate uv derivatives for mipmapping. Skips having
-			// to do expensive calculations inside the inner render loops.
-			if (hasTexture)
-			{
-				for (byte i = 0; i < ACTIVE_TEXTURE_UNITS; i++)
-				{
-					coS[i][0] = tri.sA(i); coS[i][1] = tri.sB(i); coS[i][2] = tri.sC(i);
-					coT[i][0] = tri.tA(i); coT[i][1] = tri.tB(i); coT[i][2] = tri.tC(i);
-				}
-
-				// Mipmap derivatives are only needed when mipmapping is in use
-				if(usesMipmapping)
-				{
-					dwdx = 0.0f;
-					dwdy = 0.0f;
-	
-					if (perspectiveCorrection)
-					{
-						final float dwB = coW[1] - coW[0];
-						final float dwC = coW[2] - coW[0];
-	
-						dwdx = (dwB * dyC - dwC * dyB) * invDet;
-						dwdy = (dwC * dxB - dwB * dxC) * invDet;
-	
-						// For perspective correction, we need the actual W of
-						// each vertex as well.
-						final float wA = tri.wA(), wB = tri.wB(), wC = tri.wC();
-	
-						for (byte i = 0; i < ACTIVE_TEXTURE_UNITS; i++)
-						{
-							final float swA = coS[i][0] * wA, swB = coS[i][1] * wB, swC = coS[i][2] * wC;
-							final float twA = coT[i][0] * wA, twB = coT[i][1] * wB, twC = coT[i][2] * wC;
-	
-							final float dswB = swB - swA, dswC = swC - swA;
-							final float dtwB = twB - twA, dtwC = twC - twA;
-							
-							sStepX[i] = (dswB * dyC - dswC * dyB) * invDet; // d(s/w)/dx
-							tStepX[i] = (dtwB * dyC - dtwC * dyB) * invDet; // d(t/w)/dx
-	
-							sStepY[i] = (dswC * dxB - dswB * dxC) * invDet; // d(s/w)/dy
-							tStepY[i] = (dtwC * dxB - dtwB * dxC) * invDet; // d(t/w)/dy
-						}
-					}
-					else
-					{
-						for (byte i = 0; i < ACTIVE_TEXTURE_UNITS; i++)
-						{
-							final float dsB = coS[i][1] - coS[i][0], dsC = coS[i][2] - coS[i][0];
-							final float dtB = coT[i][1] - coT[i][0], dtC = coT[i][2] - coT[i][0];
-							
-							sStepX[i] = (dsB * dyC - dsC * dyB) * invDet; // ds/dx
-							tStepX[i] = (dtB * dyC - dtC * dyB) * invDet; // dt/dx
-	
-							sStepY[i] = (dsC * dxB - dsB * dxC) * invDet; // ds/dy
-							tStepY[i] = (dtC * dxB - dtB * dxC) * invDet; // dt/dy
-						}
-					}
-				}
-			}
-
 			// Calculate the starting vertex color with the barycentric of the
 			// triangle. Then at each scanline we only need to determine the
 			// left and right color spans with quick add and mult operations, and
 			// at the inner pixel loop, all we need is a simple addition.
-			if (hasColors)
+			if (interpolateColor)
 			{
-				final int colorA = tri.colorA();
-				final int colorB = tri.colorB();
-				final int colorC = tri.colorC();
+				final int colorA = baseColor;
+				final int colorB = tri.colorB;
+				final int colorC = tri.colorC;
 
 				// To properly use additions in the triangle render loops
 				// below, we need to calculate the derivatives for each
@@ -1110,27 +1084,47 @@ public class Graphics3D
 			// Assign ordered vertex attributes based on their determined order
 			xTop = coX[top]; xMidL = coX[mid]; xBot = coX[bot];
 			zTop = coZ[top]; zMidL = coZ[mid]; zBot = coZ[bot];
-			pwTop = coW[top]; pwMidL = coW[mid]; pwBot = coW[bot];
+			if (perspectiveCorrection) { pwTop = coW[top]; pwMidL = coW[mid]; pwBot = coW[bot]; }
 
-			if (hasTexture)
-			{
-				for (byte i = 0; i < ACTIVE_TEXTURE_UNITS; i++)
-				{
-					sTop[i] = coS[i][top]; sMidL[i] = coS[i][mid]; sBot[i] = coS[i][bot];
-					tTop[i] = coT[i][top]; tMidL[i] = coT[i][mid]; tBot[i] = coT[i][bot];
-				}
-			}
-
-			// Calculate Triangle's right horizon midpoints
-			rHorizon = (yMid - yTop) * M3GMath.fastReciprocal(yBot - yTop);
+			// Calculate the opposite edge at the middle vertex's Y coordinate.
+			final float rHorizon = (yMid - yTop) * M3GMath.fastReciprocal(yBot - yTop);
 			xMidR = xTop + rHorizon * (xBot - xTop);
 			zMidR = zTop + rHorizon * (zBot - zTop);
-			pwMidR = pwTop + rHorizon * (pwBot - pwTop);
+			if (perspectiveCorrection) { pwMidR = pwTop + rHorizon * (pwBot - pwTop); }
 
 			if (hasTexture)
 			{
-				for (byte i = 0; i < ACTIVE_TEXTURE_UNITS; i++)
+				final float[] uv = tri.uv;
+				if (usesMipmapping)
 				{
+					dwdx = dwdy = 0.0f;
+					if (perspectiveCorrection)
+					{
+						final float dwB = coW[1] - coW[0], dwC = coW[2] - coW[0];
+						dwdx = (dwB * dyC - dwC * dyB) * invDet;
+						dwdy = (dwC * dxB - dwB * dxC) * invDet;
+					}
+					
+					// Only mipmapped stages need derivatives here. ST already
+					// comes from 'Triangle' holding S/W and T/W when rendering
+					// with perspective-correction.
+					for (int i = 0, j = 0; i < ACTIVE_TEXTURE_UNITS; i++, j += 6)
+					{
+						if (mipModes[i] == null) { continue; }
+						final float dsB = uv[j + 2] - uv[j], dsC = uv[j + 4] - uv[j];
+						final float dtB = uv[j + 3] - uv[j + 1], dtC = uv[j + 5] - uv[j + 1];
+						sStepX[i] = (dsB * dyC - dsC * dyB) * invDet;
+						tStepX[i] = (dtB * dyC - dtC * dyB) * invDet;
+						sStepY[i] = (dsC * dxB - dsB * dxC) * invDet;
+						tStepY[i] = (dtC * dxB - dtB * dxC) * invDet;
+					}
+				}
+
+				for (int i = 0, j = 0; i < ACTIVE_TEXTURE_UNITS; i++, j += 6)
+				{
+					final int a = j + (top << 1), b = j + (mid << 1), c = j + (bot << 1);
+					sTop[i] = uv[a]; sMidL[i] = uv[b]; sBot[i] = uv[c];
+					tTop[i] = uv[a + 1]; tMidL[i] = uv[b + 1]; tBot[i] = uv[c + 1];
 					sMidR[i] = sTop[i] + rHorizon * (sBot[i] - sTop[i]);
 					tMidR[i] = tTop[i] + rHorizon * (tBot[i] - tTop[i]);
 				}
@@ -1142,11 +1136,11 @@ public class Graphics3D
 				float temp;
 				temp = xMidL; xMidL = xMidR; xMidR = temp;
 				temp = zMidL; zMidL = zMidR; zMidR = temp;
-				temp = pwMidL; pwMidL = pwMidR; pwMidR = temp;
+				if (perspectiveCorrection) { temp = pwMidL; pwMidL = pwMidR; pwMidR = temp; }
 
 				if (hasTexture)
 				{
-					for (byte i = 0; i < ACTIVE_TEXTURE_UNITS; i++)
+					for (int i = 0; i < ACTIVE_TEXTURE_UNITS; i++)
 					{
 						temp = sMidL[i]; sMidL[i] = sMidR[i]; sMidR[i] = temp;
 						temp = tMidL[i]; tMidL[i] = tMidR[i]; tMidR[i] = temp;
@@ -1157,11 +1151,14 @@ public class Graphics3D
 			// 0 width triangles get skipped entirely too.
 			if (xMidR - xMidL < M3GMath.EPSILON) { continue; }
 
-			float invMidSpan = M3GMath.fastReciprocal(xMidR - xMidL);
+			// X gradients are common to both triangle halves.
+			final float invMidSpan = M3GMath.fastReciprocal(xMidR - xMidL);
+			zStep = usesDepth ? (zMidR - zMidL) * invMidSpan : 0.0f;
+			pwStep = perspectiveCorrection ? (pwMidR - pwMidL) * invMidSpan : 0.0f;
 
 			if (hasTexture)
 			{
-				for (byte i = 0; i < ACTIVE_TEXTURE_UNITS; i++)
+				for (int i = 0; i < ACTIVE_TEXTURE_UNITS; i++)
 				{
 					stepS[i] = (sMidR[i] - sMidL[i]) * invMidSpan;
 					stepT[i] = (tMidR[i] - tMidL[i]) * invMidSpan;
@@ -1170,24 +1167,14 @@ public class Graphics3D
 			// Draw both halves of the triangle, starting with the top one. The scanline
 			// range is clamped to the visible viewport, which discards clipped pixels
 			// without changing the viewport mapping.
-			yStart = M3GMath.max((int) (yTop + 0.999999f), viewClipT);
-			yEnd = M3GMath.min((int) (yMid + 0.999999f), viewClipB);
-
-			if (yStart < yEnd)
+			final int middleY = (int) (yMid + 0.999999f);
+			if (firstY < middleY)
 			{
-				renderTriangleHalf(defVertColor, 0, yStart, yEnd, tri, hasColors, hasTexture, fog, invFogDiv,
-					alphaThreshold, usesDepth, usesDepthWrite, colorEnabled, depthOffset,
-					perspectiveCorrection, invMidSpan);
+				renderTriangleHalf(baseColor, 0, firstY, M3GMath.min(middleY, endY), tri, interpolateColor, depthOffset);
 			}
-
-			yStart = M3GMath.max((int) (yMid + 0.999999f), viewClipT);
-			yEnd = M3GMath.min((int) (yBot + 0.999999f), viewClipB);
-
-			if (yStart < yEnd)
+			if (endY > middleY)
 			{
-				renderTriangleHalf(defVertColor, 1, yStart, yEnd, tri, hasColors, hasTexture, fog, invFogDiv,
-					alphaThreshold, usesDepth, usesDepthWrite, colorEnabled, depthOffset,
-					perspectiveCorrection, invMidSpan);
+				renderTriangleHalf(baseColor, 1, M3GMath.max(middleY, firstY), endY, tri, interpolateColor, depthOffset);
 			}
 		}
 
@@ -1200,8 +1187,8 @@ public class Graphics3D
 				// TODO: Edge deduplication here. Right now this iterates
 				// on ALL edges, even shared ones (we could use the index buffer
 				// for this).
-				final float xA = tri.xA(), xB = tri.xB(), xC = tri.xC();
-				final float yA = tri.yA(), yB = tri.yB(), yC = tri.yC();
+				final float xA = tri.xA, xB = tri.xB, xC = tri.xC;
+				final float yA = tri.yA, yB = tri.yB, yC = tri.yC;
 
 				// Skip degenerate triangles
 				final float dxB = xB - xA, dyB = yB - yA;
@@ -1209,7 +1196,7 @@ public class Graphics3D
 				final float denominator = dxB * dyC - dxC * dyB;
 				if (denominator > -1e-6f && denominator < 1e-6f) { continue; }
 
-				final float zA = tri.zA(), zB = tri.zB(), zC = tri.zC();
+				final float zA = tri.zA, zB = tri.zB, zC = tri.zC;
 
 				if (tri.edgeABBoundary) { drawAALine(xA, yA, zA, xB, yB, zB, usesDepth); }
 				if (tri.edgeBCBoundary) { drawAALine(xB, yB, zB, xC, yC, zC, usesDepth); }
@@ -1381,7 +1368,10 @@ public class Graphics3D
 		if (transform != null) { tr.postMultiply(transform); }
 
 		// Origin and half-unit axis points in eye space (affine transform, w stays 1).
-		final float[] eye = { 0,0,0,1,  0.5f,0,0,1,  0,0.5f,0,1 };
+		final float[] eye = spriteVertices;
+		eye[0] = eye[1] = eye[2] = eye[5] = eye[6] = eye[8] = eye[10] = 0f;
+		eye[3] = eye[7] = eye[11] = 1f;
+		eye[4] = eye[9] = 0.5f;
 		tr.transform(eye);
 		final float ox = eye[0]/eye[3], oy = eye[1]/eye[3], oz = eye[2]/eye[3];
 		final float dx0 = eye[4]/eye[7] - ox, dy0 = eye[5]/eye[7] - oy, dz0 = eye[6]/eye[7] - oz;
@@ -1391,7 +1381,11 @@ public class Graphics3D
 
 		// Project the origin plus screen-aligned extent points.
 		this.currCam.getProjection(projectionMatrix);
-		final float[] clip = { ox,oy,oz,1,  ox+halfUnitX,oy,oz,1,  ox,oy+halfUnitY,oz,1 };
+		final float[] clip = spriteVertices;
+		clip[0] = clip[8] = ox; clip[4] = ox + halfUnitX;
+		clip[1] = clip[5] = oy; clip[9] = oy + halfUnitY;
+		clip[2] = clip[6] = clip[10] = oz;
+		clip[3] = clip[7] = clip[11] = 1f;
 		projectionMatrix.transform(clip);
 		if (clip[3] <= 0f || clip[7] <= 0f || clip[11] <= 0f) { return; }
 
@@ -1438,19 +1432,18 @@ public class Graphics3D
 		final int pixB = M3GMath.min(M3GMath.roundPositive(sy1), viewClipB);
 		if (pixL >= pixR || pixT >= pixB) { return; }
 
-		final CompositingMode compositingMode = appearance.getCompositingMode() != null ? appearance.getCompositingMode() : new CompositingMode();
+		final CompositingMode compositingMode = appearance.getCompositingMode() != null ? appearance.getCompositingMode() : defaultCompositing;
 		final Fog fog = Mobile.m3gDisableFog ? null : appearance.getFog();
 		final int alphaThreshold = (int) (compositingMode.getAlphaThreshold() * 255);
 		final boolean depthTest = compositingMode.isDepthTestEnabled() && isDepthBufferEnabled();
 		final boolean depthWrite = depthTest && compositingMode.isDepthWriteEnabled();
+		if (depthWrite) { needsDepthClear = true; }
 		float fogFactor = 255.0f;
 		int intFogFactor = 255;
 		final int fogRB = fog != null ? fog.getColor() & 0x00FF00FF : 0;
 		final int fogG = fog != null ? (fog.getColor() >> 8) & 0xFF : 0;
-		compBlender = getCompositingBlender(compositingMode.getBlending());
-
-		// fixed point alpha factor, so we don't need a float mult and int cast
-		// in the innermost loop.
+		final Graphics3DPipelines.CompositingBlender blender = getCompositingBlender(compositingMode.getBlending());
+		final boolean replace = blender == Graphics3DPipelines.CompositingBlenders.REPLACE;
 
 		// The Sprite3D has the same depth for its entire area, so we only need
 		// to calculate fog once.
@@ -1513,7 +1506,7 @@ public class Graphics3D
 				int texX = isectX + (int) u;
 				if (texX < isectX) { texX = isectX; } else if (texX >= isectX + isectW) { texX = isectX + isectW - 1; }
 
-				paintPixel = spr.image[texY + texX];
+				int paintPixel = spr.image[texY + texX];
 				int alpha = (((paintPixel >>> 24) * alphaFactor) >> 8);
 
 				if (alpha < alphaThreshold || alpha == 0) { continue; }
@@ -1529,40 +1522,231 @@ public class Graphics3D
 					paintPixel = (paintPixel & 0xFF000000) | outRB | (outG << 8);
 				}
 
-				rasterData[rasterIdx] = compBlender.blend(rasterData[rasterIdx], paintPixel, alpha);
+				rasterData[rasterIdx] = replace ? paintPixel : blender.blend(rasterData[rasterIdx], paintPixel, alpha);
 
 				if (depthWrite) { this.depthBuffer[rasterIdx] = ndcZ; }
 			}
 		}
 	}
 
-	private synchronized void renderTriangleHalf(int defVertColor, int half, int yStart, int yEnd,
-		Triangle triScreen, boolean hasColors, boolean hasTexture, Fog fog, float invFogDiv,
-		int alphaThreshold, boolean usesDepth, boolean usesDepthWrite,
-		boolean colorEnabled, float depthOffset, boolean doPerspective, float invMidSpan)
+	// All rasterizer state is fixed for a whole submesh. So just specialize
+	// the whole thing.
+	private void prepareRasterizer(CompositingMode cm, boolean test, boolean hasColors,
+		int defaultColor, Fog fog, boolean perspective)
 	{
-		// Prepare the flags that can be overridden by the UI.
-		final boolean doDither = (Mobile.m3gDitheringMode == MODE_FORCE_ENABLE)
-			|| (Mobile.m3gDitheringMode == MODE_APP_CONTROLLED && (this.hints & DITHER) != 0);
+		rasterDepthTest = test;
+		rasterDepthWrite = test && cm.isDepthWriteEnabled();
+		if (rasterDepthWrite) { needsDepthClear = true; }
+		rasterColorWrite = cm.isColorWriteEnabled();
+		rasterThreshold = (int) (cm.getAlphaThreshold() * 255);
+		rasterPerspective = perspective;
+		rasterHalf = Mobile.halfResM3GRaster;
+		rasterDither = (Mobile.m3gDitheringMode == MODE_FORCE_ENABLE)
+			|| (Mobile.m3gDitheringMode == MODE_APP_CONTROLLED && (hints & DITHER) != 0);
+		correctionSpan = Math.max(1, Math.min(32, Mobile.m3gPerspCorrSubFactor + 1));
+		fogMode = fog != null ? fog.getMode() : 0;
+		if (fog != null)
+		{
+			invFogDiv = M3GMath.fastReciprocal(fog.getFarDistance() - fog.getNearDistance());
+			fogFarNorm = fog.getFarDistance() * invFogDiv;
+			fogDensity = fog.getDensity();
+			fogRB = fog.getColor() & 0x00FF00FF;
+			fogG = (fog.getColor() >> 8) & 0xFF;
+		}
 
-		final int pCorrSpanLen = (Mobile.m3gPerspCorrSubFactor + 1);
+		// So, super specialized optimization plan: First texture unit is the
+		// only one where we know the base color we'll work with. For a good
+		// chunk of M3G apps, that default color is going to be white (it's
+		// what VertexBuffer defaults to) which is faster to blend against a
+		// texel with its specialized blend modes for RGB and RGBA. So this
+		// should speed up all cases where texturing is needed and the mesh
+		// has no vertex colors, and also uses the default white color.
+		if (ACTIVE_TEXTURE_UNITS != 0 && !hasColors && defaultColor == 0xFFFFFFFF)
+		{
+			if (texBlenders[0] == Graphics3DPipelines.TextureBlenders.MODULATE_RGB)
+				{ texBlenders[0] = Graphics3DPipelines.TextureBlenders.WHITE_RGB; }
+			else if (texBlenders[0] == Graphics3DPipelines.TextureBlenders.MODULATE_RGBA)
+				{ texBlenders[0] = Graphics3DPipelines.TextureBlenders.WHITE_RGBA; }
+		}
 
-		final boolean hasFog = fog != null;
+		spanMode = SPAN_GENERAL;
+		if (fog != null || rasterDither || !rasterColorWrite) { return; }
 
-		final float fogFarNorm = hasFog ? fog.getFarDistance() * invFogDiv : 0.0f;
-		final float fogNearNorm = hasFog ? fog.getNearDistance() * invFogDiv : 0.0f;
-		final float fogDensity = hasFog ? fog.getDensity() : 0.0f;
-		final int fogMode = hasFog ? fog.getMode() : 0;
-		final int fogRB = hasFog ? fog.getColor() & 0x00FF00FF : 0;
-		final int fogG  = hasFog ? (fog.getColor() >> 8) & 0xFF : 0;
-		int fogFactor = 65535;
-		int stepFogFactor = 0;
+		if (ACTIVE_TEXTURE_UNITS == 0 && currAlphaFactor == 256 &&
+			compBlender == Graphics3DPipelines.CompositingBlenders.REPLACE) { spanMode = SPAN_COLOR; }
+		else if (!hasColors && texMode == TexturingModes.SINGLE_UNIT_NOMIP &&
+			texFilter[0] != TextureFilters.BILINEAR)
+		{
+			spanMode = SPAN_NEAREST;
+			// Default sampler and no framebuffer blending: leave all perspective
+			// and wrap handling out of this span loop.
+			if (!perspective && currAlphaFactor == 256 &&
+				compBlender == Graphics3DPipelines.CompositingBlenders.REPLACE &&
+				texWrappers[0] == Graphics3DPipelines.TextureWrappers.POT_REPEAT &&
+				(texBlenders[0] == Graphics3DPipelines.TextureBlenders.REPLACE_FG ||
+				 texBlenders[0] == Graphics3DPipelines.TextureBlenders.WHITE_RGB ||
+				 texBlenders[0] == Graphics3DPipelines.TextureBlenders.WHITE_RGBA))
+			{
+				spanMode = SPAN_AFFINE;
+			}
+		}
+	}
 
-		// Get into the render loop proper.
+	// Solid-color span, no need to do any texturing
+	private void solidSpan(int pos, int end, float z, int color)
+	{
+		if ((color >>> 24) < rasterThreshold) { return; }
+		if ((color >>> 24) == 0) { color |= 0xFF000000; }
+		final int[] dst = rasterData;
+		if (!rasterDepthTest) { Arrays.fill(dst, pos, end, color); return; }
+		final short[] depth = depthBuffer;
+		final boolean write = rasterDepthWrite;
+		final float dz = zStep;
+		for (; pos < end; pos++, z += dz)
+		{
+			final short zz = (short) z;
+			if (depth[pos] < zz) { continue; }
+			if (write) { depth[pos] = zz; }
+			dst[pos] = color;
+		}
+	}
 
-		float zStep  = usesDepth ? (zMidR - zMidL) * invMidSpan : 0;
-		float pwStep = doPerspective ? (pwMidR - pwMidL) * invMidSpan : 0;
+	// Interpolated color span, only blending needed is between vertex colors
+	private void smoothSpan(int pos, int end, float z, int a, int r, int g, int b)
+	{
+		final int[] dst = rasterData;
+		final short[] depth = depthBuffer;
+		final boolean test = rasterDepthTest, write = rasterDepthWrite;
+		final int threshold = rasterThreshold;
+		final int da = stepA, dr = stepR, dg = stepG, db = stepB;
+		final float dz = zStep;
+		for (; pos < end; pos++, z += dz, a += da, r += dr, g += dg, b += db)
+		{
+			final short zz = (short) z;
+			if (test && depth[pos] < zz) { continue; }
+			int pixel = ((a << 8) & 0xFF000000) | (r & 0x00FF0000) | ((g >> 8) & 0xFF00) | ((b >> 16) & 0xFF);
+			if ((pixel >>> 24) < threshold) { continue; }
+			if ((pixel >>> 24) == 0) { pixel |= 0xFF000000; }
+			if (write) { depth[pos] = zz; }
+			dst[pos] = pixel;
+		}
+	}
 
+	// Affine-mapped span, no need for perspective correction or any expensive
+	// texturing math.
+	private void affineSpan(int pos, int end, float z)
+	{
+		final int[] dst = rasterData;
+		final short[] depth = depthBuffer;
+		final boolean test = rasterDepthTest, write = rasterDepthWrite;
+		final int threshold = rasterThreshold;
+		final Image2D img = textures[0].texImage;
+		final int[] src = img.image;
+		final int maskS = img.width - 1, maskT = img.height - 1, shift = img.widthShift;
+		final boolean modulate = texBlenders[0] != Graphics3DPipelines.TextureBlenders.REPLACE_FG;
+		final int forceAlpha = texBlenders[0] == Graphics3DPipelines.TextureBlenders.WHITE_RGB ? 0xFF000000 : 0;
+		final float ds = stepS[0], dt = stepT[0], dz = zStep;
+		float s = curS[0], t = curT[0];
+		for (; pos < end; pos++, z += dz, s += ds, t += dt)
+		{
+			final short zz = (short) z;
+			if (test && depth[pos] < zz) { continue; }
+			
+			final int u = (int) (s + 32768.0f) & maskS;
+			final int v = (int) (t + 32768.0f) & maskT;
+			int pixel = src[(v << shift) + u];
+			if (modulate)
+			{ 
+				final int nzero = (pixel & 0x007F7F7F) + 0x007F7F7F;
+				pixel = (pixel - ((nzero & pixel & 0x00808080) >>> 7)) | forceAlpha;
+			}
+			if ((pixel >>> 24) < threshold) { continue; }
+			if ((pixel >>> 24) == 0) { pixel |= 0xFF000000; }
+			if (write) { depth[pos] = zz; }
+			dst[pos] = pixel;
+		}
+	}
+
+	// Base-level nearest with a constant primary color.
+	private void nearestSpan(int pos, int end, float z, float pw, int color)
+	{
+		final int[] dst = rasterData;
+		final short[] depth = depthBuffer;
+		final Image2D img = textures[0].texImage;
+		final int[] src = img.image;
+		final int width = img.width, height = img.height;
+		final int maxS = width - 1, maxT = height - 1;
+		final boolean mask = texWrappers[0] == Graphics3DPipelines.TextureWrappers.POT_REPEAT;
+		final boolean clamp = texWrappers[0] == Graphics3DPipelines.TextureWrappers.CLAMP;
+		final Graphics3DPipelines.TextureBlender tex = texBlenders[0];
+		final boolean white = tex == Graphics3DPipelines.TextureBlenders.WHITE_RGB ||
+			tex == Graphics3DPipelines.TextureBlenders.WHITE_RGBA;
+		final int forceAlpha = tex == Graphics3DPipelines.TextureBlenders.WHITE_RGB ? 0xFF000000 : 0;
+		final int blendColor = texBlendColors[0];
+		final Graphics3DPipelines.CompositingBlender blender = compBlender;
+		final boolean replace = blender == Graphics3DPipelines.CompositingBlenders.REPLACE;
+		final boolean test = rasterDepthTest, write = rasterDepthWrite;
+		final boolean perspective = rasterPerspective;
+		final int threshold = rasterThreshold, factor = currAlphaFactor;
+		final float dz = zStep, dpw = pwStep;
+		final float ds = stepS[0], dt = stepT[0];
+		float s = curS[0], t = curT[0];
+		float invPw = perspective ? M3GMath.fastReciprocal(pw) : 1.0f;
+		float di = 0.0f;
+		final int span = correctionSpan;
+
+		while (pos < end)
+		{
+			int stop = end;
+			if (perspective)
+			{
+				final float denom = pw * (pw + dpw * span);
+				di = Float.intBitsToFloat(0x7EF127EA - Float.floatToRawIntBits(denom));
+				di = di * (2.0f - denom * di);
+				di = -pwStep * di;
+				if (stop - pos > span) { stop = pos + span; }
+			}
+			
+			for (; pos < stop; pos++, z += dz, s += ds, t += dt, pw += dpw, invPw += di)
+			{
+				final short zz = (short) z;
+				if (test && depth[pos] < zz) { continue; }
+				int u = (int) (s * invPw + 32768.0f) - 32768;
+				int v = (int) (t * invPw + 32768.0f) - 32768;
+				if (mask) { u &= maxS; v &= maxT; }
+				else if (clamp)
+				{
+					u = u < 0 ? 0 : (u > maxS ? maxS : u);
+					v = v < 0 ? 0 : (v > maxT ? maxT : v);
+				}
+				else
+				{
+					u = Graphics3DPipelines.repeat(u, width);
+					v = Graphics3DPipelines.repeat(v, height);
+				}
+				int pixel = src[v * width + u];
+				if (white)
+				{
+					final int nzero = (pixel & 0x007F7F7F) + 0x007F7F7F;
+					pixel = (pixel - ((nzero & pixel & 0x00808080) >>> 7)) | forceAlpha;
+				}
+				else if (tex != Graphics3DPipelines.TextureBlenders.REPLACE_FG)
+					{ pixel = tex.blend(color, pixel, blendColor); }
+					
+				final int alpha = ((pixel >>> 24) * factor) >> 8;
+				if (alpha < threshold) { continue; }
+				if (alpha == 0) { pixel |= 0xFF000000; }
+				if (write) { depth[pos] = zz; }
+				dst[pos] = replace ? pixel : blender.blend(dst[pos], pixel, alpha);
+			}
+		}
+	}
+
+	private synchronized void renderTriangleHalf(int baseColor, int half, int yStart, int yEnd,
+		Triangle triScreen, boolean hasColors, float depthOffset)
+	{
+		final int units = ACTIVE_TEXTURE_UNITS;
+		final float dz = zStep, dpw = pwStep;
 		float yDiv = half == 0 ? M3GMath.fastReciprocal(yMid - yTop) : M3GMath.fastReciprocal(yBot - yMid);
 
 		float subY = yStart - (half == 0 ? yTop : yMid);
@@ -1570,75 +1754,99 @@ public class Graphics3D
 		float dxL_dy  = (half == 0 ? xMidL - xTop : xBot - xMidL) * yDiv;
 		float dxR_dy  = (half == 0 ? xMidR - xTop : xBot - xMidR) * yDiv;
 		float dzL_dy  = (half == 0 ? zMidL - zTop  : zBot - zMidL)  * yDiv;
-		float dpwL_dy = (half == 0 ? pwMidL - pwTop : pwBot - pwMidL) * yDiv;
+		float dpwL_dy = rasterPerspective ? (half == 0 ? pwMidL - pwTop : pwBot - pwMidL) * yDiv : 0.0f;
 
-		if (hasTexture)
+		for (int i = 0; i < units; i++)
 		{
-			for (byte i = 0; i < ACTIVE_TEXTURE_UNITS; i++)
-			{
-				dsL_dy[i] = (half == 0 ? sMidL[i] - sTop[i] : sBot[i] - sMidL[i]) * yDiv;
-				dtL_dy[i] = (half == 0 ? tMidL[i] - tTop[i] : tBot[i] - tMidL[i]) * yDiv;
-
-				sL[i] = (half == 0 ? sTop[i] : sMidL[i]) + subY * dsL_dy[i];
-				tL[i] = (half == 0 ? tTop[i] : tMidL[i]) + subY * dtL_dy[i];
-			}
+			dsL_dy[i] = (half == 0 ? sMidL[i] - sTop[i] : sBot[i] - sMidL[i]) * yDiv;
+			dtL_dy[i] = (half == 0 ? tMidL[i] - tTop[i] : tBot[i] - tMidL[i]) * yDiv;
+			sL[i] = (half == 0 ? sTop[i] : sMidL[i]) + subY * dsL_dy[i];
+			tL[i] = (half == 0 ? tTop[i] : tMidL[i]) + subY * dtL_dy[i];
 		}
 
 		float xL  = (half == 0 ? xTop  : xMidL)  + subY * dxL_dy;
 		float xR  = (half == 0 ? xTop  : xMidR)  + subY * dxR_dy;
 		float zL  = (half == 0 ? zTop  : zMidL)  + subY * dzL_dy;
-		float pwL = (half == 0 ? pwTop : pwMidL) + subY * dpwL_dy;
+		float pwL = rasterPerspective ? (half == 0 ? pwTop : pwMidL) + subY * dpwL_dy : 0.0f;
 
 		int rowIdx = (originY + viewy + yStart) * canvasWidth + originX + viewx;
 
 		for (int y = yStart; y < yEnd; y++, xL += dxL_dy, xR += dxR_dy, zL += dzL_dy, pwL += dpwL_dy, rowIdx += canvasWidth)
 		{
+			int ixL, ixR;
 			// Odd scanlines just copy from even ones in half res mode.
-			if(Mobile.halfResM3GRaster && (y & 1) != 0)
+			if (rasterHalf && (y & 1) != 0)
 			{
 				if (y > viewClipT && viewClipR > viewClipL)
 				{
-					System.arraycopy(rasterData, (originY + viewy + (y - 1)) * canvasWidth + originX + viewx + viewClipL,
-						rasterData, (originY + viewy + y) * canvasWidth + originX + viewx + viewClipL, viewClipR - viewClipL);
-				}
-
-				if (hasTexture)
-				{
-					for (byte i = 0; i < ACTIVE_TEXTURE_UNITS; i++)
+					// Preserve copy order: delaying all copies until the end can
+					// duplicate a later triangle that never touched this odd row.
+					final int pending = halfRows[y >> 1];
+					if (pending != 0)
 					{
-						sL[i] += dsL_dy[i];
-						tL[i] += dtL_dy[i];
+						final int left = pending >>> 16, right = pending & 0xFFFF;
+						System.arraycopy(rasterData, rowIdx + left - canvasWidth,
+							rasterData, rowIdx + left, right - left);
+						halfRows[y >> 1] = 0;
 					}
 				}
-				continue;
+
+				ixL = ixR = 0;
 			}
-
-			int ixL = (int) (xL + 0.999999f);
-			int ixR = (int) (xR + 0.999999f);
-
-			if (ixL < viewClipL) { ixL = viewClipL; }
-			if (ixR > viewClipR) { ixR = viewClipR; }
-
-			if (ixL >= ixR)
+			else
 			{
-				if (hasTexture)
-				{
-					for (byte i = 0; i < ACTIVE_TEXTURE_UNITS; i++)
-					{
-						sL[i] += dsL_dy[i];
-						tL[i] += dtL_dy[i];
-					}
-				}
-				continue;
+				ixL = (int) (xL + 0.999999f);
+				ixR = (int) (xR + 0.999999f);
+				if (ixL < viewClipL) { ixL = viewClipL; }
+				if (ixR > viewClipR) { ixR = viewClipR; }
 			}
 
+			// Even clipped or duplicated scanlines must advance the left edge.
+			final float diffX = ixL - xL;
+			for (int i = 0; i < units; i++)
+			{
+				if (ixL < ixR)
+				{
+					curS[i] = sL[i] + diffX * stepS[i];
+					curT[i] = tL[i] + diffX * stepT[i];
+				}
+				sL[i] += dsL_dy[i];
+				tL[i] += dtL_dy[i];
+			}
+			if (ixL >= ixR) { continue; }
+
+			final int pos = rowIdx + ixL, end = rowIdx + ixR;
+			final float z = rasterDepthTest ? zL + diffX * dz + depthOffset : 0.0f;
+			
+			if (rasterDepthTest && end - pos >= 16 && depthBuffer[pos] < (short) z &&
+				depthBuffer[end - 1] < (short) (z + dz * (end - pos - 1)))
+			{
+				final short[] depth = depthBuffer;
+				int probe = pos + 1;
+				float pz = z + dz;
+				while (probe < end && depth[probe] < (short) pz) { probe++; pz += dz; }
+				if (probe == end) { continue; }
+			}
+
+			if (rasterHalf && rasterColorWrite)
+			{
+				final int pending = halfRows[y >> 1];
+				final int left = pending == 0 ? ixL : M3GMath.min(ixL, pending >>> 16);
+				final int right = M3GMath.max(ixR, pending & 0xFFFF);
+				halfRows[y >> 1] = (left << 16) | right;
+			}
+
+			if (spanMode == SPAN_AFFINE) { affineSpan(pos, end, z); continue; }
+			if (spanMode == SPAN_COLOR && !hasColors) { solidSpan(pos, end, z, baseColor); continue; }
+
+			int deltaA = 0, deltaR = 0, deltaG = 0, deltaB = 0;
 			// Do we have vertex colors? If so, get the span edges' colors here,
 			// that way, the inner loop only needs to do a simple addition.
 			if (hasColors)
 			{
-				final int colorA = triScreen.colorA();
-				final float dx = ixL - triScreen.xA();
-				final float dy = y - triScreen.yA();
+				final int colorA = baseColor;
+				final float dx = ixL - triScreen.xA;
+				final float dy = y - triScreen.yA;
 
 				// Everyone goes to 16.16 fixed point, innermost X loop can get colors right away
 				// with this.
@@ -1648,182 +1856,144 @@ public class Graphics3D
 				deltaB = (int) (((colorA & 0xFF)         + dx * bStepX + dy * bStepY) * 65536.0f);
 			}
 
-			// Color and depth share the same physical render-target index.
-			int rasterIdx = rowIdx + ixL;
+			if (spanMode == SPAN_COLOR) { smoothSpan(pos, end, z, deltaA, deltaR, deltaG, deltaB); continue; }
 
-			final float diffX = ixL - xL;
-			float pw = doPerspective ? pwL + (diffX) * pwStep : 0.0f;
-			float invPw = doPerspective ? M3GMath.fastReciprocal(pw) : 1.0f;
-			float stepInvPw = 0.0f;
-			float z  = usesDepth ? zL  + (diffX) * zStep + depthOffset : -32768.0f;
-
-			if (hasTexture)
+			final float pw = rasterPerspective ? pwL + diffX * dpw : 0.0f;
+			if (spanMode == SPAN_NEAREST) { nearestSpan(pos, end, z, pw, baseColor); }
+			else
 			{
-				// We'll use DDA for texturing as well, saves many multiply and
-				// add operations for each textured pixel.
-				for (byte i = 0; i < ACTIVE_TEXTURE_UNITS; i++)
-				{
-					curS[i] = (sL[i]) + (diffX * stepS[i]);
-					curT[i] = (tL[i]) + (diffX * stepT[i]);
-
-					sL[i] += dsL_dy[i];
-					tL[i] += dtL_dy[i];
-				}
-			}
-
-			// If we don't do perspective correction, this will basically always
-			// evaluate to false below (screens with higher horizontal res bigger
-			// than Integer.MAX_VALUE don't even exist).
-			int perspX = doPerspective ? ixL : Integer.MAX_VALUE;
-
-			// Draw the pixels for the current y-coordinate
-			for (int x = ixL; x < ixR; x++, z += zStep, pw += pwStep, invPw += stepInvPw, fogFactor += stepFogFactor, rasterIdx++)
-			{
-				// Subsampling block. A.K.A, where we calculate anything that
-				// is too expensive to run per-pixel but cannot be done only once
-				// for the whole triangle Y scanline due to large precision loss.
-				if (x == perspX)
-				{
-					// Calling M3GMath.fastReciprocal() in here was deemed
-					// too expensive by the profiler, so we'll be inlining an
-					// even simpler alternative in here instead
-					// (single Newton-Raphson step)).
-					float denom = pw * (pw + pwStep * pCorrSpanLen);
-					float invDenom = Float.intBitsToFloat(0x7EF127EA - Float.floatToRawIntBits(denom));
-					invDenom = invDenom * (2.0f - denom * invDenom);
-
-					stepInvPw = -pwStep * invDenom;
-
-					// Compute start and end fog factors for this 16-pixel span
-					if (hasFog)
-					{
-						float zEyeStart = invPw;
-						float zEyeEnd = invPw + stepInvPw * pCorrSpanLen;
-
-						float fStart, fEnd;
-						if (fogMode == Fog.LINEAR)
-						{
-							fStart = (fogFarNorm - zEyeStart * invFogDiv) * 256.0f;
-							fEnd   = (fogFarNorm - zEyeEnd   * invFogDiv) * 256.0f;
-						}
-						else
-						{
-							fStart = M3GMath.exp(-fogDensity * zEyeStart) * 256.0f;
-							fEnd   = M3GMath.exp(-fogDensity * zEyeEnd)   * 256.0f;
-						}
-
-						fogFactor = (int) ((fStart < 0.0f ? 0.0f : (fStart > 255.0f ? 255.0f : fStart)) * 256.0f);
-						// This one bears a bit of explanation as we aren't just clamping and multiplying
-						// by 256 to use fixed point:
-						// The stepping factor is calculated by unscaling the start factor (0.00390625f is 1/256), then
-						// scaling by delta (invSpanLen * 256).
-						stepFogFactor = (int) (((fEnd < 0.0f ? 0.0f : (fEnd > 255.0f ? 255.0f : fEnd)) - (fogFactor * 0.00390625f)) * INV_SPAN_TABLE[pCorrSpanLen] * 256.0f);
-					}
-
-					// perspX now moves to the next span.
-					perspX += pCorrSpanLen;
-				}
-
-				// Only depth test if the compositingMode has the feature enabled. If
-				// compositingMode is not set, check if this target has depthBuffer enabled.
-				if(this.depthBuffer[rasterIdx] < (short) z)
-				{
-					// We need to increment the color and texture deltas even when discarding
-					// by depth, otherwise color and texturing spans on objects partially
-					// occluded by others won't be correct.
-					if (hasColors) { deltaA += stepA; deltaR += stepR; deltaG += stepG; deltaB += stepB; }
-					if(hasTexture)
-					{
-						for (byte i = 0; i < ACTIVE_TEXTURE_UNITS; i++) { curS[i] += stepS[i]; curT[i] += stepT[i]; }
-					}
-					continue;
-				}
-
-				// We have to do texture blending if we have vertex colors, as any available texture goes on top of them
-				if (hasColors)
-				{
-					// Interpolate from xL to xR based on current pixel xy coordinate.
-					// No need to calculate barycentric coords on every pixel.
-
-					// We could call M3GMath.max/min here, but a simple & to
-					// clamp these to [0,255] range is faster and should not
-					// cause overflow
-					paintPixel = ((deltaA << 8) & 0xFF000000) |
-						(deltaR & 0x00FF0000) |
-						((deltaG >> 8) & 0x0000FF00) |
-						((deltaB >> 16) & 0x000000FF);
-
-					deltaA += stepA; deltaR += stepR; deltaG += stepG; deltaB += stepB;
-				}
-				// Otherwise, we just use the default vertex color for this triangle
-				else { paintPixel = defVertColor; }
-
-				texMode.applyTexture(invPw, x, y);
-
-				/*
-				 * Alpha test BEFORE any depth write: transparent fragments must not
-				 * occlude geometry drawn later (games rely on this — e.g. tree canopies
-				 * with alpha cutouts drawn before the ground). The depth buffer is only
-				 * updated by fragments that survive this test.
-				 */
-				final int alpha = ((paintPixel >>> 24) * currAlphaFactor) >> 8;
-
-				if (alpha < alphaThreshold) { continue; }
-
-				/*
-				 * Yes, this is back. Now there's a bunch of apps that rely on
-				 * this. Namely, 3D Constructo Combat and some versions of Tower
-				 * Bloxx Deluxe 3D.
-				 */
-				if(alpha == 0) { paintPixel |= 0xFF000000; }
-
-				// Update the depth buffer if depth write is enabled (alpha pixels do not write Z)
-				if (usesDepthWrite) { this.depthBuffer[rasterIdx] = (short) z; }
-
-				// Only write to the screen if color write is enabled.
-				if(!colorEnabled) { continue; }
-
-				// Blend the fog, all important calculations were done prior.
-				if (hasFog)
-				{
-					/*
-					 * M3G specifies that, the smaller the fogFactor value, the more we
-					 * should blend the fog color into the received color... which means
-					 * that the fog's contribution to the resulting color should be
-					 * 1 - fogFactor;
-					 */
-					final int fAmount = fogFactor >> 8;
-					
-					int pixRB = paintPixel & 0x00FF00FF;
-					int pixG  = (paintPixel >> 8) & 0xFF;
-
-					int outRB = (fogRB + (((pixRB - fogRB) * fAmount) >> 8)) & 0x00FF00FF;
-					int outG  = fogG + (((pixG - fogG) * fAmount) >> 8);
-
-					paintPixel = (paintPixel & 0xFF000000) | outRB | (outG << 8);
-				}
-
-				if (doDither)
-				{
-					int dither = (((x ^ y) & 1) << 3) | ((y & 1) << 2) | (((x ^ y) & 2) << 1) | ((y & 2) >> 1);
-
-					int r = ((paintPixel >> 16) & 0xFF) + dither;
-					int g = ((paintPixel >>  8) & 0xFF) + dither;
-					int b =  (paintPixel        & 0xFF) + dither;
-
-					r = (r | ((255 - r) >> 31)) & 0xFF;
-					g = (g | ((255 - g) >> 31)) & 0xFF;
-					b = (b | ((255 - b) >> 31)) & 0xFF;
-
-					paintPixel = (paintPixel & 0xFF000000) | (r << 16) | (g << 8) | b;
-				}
-
-				rasterData[rasterIdx] = compBlender.blend(rasterData[rasterIdx], paintPixel, alpha);
+				generalSpan(pos, ixL, ixR, y, z, pw, baseColor, hasColors, deltaA, deltaR, deltaG, deltaB);
 			}
 		}
 	}
 
-	private synchronized void clearToTarget(Background background, Image2D bgImg, boolean isImageTarget)
+	// Pretty much the original code from renderTriangleHalf, but with some
+	// cleanups, and only used when absolutely necessary.
+	private void generalSpan(int rasterIdx, int ixL, int ixR, int y, float z, float pw,
+		int defVertColor, boolean hasColors, int deltaA, int deltaR, int deltaG, int deltaB)
+	{
+		final int[] dst = rasterData;
+		final short[] depth = depthBuffer;
+		final int da = stepA, dr = stepR, dg = stepG, db = stepB;
+		final int alphaFactor = currAlphaFactor, alphaThreshold = rasterThreshold;
+		final boolean usesDepth = rasterDepthTest, usesDepthWrite = rasterDepthWrite;
+		final boolean doPerspective = rasterPerspective, colorEnabled = rasterColorWrite;
+		final float dz = zStep, dpw = pwStep;
+		final int pCorrSpanLen = correctionSpan;
+		final Graphics3DPipelines.CompositingBlender blender = compBlender;
+		final boolean replace = blender == Graphics3DPipelines.CompositingBlenders.REPLACE;
+		final boolean singleBase = texMode == TexturingModes.SINGLE_UNIT_NOMIP;
+		final boolean hasTexture = ACTIVE_TEXTURE_UNITS != 0;
+		final TextureFilter filter = texFilter[0];
+		final Image2D baseImage = singleBase ? textures[0].texImage : null;
+		final boolean mask = singleBase && filter == TextureFilters.NEAREST_POT &&
+			texWrappers[0] == Graphics3DPipelines.TextureWrappers.POT_REPEAT;
+		final Graphics3DPipelines.TextureBlender tex = texBlenders[0];
+		final int blendColor = texBlendColors[0];
+		final float ds = stepS[0], dt = stepT[0];
+		final boolean doDither = rasterDither, hasFog = fogMode != 0;
+		final int fogRedBlue = fogRB, fogGreen = fogG;
+		int fogFactor = 65535, stepFogFactor = 0;
+
+		float s = curS[0], t = curT[0];
+		float invPw = doPerspective ? M3GMath.fastReciprocal(pw) : 1.0f;
+		float stepInvPw = 0.0f;
+		int x = ixL;
+		while (x < ixR)
+		{
+			int stop = ixR;
+			if (doPerspective)
+			{
+				if (stop - x > pCorrSpanLen) { stop = x + pCorrSpanLen; }
+				final float denom = pw * (pw + dpw * pCorrSpanLen);
+				stepInvPw = Float.intBitsToFloat(0x7EF127EA - Float.floatToRawIntBits(denom));
+				stepInvPw = stepInvPw * (2.0f - denom * stepInvPw);
+				stepInvPw = -pwStep * stepInvPw;
+
+				// Compute start and end fog factors for this correction span
+				if (hasFog)
+				{
+					float zEyeStart = invPw;
+					float zEyeEnd = invPw + stepInvPw * pCorrSpanLen;
+
+					float fStart, fEnd;
+					if (fogMode == Fog.LINEAR)
+					{
+						fStart = (fogFarNorm - zEyeStart * invFogDiv) * 256.0f;
+						fEnd   = (fogFarNorm - zEyeEnd   * invFogDiv) * 256.0f;
+					}
+					else
+					{
+						fStart = M3GMath.exp(-fogDensity * zEyeStart) * 256.0f;
+						fEnd   = M3GMath.exp(-fogDensity * zEyeEnd)   * 256.0f;
+					}
+
+					fogFactor = (int) ((fStart < 0.0f ? 0.0f : (fStart > 255.0f ? 255.0f : fStart)) * 256.0f);
+					// This one bears a bit of explanation as we aren't just clamping and multiplying
+					// by 256 to use fixed point:
+					// The stepping factor is calculated by unscaling the start factor (0.00390625f is 1/256), then
+					// scaling by delta (invSpanLen * 256).
+					stepFogFactor = (int) (((fEnd < 0.0f ? 0.0f : (fEnd > 255.0f ? 255.0f : fEnd)) - (fogFactor * 0.00390625f)) * INV_SPAN_TABLE[pCorrSpanLen] * 256.0f);
+				}
+			}
+
+			for (; x < stop; x++, rasterIdx++, z += dz, pw += dpw,
+				invPw += stepInvPw, fogFactor += stepFogFactor)
+			{
+				final short zz = (short) z;
+				if (usesDepth && depth[rasterIdx] < zz)
+				{
+					// Occluded pixels must still advance every interpolant.
+					if (hasColors) { deltaA += da; deltaR += dr; deltaG += dg; deltaB += db; }
+					if (singleBase) { s += ds; t += dt; }
+					else if (hasTexture)
+					{
+						for (int i = 0; i < ACTIVE_TEXTURE_UNITS; i++) { curS[i] += stepS[i]; curT[i] += stepT[i]; }
+					}
+					continue;
+				}
+
+				int pixel = defVertColor;
+				if (hasColors)
+				{
+					pixel = ((deltaA << 8) & 0xFF000000) | (deltaR & 0x00FF0000) | ((deltaG >> 8) & 0xFF00) | ((deltaB >> 16) & 0xFF);
+					deltaA += da; deltaR += dr; deltaG += dg; deltaB += db;
+				}
+				if (singleBase)
+				{
+					if (mask)
+					{
+						final int u = (int) (s * invPw + 32768.0f) & (baseImage.width - 1);
+						final int v = (int) (t * invPw + 32768.0f) & (baseImage.height - 1);
+						pixel = tex.blend(pixel, baseImage.image[(v << baseImage.widthShift) + u], blendColor);
+					}
+					else { pixel = filter.filterTexture(s * invPw, t * invPw, 0, baseImage, pixel); }
+					s += ds; t += dt;
+				}
+				else if (hasTexture) { pixel = texMode.applyTexture(invPw, x, y, pixel); }
+
+				final int alpha = ((pixel >>> 24) * alphaFactor) >> 8;
+				if (alpha < alphaThreshold) { continue; }
+				if (alpha == 0) { pixel |= 0xFF000000; }
+				if (usesDepthWrite) { depth[rasterIdx] = zz; }
+				if (!colorEnabled) { continue; }
+
+				if (hasFog)
+				{
+					final int fAmount = fogFactor >> 8;
+					int pixRB = pixel & 0x00FF00FF;
+					int pixG = (pixel >> 8) & 0xFF;
+					int outRB = (fogRedBlue + (((pixRB - fogRedBlue) * fAmount) >> 8)) & 0x00FF00FF;
+					int outG = fogGreen + (((pixG - fogGreen) * fAmount) >> 8);
+					pixel = (pixel & 0xFF000000) | outRB | (outG << 8);
+				}
+				if (doDither) { pixel = dither(pixel, x, y); }
+				dst[rasterIdx] = replace ? pixel : blender.blend(dst[rasterIdx], pixel, alpha);
+			}
+		}
+	}
+
+	private void clearToTarget(Background background, Image2D bgImg, int borderColor)
 	{
 		final int cropX = background.getCropX(), cropY = background.getCropY();
 		int cropW = background.getCropWidth(), cropH = background.getCropHeight();
@@ -1837,75 +2007,70 @@ public class Graphics3D
 
 		final int bgW = bgImg.getWidth();
 		final int bgH = bgImg.getHeight();
-		final boolean isNPOT = !(bgImg.isPowerOfTwo(bgW) && bgImg.isPowerOfTwo(bgH));
-		texWrappers[0] = getCoordWrapper(bgW, bgH, repeatX, repeatY, isNPOT);
+		final int stepX = (cropW << 16) / vieww;
+		final int stepY = (cropH << 16) / viewh;
+		final int firstX = (cropX << 16) + viewClipL * stepX;
+		final int width = viewClipR - viewClipL;
+		final int[] src = bgImg.image;
+		final boolean copyRow = !doDither && src != rasterData && stepX == 65536 &&
+			firstX >= 0 && (firstX >> 16) + width <= bgW;
 
-		int stepX = (cropW << 16) / vieww;
-		int stepY = (cropH << 16) / viewh;
-
-		Image2D destImg = isImageTarget ? (Image2D) this.target : null;
-
-		/*
-		 * The crop-to-viewport mapping always spans the full viewport; only the rows
-		 * and columns inside the visible part of it are actually painted.
-		 */
-		for (int py = viewClipT; py < viewClipB; py++)
+		// The same column map is used by every output row. BORDER pixels
+		// outside the image keep the clear color while REPEAT wraps
+		// independently.
+		if (!copyRow)
 		{
-			int currY = (cropY << 16) + py * stepY;
-			int currX = (cropX << 16) + viewClipL * stepX;
-			int screenY = py + viewy;
-			int rowOffset = (originY + viewy + py) * canvasWidth + originX + viewx;
-
-			for (int px = viewClipL; px < viewClipR; px++)
+			if (backgroundColumns == null || backgroundColumns.length < vieww)
+				{ backgroundColumns = new int[vieww]; }
+			for (int x = viewClipL, sx = firstX; x < viewClipR; x++, sx += stepX)
 			{
-				final int texX = currX >> 16;
-				final int texY = currY >> 16;
-
-				// In BORDER mode, out-of-bounds pixels stay as the clear color.
-				// And since we already filled rasterData with paintColor in
-				// clear(Background), we simply skip overwriting it here.
-				boolean outOfBounds = (!repeatX && (texX < 0 || texX >= bgW)) ||
-					(!repeatY && (texY < 0 || texY >= bgH));
-
-				if (outOfBounds)
-				{
-					currX += stepX;
-					continue;
-				}
-
-				final int texCoord = texWrappers[0].wrap(texX, texY, bgW, bgH);
-
-				int paintPixel = bgImg.image[bgImg.isPOT ?
-					((texCoord >>> 16) << bgImg.widthShift) + (texCoord & 0xFFFF) :
-					((texCoord >>> 16) * bgImg.width) + (texCoord & 0xFFFF)];
-
-				if (doDither)
-				{
-					int dither = (((px ^ py) & 1) << 3) | ((py & 1) << 2) | (((px ^ py) & 2) << 1) | ((py & 2) >> 1);
-
-					int r = ((paintPixel >> 16) & 0xFF) + dither;
-					int g = ((paintPixel >>  8) & 0xFF) + dither;
-					int b =  (paintPixel        & 0xFF) + dither;
-
-					r = (r | ((255 - r) >> 31)) & 0xFF;
-					g = (g | ((255 - g) >> 31)) & 0xFF;
-					b = (b | ((255 - b) >> 31)) & 0xFF;
-
-					paintPixel = (paintPixel & 0xFF000000) | (r << 16) | (g << 8) | b;
-				}
-
-				int screenX = px + viewx;
-
-				// Both are actually rather similar due to how FreeJ2ME+ implements these
-				if (isImageTarget)
-				{
-					destImg.image[destImg.isPOT ? (screenY << destImg.widthShift) + screenX :
-						(screenY * destImg.width) + screenX] = paintPixel;
-				}
-				else { rasterData[rowOffset + px] = paintPixel; }
-				currX += stepX;
+				int tx = sx >> 16;
+				if (tx < 0 || tx >= bgW) { tx = repeatX ? Graphics3DPipelines.repeat(tx, bgW) : -1; }
+				backgroundColumns[x] = tx;
 			}
 		}
+
+		int row = (originY + viewy + viewClipT) * canvasWidth + originX + viewx;
+		for (int py = viewClipT; py < viewClipB; py++, row += canvasWidth)
+		{
+			int ty = ((cropY << 16) + py * stepY) >> 16;
+			if (ty < 0 || ty >= bgH)
+			{
+				if (!repeatY)
+				{
+					Arrays.fill(rasterData, row + viewClipL, row + viewClipR, borderColor);
+					continue;
+				}
+				ty = Graphics3DPipelines.repeat(ty, bgH);
+			}
+			final int srcRow = ty * bgW;
+			if (copyRow)
+			{
+				System.arraycopy(src, srcRow + (firstX >> 16), rasterData, row + viewClipL, width);
+				continue;
+			}
+			for (int px = viewClipL; px < viewClipR; px++)
+			{
+				final int tx = backgroundColumns[px];
+				if (tx < 0) { rasterData[row + px] = borderColor; continue; }
+				final int pixel = src[srcRow + tx];
+				rasterData[row + px] = doDither ? dither(pixel, px, py) : pixel;
+			}
+		}
+	}
+
+	private static int dither(int paintPixel, int px, int py)
+	{
+		int dither = (((px ^ py) & 1) << 3) | ((py & 1) << 2) | (((px ^ py) & 2) << 1) | ((py & 2) >> 1);
+
+		// Saturate red and blue in parallel, using the spare bit above
+		// each byte to generate a mask of 255 if the add overflowed.
+		int rb = (paintPixel & 0x00FF00FF) + dither * 0x10001;
+		int carry = rb & 0x01000100;
+		rb = (rb | (carry - (carry >>> 8))) & 0x00FF00FF;
+		int g = ((paintPixel >>> 8) & 0xFF) + dither;
+		g = (g | ((255 - g) >> 31)) & 0xFF;
+		return (paintPixel & 0xFF000000) | (g << 8) | rb;
 	}
 
 	// Antialiasing here is done by just drawing antialiased lines over the
@@ -2085,18 +2250,34 @@ public class Graphics3D
 		{
 			int newCapacity = renderIndices.length * 2;
 			if (newCapacity < minCapacity) { newCapacity = minCapacity; }
-			renderIndices = new int[newCapacity];
-			renderIntData = new int[newCapacity * 3];
-			renderObjData = new Object[newCapacity * 4];
-			renderAlphaData = new int[newCapacity];
-			renderDistanceData = new float[newCapacity];
+			final int[] indices = new int[newCapacity];
+			final int[] intData = new int[newCapacity * 3];
+			final Object[] objData = new Object[newCapacity * 4];
+			final int[] alpha = new int[newCapacity];
+			final float[] distance = new float[newCapacity];
+			System.arraycopy(renderIndices, 0, indices, 0, renderOpCount);
+			System.arraycopy(renderIntData, 0, intData, 0, renderOpCount * 3);
+			System.arraycopy(renderObjData, 0, objData, 0, renderOpCount * 4);
+			System.arraycopy(renderAlphaData, 0, alpha, 0, renderOpCount);
+			System.arraycopy(renderDistanceData, 0, distance, 0, renderOpCount);
+			renderIndices = indices;
+			renderIntData = intData;
+			renderObjData = objData;
+			renderAlphaData = alpha;
+			renderDistanceData = distance;
 		}
 	}
 
 	// What we do when queuing things up for rendering is that we just
 	// store their references in global arrays, and sort their drawing order,
 	// that way, no extra memory is used for this functionality.
-	private void queueNode(Node node, Transform transform, int parentAlpha)
+	private Transform nodeTransform(int depth)
+	{
+		if (depth == nodeTransforms.size()) { nodeTransforms.add(new Transform()); }
+		return nodeTransforms.get(depth);
+	}
+
+	private void queueNode(Node node, Transform transform, int parentAlpha, int depth)
 	{
 		// Node not renderable? Skip it and its children.
 		if (!node.isRenderingEnabled() && !drawHiddenNodesDebugFlag) { return; }
@@ -2130,10 +2311,10 @@ public class Graphics3D
 				Group skeleton = ((SkinnedMesh) node).getSkeleton();
 				if (skeleton != null)
 				{
-					Transform sktr = new Transform();
+					Transform sktr = nodeTransform(depth);
 					skeleton.getCompositeTransform(sktr);
 					if (transform != null) { sktr.preMultiply(transform); }
-					queueNode(skeleton, sktr, alphaFactor);
+					queueNode(skeleton, sktr, alphaFactor, depth + 1);
 				}
 			}
 		}
@@ -2156,11 +2337,11 @@ public class Graphics3D
 				{
 					if (child instanceof Sprite3D || child instanceof Mesh || child instanceof Group)
 					{
-						Transform nodetr = new Transform();
+						Transform nodetr = nodeTransform(depth);
 						child.getCompositeTransform(nodetr);
 						if (transform != null) { nodetr.preMultiply(transform); }
 
-						queueNode(child, nodetr, alphaFactor);
+						queueNode(child, nodetr, alphaFactor, depth + 1);
 					}
 					child = child.right;
 				}
@@ -2302,8 +2483,7 @@ public class Graphics3D
 			Transform transform = (Transform) renderObjData[objIdx + 3];
 			int scope = renderIntData[op * 3 + 2];
 
-			// We do not draw objects with null data. This may happen during
-			// reordering.
+			// Do not draw incomplete operations.
 			if (obj == null || appearance == null) { continue; }
 
 			final int alphaFactor = renderAlphaData[op];
@@ -2311,13 +2491,12 @@ public class Graphics3D
 			if (obj instanceof Sprite3D) { renderSprite((Sprite3D) obj, transform, alphaFactor); }
 			else { renderSubmesh((VertexBuffer) obj, (IndexBuffer) renderObjData[objIdx + 1], appearance, transform, scope, alphaFactor); }
 		}
-		renderOpCount = 0;
 	}
 
 	// Gets a specific compositing mode blender for use in rendering operations.
 	// Doing it this way instead of the prior "blendCompositing" method with a
 	// switch-case provides a noticeable performance boost, as now we only
-	// need to call this ONCE for each triangle, rather than per-pixel.
+	// need to call this once per submesh, rather than per pixel.
 	private final Graphics3DPipelines.CompositingBlender getCompositingBlender(int blendMode)
 	{
 		switch (blendMode)
@@ -2340,7 +2519,7 @@ public class Graphics3D
 	// Gets a specific texture blender for use in rendering operations.
 	// Doing it this way instead of the prior "blendTexture" method with a
 	// massive switch-case provides a major performance boost, as now we only
-	// need to call this ONCE for each triangle, rather than per-pixel.
+	// need to call this once per submesh, rather than per pixel.
 	private final Graphics3DPipelines.TextureBlender getTextureBlender(int funcMode)
 	{
 		switch (funcMode)
@@ -2439,164 +2618,168 @@ public class Graphics3D
 	// amount of variables we'd need to pass into these calls on
 	// Graphics3DPipelins would destroy any performance gain of separating
 	// these texturing modes.
-	interface TexturingMode { void applyTexture(float invPw, int x, int y); }
+	interface TexturingMode { int applyTexture(float invPw, int x, int y, int pixel); }
 
 	static class TexturingModes
 	{
 		static final TexturingMode NO_UNIT = new TexturingMode()
 		{
 			@Override
-			public void applyTexture(float invPw, int x, int y) { /* NO-OP */ }
+			public int applyTexture(float invPw, int x, int y, int pixel) { return pixel; }
 		};
 
 		static final TexturingMode SINGLE_UNIT_NOMIP = new TexturingMode()
 		{
 			@Override
-			public void applyTexture(float invPw, int x, int y)
+			public int applyTexture(float invPw, int x, int y, int pixel)
 			{
-				texFilter[0].filterTexture(curS[0] * invPw, curT[0] * invPw, 0, textures[0].texImage);
+				pixel = texFilter[0].filterTexture(curS[0] * invPw, curT[0] * invPw, 0, textures[0].texImage, pixel);
 
 				curS[0] += stepS[0];
 				curT[0] += stepT[0];
+				return pixel;
 			}
 		};
 
 		static final TexturingMode MULTI_UNIT_NOMIP = new TexturingMode()
 		{
 			@Override
-			public void applyTexture(float invPw, int x, int y)
+			public int applyTexture(float invPw, int x, int y, int pixel)
 			{
-				for(byte i = 0; i < ACTIVE_TEXTURE_UNITS; i++)
+				for (int i = 0; i < ACTIVE_TEXTURE_UNITS; i++)
 				{
-					texFilter[i].filterTexture(curS[i] * invPw, curT[i] * invPw, i, textures[i].texImage);
+					pixel = texFilter[i].filterTexture(curS[i] * invPw, curT[i] * invPw, i, textures[i].texImage, pixel);
 
 					curS[i] += stepS[i];
 					curT[i] += stepT[i];
 				}
+				return pixel;
 			}
 		};
 
 		static final TexturingMode SINGLE_UNIT = new TexturingMode()
 		{
 			@Override
-			public void applyTexture(float invPw, int x, int y)
+			public int applyTexture(float invPw, int x, int y, int pixel)
 			{
 				float s = curS[0] * invPw;
 				float t = curT[0] * invPw;
 
-				Image2D targetImage = textures[0].texImage;
-
-				// Mipmapping support was requested.
-				targetImage = mipModes[0].selectLevel(textures[0], s, t,
-					sStepX[0], tStepX[0], sStepY[0], tStepY[0],
-					dwdx, dwdy, invPw, x, y);
-
-				// POT textures coming in with another fast path: Just use
-				// the difference in width between base level and target
-				// one as the reciprocal step!
-				float targetLevel = INV_MIP_TABLE[textures[0].texImage.widthShift - targetImage.widthShift];
-				s *= targetLevel;
-				t *= targetLevel;
-
-				texFilter[0].filterTexture(s, t, 0, targetImage);
+				final Texture2D texture = textures[0];
+				final int level = mipModes[0].selectLevel(texture, s, t,
+					sStepX[0], tStepX[0], sStepY[0], tStepY[0], dwdx, dwdy, invPw, x, y);
+				final float scale = texture.mipScales[level];
+				pixel = texFilter[0].filterTexture(s * scale, t * scale, 0, texture.mipmaps[level], pixel);
 
 				curS[0] += stepS[0];
 				curT[0] += stepT[0];
+				return pixel;
 			}
 		};
 
 		static final TexturingMode MULTI_UNIT = new TexturingMode()
 		{
 			@Override
-			public void applyTexture(float invPw, int x, int y)
+			public int applyTexture(float invPw, int x, int y, int pixel)
 			{
-				for(byte i = 0; i < ACTIVE_TEXTURE_UNITS; i++)
+				for (int i = 0; i < ACTIVE_TEXTURE_UNITS; i++)
 				{
 					float s = curS[i] * invPw;
 					float t = curT[i] * invPw;
 
-					Image2D targetImage = textures[i].texImage;
-
-					// Mipmapping support was requested.
-					if(mipModes[i] != null)
+					final Texture2D texture = textures[i];
+					Image2D targetImage = texture.texImage;
+					if (mipModes[i] != null)
 					{
-						targetImage = mipModes[i].selectLevel(textures[i], s, t,
-							sStepX[i], tStepX[i], sStepY[i], tStepY[i],
-							dwdx, dwdy, invPw, x, y);
-
-						// POT textures coming in with another fast path: Just use
-						// the difference in width between base level and target
-						// one as the reciprocal step!
-						float targetLevel = INV_MIP_TABLE[textures[i].texImage.widthShift - targetImage.widthShift];
-						s *= targetLevel;
-						t *= targetLevel;
+						final int level = mipModes[i].selectLevel(texture, s, t,
+							sStepX[i], tStepX[i], sStepY[i], tStepY[i], dwdx, dwdy, invPw, x, y);
+						final float scale = texture.mipScales[level];
+						targetImage = texture.mipmaps[level];
+						s *= scale;
+						t *= scale;
 					}
 
-					texFilter[i].filterTexture(s, t, i, targetImage);
+					pixel = texFilter[i].filterTexture(s, t, i, targetImage, pixel);
 
 					curS[i] += stepS[i];
 					curT[i] += stepT[i];
 				}
+				return pixel;
 			}
 		};
 	}
 
 
 	// This one is also faster staying here.
-	interface TextureFilter { void filterTexture(float s, float t, int unitIdx, Image2D targetImage); }
+	interface TextureFilter { int filterTexture(float s, float t, int unitIdx, Image2D targetImage, int pixel); }
 
 	static class TextureFilters
 	{
 		static final TextureFilter NEAREST = new TextureFilter()
 		{
 			@Override
-			public void filterTexture(float s, float t, int unitIdx, Image2D targetImage)
+			public int filterTexture(float s, float t, int unitIdx, Image2D targetImage, int pixel)
 			{
 				final int texCoord = texWrappers[unitIdx].wrap((int) (s + 32768.0f) - 32768,
-					(int) (t + 32768.0f) - 32768, targetImage.getWidth(), targetImage.getHeight());
+					(int) (t + 32768.0f) - 32768, targetImage.width, targetImage.height);
 
-				paintPixel = texBlenders[unitIdx].blend(paintPixel,
+				return texBlenders[unitIdx].blend(pixel,
 					targetImage.image[((texCoord >>> 16) * targetImage.width) + (texCoord & 0xFFFF)],
-					textures[unitIdx].getBlendColor());
+					texBlendColors[unitIdx]);
 			}
 		};
 
 		static final TextureFilter NEAREST_POT = new TextureFilter()
 		{
 			@Override
-			public void filterTexture(float s, float t, int unitIdx, Image2D targetImage)
+			public int filterTexture(float s, float t, int unitIdx, Image2D targetImage, int pixel)
 			{
-				final int texCoord = texWrappers[unitIdx].wrap((int) (s + 32768.0f) - 32768,
-					(int) (t + 32768.0f) - 32768, targetImage.getWidth(), targetImage.getHeight());
-
-				paintPixel = texBlenders[unitIdx].blend(paintPixel,
-					targetImage.image[((texCoord >>> 16) << targetImage.widthShift) + (texCoord & 0xFFFF)],
-					textures[unitIdx].getBlendColor());
+				final int maxS = targetImage.width - 1, maxT = targetImage.height - 1;
+				int u = (int) (s + 32768.0f) - 32768;
+				int v = (int) (t + 32768.0f) - 32768;
+				if (texWrappers[unitIdx] == Graphics3DPipelines.TextureWrappers.POT_REPEAT)
+				{
+					u &= maxS;
+					v &= maxT;
+				}
+				else
+				{
+					u = u < 0 ? 0 : (u > maxS ? maxS : u);
+					v = v < 0 ? 0 : (v > maxT ? maxT : v);
+				}
+				return texBlenders[unitIdx].blend(pixel, targetImage.image[(v << targetImage.widthShift) + u], texBlendColors[unitIdx]);
 			}
 		};
 
 		static final TextureFilter BILINEAR = new TextureFilter()
 		{
 			@Override
-			public void filterTexture(float s, float t, int unitIdx, Image2D targetImage)
+			public int filterTexture(float s, float t, int unitIdx, Image2D targetImage, int pixel)
 			{
-				final int texW = targetImage.getWidth();
-				final int texH = targetImage.getHeight();
+				final int texW = targetImage.width;
+				final int texH = targetImage.height;
 				// Shift s and t by 0.5 on the texel center for OpenGL-like filtering,
 				final int sFixed = (int) (s * 256.0f) - 128;
 				final int tFixed = (int) (t * 256.0f) - 128;
 		
-				final int xy0 = texWrappers[unitIdx].wrap(sFixed >> 8, tFixed >> 8,
-					texW, texH);
-				final int x0 = xy0 & 0xFFFF;
-				final int y0 = xy0 >>> 16;
-		
-				final int x1 = (x0 + 1 < texW) ? x0 + 1 : (texRepeatS[unitIdx] ? 0 : x0);
-				final int y1 = (y0 + 1 < texH) ? y0 + 1 : (texRepeatT[unitIdx] ? 0 : y0);
-		
-				final int baseY0 = targetImage.isPOT ? (y0 << targetImage.widthShift) : (y0 * texW);
-				final int baseY1 = targetImage.isPOT ? (y1 << targetImage.widthShift) : (y1 * texW);
-				
+				final int x0, x1, y0, y1;
+				if (targetImage.isPOT && texRepeatS[unitIdx] && texRepeatT[unitIdx])
+				{
+					x0 = (sFixed >> 8) & (texW - 1);
+					y0 = (tFixed >> 8) & (texH - 1);
+					x1 = (x0 + 1) & (texW - 1);
+					y1 = (y0 + 1) & (texH - 1);
+				}
+				else
+				{
+					final int xy0 = texWrappers[unitIdx].wrap(sFixed >> 8, tFixed >> 8, texW, texH);
+					x0 = xy0 & 0xFFFF;
+					y0 = xy0 >>> 16;
+					x1 = (x0 + 1 < texW) ? x0 + 1 : (texRepeatS[unitIdx] ? 0 : x0);
+					y1 = (y0 + 1 < texH) ? y0 + 1 : (texRepeatT[unitIdx] ? 0 : y0);
+				}
+
+				final int baseY0 = y0 * texW, baseY1 = y1 * texW;
 				final int[] img = targetImage.image;
 				final int c00 = img[baseY0 + x0];
 				final int c10 = img[baseY0 + x1];
@@ -2606,19 +2789,18 @@ public class Graphics3D
 				// Fractional components
 				final int fx = sFixed & 0xFF;
 				final int fy = tFixed & 0xFF;
-				final int invFx = 256 - fx;
-				final int invFy = 256 - fy;
+				final int mask = 0x00FF00FF;
 				
-				final int rbTop = (((c00 & 0x00FF00FF) * invFx + (c10 & 0x00FF00FF) * fx) >>> 8) & 0x00FF00FF;
-				final int agTop = ((((c00 >>> 8) & 0x00FF00FF) * invFx + ((c10 >>> 8) & 0x00FF00FF) * fx) >>> 8) & 0x00FF00FF;
-				
-				final int rbBot = (((c01 & 0x00FF00FF) * invFx + (c11 & 0x00FF00FF) * fx) >>> 8) & 0x00FF00FF;
-				final int agBot = ((((c01 >>> 8) & 0x00FF00FF) * invFx + ((c11 >>> 8) & 0x00FF00FF) * fx) >>> 8) & 0x00FF00FF;
-				
-				final int rb = ((rbTop * invFy + rbBot * fy) >>> 8) & 0x00FF00FF;
-				final int ag = ((agTop * invFy + agBot * fy) >>> 8) & 0x00FF00FF;
-				
-				paintPixel = texBlenders[unitIdx].blend(paintPixel, (ag << 8) | rb, textures[unitIdx].getBlendColor());
+				int rbTop = c00 & mask, agTop = (c00 >>> 8) & mask;
+				int rbBot = c01 & mask, agBot = (c01 >>> 8) & mask;
+				rbTop = (rbTop + ((((c10 & mask) - rbTop) * fx) >> 8)) & mask;
+				agTop = (agTop + (((((c10 >>> 8) & mask) - agTop) * fx) >> 8)) & mask;
+				rbBot = (rbBot + ((((c11 & mask) - rbBot) * fx) >> 8)) & mask;
+				agBot = (agBot + (((((c11 >>> 8) & mask) - agBot) * fx) >> 8)) & mask;
+				final int rb = (rbTop + (((rbBot - rbTop) * fy) >> 8)) & mask;
+				final int ag = (agTop + (((agBot - agTop) * fy) >> 8)) & mask;
+
+				return texBlenders[unitIdx].blend(pixel, (ag << 8) | rb, texBlendColors[unitIdx]);
 			}
 		};
 	}

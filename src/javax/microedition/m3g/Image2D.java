@@ -39,6 +39,14 @@ public class Image2D extends Object3D
 
 	public Image2D(int format, int w, int h)
 	{
+		this(format, w, h, true);
+	}
+
+	// Mipmap levels don't show up in the viewer, so instead of doing some weird
+	// add-then-remove logic in Texture2D, just create those mipmaps with this
+	// constructor indtead.
+	Image2D(int format, int w, int h, boolean addToViewer)
+	{
 		/* As per JSR-184, throw IllegalArgumentException if format or dimensions are invalid. */
 		validateFormat(format);
 		validateDimensions(w, h);
@@ -50,7 +58,7 @@ public class Image2D extends Object3D
 		this.isPOT = isPowerOfTwo(w) && isPowerOfTwo(h);
 		this.widthShift = Integer.numberOfTrailingZeros(w);
 		this.image = new int[w * h];
-		Mobile.addM3GImageReference(this);
+		if (addToViewer) { Mobile.addM3GImageReference(this); }
 	}
 
 	public Image2D(int format, int w, int h, byte[] image)
@@ -275,12 +283,6 @@ public class Image2D extends Object3D
 	}
 
 	static final boolean isPowerOfTwo(int value) { return value > 0 && ((value & (value-1)) == 0); }
-
-	// Used for mipmap generation and render to image.
-	void setPixel(int x, int y, int argb)
-	{
-		this.image[this.isPOT ? (y << this.widthShift) + x : (y * this.width) + x] = argb;
-	}
 
 	public final byte getBpp()
 	{

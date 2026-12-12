@@ -18,7 +18,7 @@ package javax.microedition.m3g;
 
 import java.util.ArrayList;
 
-class Triangle
+final class Triangle
 {
 	// 1.0f / 255.0f, to prevent a bunch of divisions in lighting calculations
 	private static final float INVDIV = 0.003921569f;
@@ -31,10 +31,8 @@ class Triangle
 	// Temporary buffer for input and output vertices/texCoords/vertex colors.
 	private static final int[] inC = new int[3];
 	private static final int[] outC = new int[4];
-	private static final float[] inV = new float[12];
-	private static final float[][] inT = new float[Graphics3D.NUM_TEXTURE_UNITS][12];
 	private static final float[] outV = new float[16];
-	private static final float[][] outT = new float[Graphics3D.NUM_TEXTURE_UNITS][16];
+	private static final float[][] outT = new float[Graphics3D.NUM_TEXTURE_UNITS][8];
 
 	// Temporary variables for lighting calculations.
 	private static int matAmbient, matDiffuse, matSpecular, matEmissive, lightAlpha;
@@ -44,10 +42,7 @@ class Triangle
 	// data without needing to GC it every render pass (it'll still reallocate if the triangle count increases)
 	private static Triangle[] result;
 
-	// Used for sorting triangles front-to-back
-	private float sortZ;
-
-	private boolean hasVertexColors = false;
+	boolean hasVertexColors;
 
 	// These are for AntiAliasing. Since we use Edge AA (Wu's algorithm), it
 	// can be optimized by checking against shared edges to not antialias those
@@ -56,30 +51,20 @@ class Triangle
 	boolean edgeBCBoundary = false;
 	boolean edgeCABoundary = false;
 
-	private final int[] colors = new int[3];
+	// Nuking the prior getter setup, these are now readily accessible.
+	int colorA, colorB, colorC;
+	float xA, yA, zA, iwA;
+	float xB, yB, zB, iwB;
+	float xC, yC, zC, iwC;
+	// UV data array (Sa, Ta, Sb, Tb, Sc, Tc).
+	float[] uv;
 
-	// 1/w of each vertex after projection, for perspective-correct texturing.
-	private final float[] invW = new float[] { 1f, 1f, 1f };
-
-	private final float[] v = new float[12];
-		// xA, yA, zA, wA,
-		// xB, yB, zB, wB,
-		// xC, yC, zC, wC;
-		// 0   1   2   3
-
-	private float[][] t = new float[Graphics3D.ACTIVE_TEXTURE_UNITS][6];
-		// For each texture unit:
-		// [sA, tA,
-		// sB, tB,
-		// sC, tC,];
-		// 0   1
-		// We have no use for the `r` and `q` coordinates.
-
-	Triangle() { }
+	// Used for sorting triangles front-to-back
+	private float sortZ;
 
 	public static final Triangle[] fromVertAndTris(
 		// Position and texture vertex data
-		float[] vert, float[][] texc,
+		float[] vert, float[][] texc, float[] viewport,
 		// Material and shading
 		Material material, int shadingMode, boolean twoSide, boolean localCameraLight,
 		// Normal data
@@ -92,7 +77,9 @@ class Triangle
 	{
 		renderableTriangles[0] = 0;
 		final int totalTris = tris.length / 3;
-		boolean hasTex = texc[0] != null;
+		final int units = Graphics3D.ACTIVE_TEXTURE_UNITS;
+		final float scaleX = viewport[0], scaleY = viewport[5], scaleZ = viewport[10];
+		final float addX = viewport[3], addY = viewport[7], addZ = viewport[11];
 		// Is the app using lights? Set up to calculate per-vertex lighting.
 		boolean hasLighting = (vertNorms != null && material != null &&
 			lights != null && !lights.isEmpty());
@@ -112,7 +99,6 @@ class Triangle
 			Triangle[] newRef = new Triangle[totalTris * 2];
 			if (oldLen > 0) { System.arraycopy(Triangle.result, 0, newRef, 0, oldLen); }
 
-			for (int i = oldLen; i < totalTris * 2; i++) {newRef[i] = new Triangle(); }
 			Triangle.result = newRef;
 		}
 
@@ -161,51 +147,20 @@ class Triangle
 			final int idx1 = i1 << 2;
 			final int idx2 = i2 << 2;
 
-			// Cull as early as possible, so we save the need to even do copies.
-			// in those cases.
-			final float ax = vert[idx0], ay = vert[idx0 + 1], aw = vert[idx0 + 3];
-			final float bx = vert[idx1], by = vert[idx1 + 1], bw = vert[idx1 + 3];
-			final float cx = vert[idx2], cy = vert[idx2 + 1], cw = vert[idx2 + 3];
-
-			final boolean ccw = ((ax * by - ay * bx) * cw +
-				(bx * cy - by * cx) * aw + (cx * ay - cy * ax) * bw) > 0.0f;
-
-			// XOR: When even a ternary is considered "too much overhead".
-			final boolean isFrontFace = polygonClockwise ^ ccw;
-
-			final boolean cullTriangle = (cullingMode == PolygonMode.CULL_BACK && !isFrontFace) ||
-				(cullingMode == PolygonMode.CULL_FRONT && isFrontFace);
-
-			if (cullTriangle || outsideFrustum(vert, idx0, idx1, idx2)) { continue; }
-
-			Triangle.inV[0] = vert[idx0];     Triangle.inV[1] = vert[idx0 + 1];
-			Triangle.inV[2] = vert[idx0 + 2]; Triangle.inV[3] = vert[idx0 + 3];
-
-			Triangle.inV[4] = vert[idx1];     Triangle.inV[5] = vert[idx1 + 1];
-			Triangle.inV[6] = vert[idx1 + 2]; Triangle.inV[7] = vert[idx1 + 3];
-
-			Triangle.inV[8] = vert[idx2];     Triangle.inV[9] = vert[idx2 + 1];
-			Triangle.inV[10] = vert[idx2 + 2]; Triangle.inV[11] = vert[idx2 + 3];
-
-			if (hasTex)
+			// Winding is only needed for face culling or two-sided lighting.
+			boolean isFrontFace = true;
+			if (cullingMode != PolygonMode.CULL_NONE || (hasLighting && twoSide))
 			{
-				for (int u = 0; u < Graphics3D.ACTIVE_TEXTURE_UNITS; u++)
-				{
-					final float[] tex = texc[u];
-					if (tex != null)
-					{
-						final float[] inTU = Triangle.inT[u];
-						inTU[0] = tex[idx0];     inTU[1] = tex[idx0 + 1];
-						inTU[2] = tex[idx0 + 2]; inTU[3] = tex[idx0 + 3];
-
-						inTU[4] = tex[idx1];     inTU[5] = tex[idx1 + 1];
-						inTU[6] = tex[idx1 + 2]; inTU[7] = tex[idx1 + 3];
-
-						inTU[8] = tex[idx2];     inTU[9] = tex[idx2 + 1];
-						inTU[10] = tex[idx2 + 2]; inTU[11] = tex[idx2 + 3];
-					}
-				}
+				final float ax = vert[idx0], ay = vert[idx0 + 1], aw = vert[idx0 + 3];
+				final float bx = vert[idx1], by = vert[idx1 + 1], bw = vert[idx1 + 3];
+				final float cx = vert[idx2], cy = vert[idx2 + 1], cw = vert[idx2 + 3];
+				final boolean ccw = ((ax * by - ay * bx) * cw +
+					(bx * cy - by * cx) * aw + (cx * ay - cy * ax) * bw) > 0.0f;
+				isFrontFace = polygonClockwise ^ ccw;
+				if ((cullingMode == PolygonMode.CULL_BACK && !isFrontFace) ||
+					(cullingMode == PolygonMode.CULL_FRONT && isFrontFace)) { continue; }
 			}
+			if (outsideFrustum(vert, idx0, idx1, idx2)) { continue; }
 
 			// Do we have vertex colors? If so, prep them here
 			if (colorArray != null)
@@ -228,7 +183,7 @@ class Triangle
 						(components[idx + 2] & 0xFF);
 				}
 			}
-			else { inC[0] = inC[1] = inC[2] = vertices.getDefaultColor(); }
+			else if (hasLighting) { inC[0] = inC[1] = inC[2] = vertices.getDefaultColor(); }
 
 			if (hasLighting)
 			{
@@ -246,40 +201,19 @@ class Triangle
 				lastColor2 = Triangle.inC[2];
 			}
 
-			/*
-			 * Clip against the homogeneous near plane (z >= -w), interpolating
-			 * positions, texture coordinates and vertex colors before perspective division.
-			 *
-			 * First though, check if we even need to clip it at all, and save
-			 * a method call and a few copy operations if we don't.
-			 */
-			final int outCount;
-			final float[] srcV;
-			final float[][] srcT;
-			final int[] srcC;
-
-			final boolean needsNearClip = (Triangle.inV[2] < -Triangle.inV[3]) ||
-				(Triangle.inV[6] < -Triangle.inV[7])  ||
-				(Triangle.inV[10] < -Triangle.inV[11]);
-
-			if (!needsNearClip)
-			{
-				outCount = 3;
-				srcV = Triangle.inV;
-				srcT = Triangle.inT;
-				srcC = Triangle.inC;
-			}
-			else
-			{
-				outCount = clipNearPlane(Triangle.inV, Triangle.inT, Triangle.inC,
-						hasTex, texc, Triangle.outV, Triangle.outT, Triangle.outC);
-
-				if (outCount < 3) { continue; }
-
-				srcV = Triangle.outV;
-				srcT = Triangle.outT;
-				srcC = Triangle.outC;
-			}
+			// Clip against the homogeneous near plane (z >= -w), interpolating
+			// positions, texture coordinates and vertex colors before perspective division.
+			//
+			// First though, check if we even need to clip it at all, and save
+			// a method call and a few copy operations if we don't.
+			final boolean clipped = vert[idx0 + 2] < -vert[idx0 + 3] ||
+				vert[idx1 + 2] < -vert[idx1 + 3] || vert[idx2 + 2] < -vert[idx2 + 3];
+			final int outCount = clipped ? clipNearPlane(vert, texc, tris, triOffset, units) : 3;
+			if (outCount < 3) { continue; }
+			
+			final float[] srcV = clipped ? outV : vert;
+			final float[][] srcT = clipped ? outT : texc;
+			final int[] srcC = clipped ? outC : inC;
 
 			// AA is enabled? Check for shared edge boundaries
 			if(hasAA)
@@ -298,17 +232,19 @@ class Triangle
 				tEdgeABBoundary = !shared01;
 				tEdgeBCBoundary = !shared12;
 				tEdgeCABoundary = !shared20;
-			}
 
-			// Update strip history for the next iteration
-			prevI0 = i0;
-			prevI1 = i1;
-			prevI2 = i2;
+				// Update strip history for the next iteration
+				prevI0 = i0;
+				prevI1 = i1;
+				prevI2 = i2;
+			}
 
 			/* Triangulate the resulting polygon (3 or 4 vertices) as a fan. */
 			for (int fan = 0; fan + 2 < outCount; fan++)
 			{
-				final Triangle tri = Triangle.result[renderableTriangles[0]];
+				final int slot = renderableTriangles[0];
+				Triangle tri = result[slot];
+				if (tri == null) { result[slot] = tri = new Triangle(); }
 
 				if(hasAA)
 				{
@@ -328,64 +264,67 @@ class Triangle
 					}
 				}
 
-				// Apply perspective division to the triangle, it's going to NDC
-
-				int off0 = 0;             // Fan origin (vertex 0)
-				int off1 = (fan + 1) << 2; // Vertex 1
-				int off2 = (fan + 2) << 2; // Vertex 2
-
+				final int off0 = clipped ? 0 : idx0;
+				final int off1 = clipped ? (fan + 1) << 2 : idx1;
+				final int off2 = clipped ? (fan + 2) << 2 : idx2;
+				
 				// It is faster to calculate the reciprocal of w (1/w) and just
 				// multiply vertices and texture coordinates by it, than it is to
 				// constantly divide them by W here.
 				final float invW0 = 1.0f / srcV[off0 + 3];
 				final float invW1 = 1.0f / srcV[off1 + 3];
 				final float invW2 = 1.0f / srcV[off2 + 3];
+				
+				final float za = srcV[off0 + 2] * invW0;
+				final float zb = srcV[off1 + 2] * invW1;
+				final float zc = srcV[off2 + 2] * invW2;
+				
+				// Calculate the average Z for front-to-back sorting. Near
+				// geometry is placed first, to minimize overdraw.
+				tri.sortZ = (za + zb + zc) * -0.3333333334f;
 
-				tri.v[0] = srcV[off0] * invW0; tri.v[1] = srcV[off0 + 1] * invW0; tri.v[2] = srcV[off0 + 2] * invW0; tri.v[3] = 1.0f;
-				tri.v[4] = srcV[off1] * invW1; tri.v[5] = srcV[off1 + 1] * invW1; tri.v[6] = srcV[off1 + 2] * invW1; tri.v[7] = 1.0f;
-				tri.v[8] = srcV[off2] * invW2; tri.v[9] = srcV[off2 + 1] * invW2; tri.v[10] = srcV[off2 + 2] * invW2; tri.v[11] = 1.0f;
+				tri.xA = scaleX * (srcV[off0] * invW0) + addX;
+				tri.yA = scaleY * (srcV[off0 + 1] * invW0) + addY;
+				tri.zA = scaleZ * za + addZ; tri.iwA  = invW0;
+				tri.xB = scaleX * (srcV[off1] * invW1) + addX;
+				tri.yB = scaleY * (srcV[off1 + 1] * invW1) + addY;
+				tri.zB = scaleZ * zb + addZ; tri.iwB  = invW1;
+				tri.xC = scaleX * (srcV[off2] * invW2) + addX;
+				tri.yC = scaleY * (srcV[off2 + 1] * invW2) + addY;
+				tri.zC = scaleZ * zc + addZ; tri.iwC = invW2;
 
-				tri.invW[0] = invW0;
-				tri.invW[1] = invW1;
-				tri.invW[2] = invW2;
-
-				// Texture coordinates are stored as s/w and t/w if
-				// perspective correction is enabled (undone per-pixel in rasterizer)
-				if (hasTex)
+				if (units != 0)
 				{
-					if (Graphics3D.ACTIVE_TEXTURE_UNITS > tri.t.length) { tri.t = new float[Graphics3D.ACTIVE_TEXTURE_UNITS][6]; }
-
-					for (int u = 0; u < Graphics3D.ACTIVE_TEXTURE_UNITS; u++)
+					if (tri.uv == null || tri.uv.length < units * 6) { tri.uv = new float[units * 6]; }
+					final float[] dst = tri.uv;
+					final int a = off0 >> 1, b = off1 >> 1, c = off2 >> 1;
+					for (int u = 0, j = 0; u < units; u++, j += 6)
 					{
-						final float[] srcTU = srcT[u];
-						if (srcTU == null) { continue; }
+						final float[] src = srcT[u];
 
-						final float[] tu = tri.t[u];
-
+						// Texture coordinates are stored as s/w and t/w if
+						// perspective correction is enabled (undone per-pixel in rasterizer)
 						if (perspectiveCorrect)
 						{
-							tu[0] = srcTU[off0]     * invW0; tu[1] = srcTU[off0 + 1] * invW0;
-							tu[2] = srcTU[off1]     * invW1; tu[3] = srcTU[off1 + 1] * invW1;
-							tu[4] = srcTU[off2]     * invW2; tu[5] = srcTU[off2 + 1] * invW2;
+							dst[j]     = src[a] * invW0; dst[j + 1] = src[a + 1] * invW0;
+							dst[j + 2] = src[b] * invW1; dst[j + 3] = src[b + 1] * invW1;
+							dst[j + 4] = src[c] * invW2; dst[j + 5] = src[c + 1] * invW2;
 						}
 						else
 						{
-							tu[0] = srcTU[off0];     tu[1] = srcTU[off0 + 1];
-							tu[2] = srcTU[off1];     tu[3] = srcTU[off1 + 1];
-							tu[4] = srcTU[off2];     tu[5] = srcTU[off2 + 1];
+							dst[j]     = src[a]; dst[j + 1] = src[a + 1];
+							dst[j + 2] = src[b]; dst[j + 3] = src[b + 1];
+							dst[j + 4] = src[c]; dst[j + 5] = src[c + 1];
 						}
 					}
 				}
 
-				// Calculate the average Z for front-to-back sorting.
-				tri.sortZ = (tri.v[2] + tri.v[6] + tri.v[10]) * 0.33333334f;
-
 				if (hasColors)
 				{
 					tri.hasVertexColors = true;
-					tri.colors[0] = srcC[0];
-					tri.colors[1] = srcC[fan + 1];
-					tri.colors[2] = srcC[fan + 2];
+					tri.colorA = srcC[0];
+					tri.colorB = srcC[fan + 1];
+					tri.colorC = srcC[fan + 2];
 				}
 				else { tri.hasVertexColors = false; }
 
@@ -667,49 +606,40 @@ class Triangle
 	 * its vertex count. Positions, texture coordinates and vertex colors
 	 * interpolate linearly in clip space, which is exact for all.
 	 */
-	private static final int clipNearPlane(float[] inV, float[][] inT, int[] inC,
-		boolean hasTex, float[][] texc, float[] outV, float[][] outT, int[] outC)
+	private static int clipNearPlane(float[] inV, float[][] inT, int[] tris, int triOffset, int units)
 	{
 		int outCount = 0;
-
 		for (int i = 0; i < 3; i++)
 		{
-			final int j = (i + 1) & ((i - 2) >> 31); // j = (i + 1) % 3
-			final float wi = inV[4*i+3], wj = inV[4*j+3];
-			final float distanceI = inV[4*i+2] + wi;
-			final float distanceJ = inV[4*j+2] + wj;
+			final int j = i == 2 ? 0 : i + 1;
+			final int a = tris[triOffset + i] << 2, b = tris[triOffset + j] << 2;
+			final float distanceI = inV[a + 2] + inV[a + 3];
+			final float distanceJ = inV[b + 2] + inV[b + 3];
 			final boolean insideI = distanceI >= 0.0f, insideJ = distanceJ >= 0.0f;
 
 			if (insideI)
 			{
-				System.arraycopy(inV, 4*i, outV, 4*outCount, 4);
-				if(hasTex)
+				System.arraycopy(inV, a, outV, 4 * outCount, 4);
+				for (int u = 0; u < units; u++)
 				{
-					for (int u = 0; u < Graphics3D.ACTIVE_TEXTURE_UNITS; u++)
-					{
-						if (texc[u] != null) { System.arraycopy(inT[u], 4*i, outT[u], 4*outCount, 4); }
-					}
+					outT[u][2 * outCount]     = inT[u][a >> 1];
+					outT[u][2 * outCount + 1] = inT[u][(a >> 1) + 1];
 				}
-
-				outC[outCount] = inC[i];
-				outCount++;
+				outC[outCount++] = inC[i];
 			}
 			if (insideI != insideJ)
 			{
 				final float amt = distanceI / (distanceI - distanceJ);
 				for (int c = 0; c < 4; c++)
 				{
-					outV[4*outCount + c] = inV[4*i + c] + amt * (inV[4*j + c] - inV[4*i + c]);
-					if (hasTex)
-					{
-						for (int u = 0; u < Graphics3D.ACTIVE_TEXTURE_UNITS; u++)
-						{
-							if (texc[u] != null)
-							{
-								outT[u][4*outCount + c] = inT[u][4*i + c] + amt * (inT[u][4*j + c] - inT[u][4*i + c]);
-							}
-						}
-					}
+					outV[4 * outCount + c] = inV[a + c] + amt * (inV[b + c] - inV[a + c]);
+				}
+				for (int u = 0; u < units; u++)
+				{
+					final float[] src = inT[u];
+					final int s = a >> 1, t = b >> 1;
+					outT[u][2 * outCount]     = src[s] + amt * (src[t] - src[s]);
+					outT[u][2 * outCount + 1] = src[s + 1] + amt * (src[t + 1] - src[s + 1]);
 				}
 
 				final int cA = inC[i], cB = inC[j];
@@ -766,51 +696,4 @@ class Triangle
 
 		return false;
 	}
-
-	public static final void transform(Triangle[] triangles, int visibleTris, Transform trVert, Transform[] trTex, boolean hasTexture)
-	{
-		for (int i = 0; i < visibleTris; i++) { trVert.transform(triangles[i].v); }
-	}
-
-	private static final boolean isCounterClockwise(float[] vert, int idx0, int idx1, int idx2)
-	{
-		final float ax = vert[idx0], ay = vert[idx0 + 1], aw = vert[idx0 + 3];
-		final float bx = vert[idx1], by = vert[idx1 + 1], bw = vert[idx1 + 3];
-		final float cx = vert[idx2], cy = vert[idx2 + 1], cw = vert[idx2 + 3];
-
-		// Usually counterClockWise would be <= 0.0, but we're in Clip space
-		// here where Y is the inverse of NDC, so invert to > 0.0;
-		return ax * (by * cw - cy * bw) + bx * (cy * aw - ay * cw)
-			+ cx * (ay * bw - by * aw) > 0.0f;
-	}
-
-	public final float xA() { return v[0]; }
-	public final float yA() { return v[1]; }
-	public final float zA() { return v[2]; }
-	public final float wA() { return v[3]; }
-	public final float xB() { return v[4]; }
-	public final float yB() { return v[5]; }
-	public final float zB() { return v[6]; }
-	public final float wB() { return v[7]; }
-	public final float xC() { return v[8]; }
-	public final float yC() { return v[9]; }
-	public final float zC() { return v[10]; }
-	public final float wC() { return v[11]; }
-
-	public final float sA(int unit) { return t[unit][0]; }
-	public final float tA(int unit) { return t[unit][1]; }
-	public final float sB(int unit) { return t[unit][2]; }
-	public final float tB(int unit) { return t[unit][3]; }
-	public final float sC(int unit) { return t[unit][4]; }
-	public final float tC(int unit) { return t[unit][5]; }
-
-	public final float iwA() { return invW[0]; }
-	public final float iwB() { return invW[1]; }
-	public final float iwC() { return invW[2]; }
-
-	public final int colorA() { return colors[0]; }
-	public final int colorB() { return colors[1]; }
-	public final int colorC() { return colors[2]; }
-
-	public final boolean hasVertexColors() { return this.hasVertexColors; }
 }
