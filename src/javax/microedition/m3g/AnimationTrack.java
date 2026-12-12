@@ -65,7 +65,7 @@ public class AnimationTrack extends Object3D
 		copy.property = this.property;
 		copy.setController(this.controller);
 
-		addReference(copy.sequence);
+		copy.addReference(copy.sequence);
 		return copy;
 	}
 

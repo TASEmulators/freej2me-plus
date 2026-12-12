@@ -258,7 +258,8 @@ public abstract class Object3D implements Cloneable
 	protected void addReference(Object3D obj)
 	{
 		if(obj == null) { return; }
-		if (!curReferences.contains(obj)) { curReferences.addElement(obj); }
+		// A World can reference the same Camera as both a child and its active camera.
+		curReferences.addElement(obj);
 	}
 
 	protected void removeReference(Object3D obj)
