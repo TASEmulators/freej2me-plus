@@ -196,6 +196,7 @@ public class Config
 				sysSettings.put("sound", "on");
 				sysSettings.put("soundfont", "Default");
 				sysSettings.put("textfont", "Default");
+				sysSettings.put("netplayDeviceName", "FreeJ2ME-Plus");
 				// AWT Inputs
 				updateAWTInputs();
 				saveSystemConfig();
@@ -281,6 +282,7 @@ public class Config
 		if (!sysSettings.containsKey("sound")) { sysSettings.put("sound", Mobile.sound ? "on" : "off"); }
 		if (!sysSettings.containsKey("soundfont")) { sysSettings.put("soundfont", "Default"); }
 		if (!sysSettings.containsKey("textfont")) { sysSettings.put("textfont", Mobile.useCustomTextFont ? "Custom" : "Default"); }
+		if (!sysSettings.containsKey("netplayDeviceName")) { sysSettings.put("netplayDeviceName", "FreeJ2ME-Plus"); }
 
 		for (int i = 0; i < KEY_NAMES.length; i++)
 		{

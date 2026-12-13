@@ -1,0 +1,961 @@
+/*
+	This file is part of FreeJ2ME.
+
+	FreeJ2ME is free software: you can redistribute it and/or modify
+	it under the terms of the GNU General Public License as published by
+	the Free Software Foundation, either version 3 of the License, or
+	(at your option) any later version.
+
+	FreeJ2ME is distributed in the hope that it will be useful,
+	but WITHOUT ANY WARRANTY; without even the implied warranty of
+	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+	GNU General Public License for more details.
+
+	You should have received a copy of the GNU General Public License
+	along with FreeJ2ME.  If not, see http://www.gnu.org/licenses/
+*/
+package javax.bluetooth.impls;
+
+import java.io.IOException;
+import java.net.DatagramPacket;
+import java.net.DatagramSocket;
+import java.net.InetAddress;
+import java.net.MulticastSocket;
+import java.net.SocketTimeoutException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.HashSet;
+import java.util.concurrent.ConcurrentHashMap;
+
+import javax.bluetooth.DeviceClass;
+import javax.bluetooth.DiscoveryListener;
+import javax.bluetooth.RemoteDevice;
+import javax.bluetooth.ServiceRecord;
+import javax.bluetooth.UUID;
+
+import org.recompile.mobile.Mobile;
+
+// Transport for JSR-82 over TCP/IP
+public class NetworkTransport
+{
+	private static final String MULTICAST_GROUP = "239.47.250.1";
+	private static final int MULTICAST_PORT = 47251;
+	private static final int BROADCAST_INTERVAL_MS = 2500;
+
+	// How long a peer can remain unresponsive before being removed from the
+	// peer list.
+	private static final int PEER_TIMEOUT_MS = 10000;
+
+	// How long service searches / connection attempts wait for a peer's
+	// services to show up in its announcements before giving up.
+	static final int SERVICE_WAIT_MS = 4000;
+	private static final int SERVICE_POLL_MS = 200;
+
+	// How long an inquiry waits for at least one peer announcement before
+	// completing. This is done to prevent cases where a client would end up
+	// running an inquiry before a host's first announcement and would thus
+	// creat an empty device list, not finding a target to connect.
+	private static final int PEER_WAIT_MS = 3000;
+
+	// Minimum gap between direct replies to the same peer. Must be a large
+	// value otherwise we risk instances replying to each other indefinitely.
+	private static final long ECHO_MIN_INTERVAL_MS = 7000;
+
+	// Device Class reported for Netplay peers (major 0x200, minor 0x04).
+	private static final int PEER_CLASS = 0x200 | 0x04;
+
+	private static volatile NetworkTransport instance;
+
+	// This instance's identity
+	private final String localBtAddr;
+	private final String localFriendlyName;
+	private final String localIp;
+	private static volatile String localJarFilename = ""; // Currently loaded JAR filename (for netplay discovery)
+	private static volatile String localJarMD5 = ""; // Currently loaded JAR MD5 (for netplay discovery)
+
+	// Discovered peers, fed exclusively by UDP announcements
+	private final ConcurrentHashMap<String, PeerAnnouncement> discoveredPeers = new ConcurrentHashMap<String, PeerAnnouncement>();
+
+	// Services this instance offers; carried in every announcement
+	private final ConcurrentHashMap<String, ServiceInfo> localServices = new ConcurrentHashMap<String, ServiceInfo>();
+
+	// Direct peer (from mobile.bt.peer=<ip[:port]>). Announcements
+	// are also pushed there so the flag keeps working across subnets.
+	private final String directPeerIp;
+	private final int directPeerPort; // 0 when the peer didn't specify a port
+
+	private volatile boolean running = true;
+	private volatile boolean announceRequested = false; // Set to send an announcement round immediately
+	private Thread broadcastThread;
+	private Thread listenerThread;
+
+	// Port peers unicast announcements to. Ephemeral and therefore EXCLUSIVE
+	// to this process, so delivery never depends on who bound the shared
+	// rendezvous port first. (On Windows, unicast/broadcast sent to a port
+	// shared via SO_REUSEADDR reaches only the most recently bound socket,
+	// which is exactly why a client that started first never heard anything.)
+	private volatile int listenPort = MULTICAST_PORT;
+	private volatile DatagramSocket unicastSock;
+	private volatile DatagramSocket rendezvousSock;
+
+	// Rate limiter for the direct reply we send when a peer is first heard.
+	private final ConcurrentHashMap<String, Long> lastEchoMs = new ConcurrentHashMap<String, Long>();
+
+	// Multicast can be blocked by access points or filtered by host
+	// firewalls, this flag allows falling back to broadcast, localhost
+	// and unicast. Since this is LAN-only for now, it doesn't have much use.
+	private final boolean multicastEnabled =
+		!"false".equalsIgnoreCase(System.getProperty("mobile.bt.multicast", "true"));
+
+	private NetworkTransport(String localBtAddr, String friendlyName, String directPeerIp, int directPeerPort) throws IOException
+	{
+		this.localBtAddr = localBtAddr;
+		this.localFriendlyName = friendlyName;
+		this.directPeerIp = directPeerIp;
+		this.directPeerPort = directPeerPort;
+		this.localIp = getNonLoopbackIP();
+
+		Mobile.log(Mobile.LOG_INFO, NetworkTransport.class.getPackage().getName() + "." + NetworkTransport.class.getSimpleName() + ": " + "LAN transport up (IP: " + localIp + ")");
+		Mobile.log(Mobile.LOG_INFO, NetworkTransport.class.getPackage().getName() + "." + NetworkTransport.class.getSimpleName() + ": " + "Local BT address: " + localBtAddr + " (" + friendlyName + ")");
+		if (directPeerIp != null) { Mobile.log(Mobile.LOG_INFO, NetworkTransport.class.getPackage().getName() + "." + NetworkTransport.class.getSimpleName() + ": " + "Direct peer: " + directPeerIp); }
+	}
+
+	public static synchronized NetworkTransport init(String localBtAddr, String friendlyName)
+	{
+		if (instance != null) { return instance; }
+
+		String directPeer = System.getProperty("mobile.bt.peer", null);
+		int directPeerPort = 0;
+
+		// If directPeer contains a port <ip:port>, split it off since
+		// we push announcements to the Netplay's UDP port.
+		if (directPeer != null && directPeer.indexOf(':') >= 0)
+		{
+			String[] parts = directPeer.split(":", 2);
+			directPeer = parts[0];
+			try { directPeerPort = Integer.parseInt(parts[1]); }
+			catch (NumberFormatException e) { } // Fallback to shared announce port
+		}
+
+		String name = friendlyName;
+		String configName = System.getProperty("mobile.bt.name", null);
+		if (configName != null && configName.length() > 0) { name = configName; }
+
+		try
+		{
+			NetworkTransport transport = new NetworkTransport(localBtAddr, name, directPeer, directPeerPort);
+			transport.startDiscovery();
+			instance = transport;
+			return transport;
+		}
+		catch (IOException e)
+		{
+			Mobile.log(Mobile.LOG_ERROR, NetworkTransport.class.getPackage().getName() + "." + NetworkTransport.class.getSimpleName() + ": " + "Failed to start LAN transport: " + e.getMessage());
+			return null;
+		}
+	}
+
+	public static NetworkTransport getInstance() { return instance; }
+
+	private void startDiscovery()
+	{
+		// Start UDP broadcast thread (announce ourselves, pretty much)
+		broadcastThread = new Thread(new Runnable() {
+			@Override
+			public void run()
+			{
+				DatagramSocket sock = null;
+				try
+				{
+					// Create the socket announcements are SENT from.
+					sock = new DatagramSocket();
+					sock.setBroadcast(true);
+
+					while (running)
+					{
+						// Clear the announce flag since we're preparing one.
+						announceRequested = false;
+						
+						// setLoadedJar() and registerService() may run after
+						// the broadcast thread started, and the loaded game
+						// offered services can change, so send a freshly-built
+						// announcement every time.
+						byte[] announceMsg = buildAnnouncement().getBytes("UTF-8");
+
+						try
+						{
+							// Send to multicast group
+							if (multicastEnabled)
+							{
+								try
+								{
+									InetAddress group = InetAddress.getByName(MULTICAST_GROUP);
+									DatagramPacket pkt = new DatagramPacket(announceMsg, announceMsg.length, group, MULTICAST_PORT);
+									sock.send(pkt);
+								}
+								catch (Exception e) { } // Multicast not available
+							}
+
+							// Also send to broadcast address
+							try
+							{
+								InetAddress broadcast = InetAddress.getByName("255.255.255.255");
+								DatagramPacket pkt = new DatagramPacket(announceMsg, announceMsg.length, broadcast, MULTICAST_PORT);
+								sock.send(pkt);
+							}
+							catch (Exception e) { } // Broadcast not available
+
+							// Also send to localhost (LAN-play and the only thing i tested so far)
+							try
+							{
+								InetAddress localhost = InetAddress.getByName("127.0.0.1");
+								DatagramPacket pkt = new DatagramPacket(announceMsg, announceMsg.length, localhost, MULTICAST_PORT);
+								sock.send(pkt);
+							}
+							catch (Exception e) { } // Nothing we can do if localhost fails
+
+							// Push directly to the configured peer as well
+							// (the --netplay=ip[:port] argument that FJ2ME+ can
+							// launch with, or set by the netplay dialog).
+							if (directPeerIp != null && directPeerIp.length() > 0)
+							{
+								try
+								{
+									InetAddress peer = InetAddress.getByName(directPeerIp);
+									DatagramPacket pkt = new DatagramPacket(announceMsg, announceMsg.length, peer, (directPeerPort > 0) ? directPeerPort : MULTICAST_PORT);
+									sock.send(pkt);
+								}
+								catch (Exception e) { }
+							}
+						}
+						catch (Exception e) { }
+
+						// Sleep so that registerService()/setLoadedJar() can
+						// trigger an immediate announcement round instead of
+						// waiting for the next periodic one. Makes discovery
+						// a bit snappier.
+						try
+						{
+							long deadline = System.currentTimeMillis() + BROADCAST_INTERVAL_MS;
+							while (running && !announceRequested && System.currentTimeMillis() < deadline)
+							{
+								Thread.sleep(SERVICE_POLL_MS);
+							}
+						}
+						catch (InterruptedException e) { break; }
+					}
+				}
+				catch (Exception e)
+				{
+					Mobile.log(Mobile.LOG_ERROR, NetworkTransport.class.getPackage().getName() + "." + NetworkTransport.class.getSimpleName() + ": " + "Broadcast thread error: " + e.getMessage());
+				}
+				finally
+				{
+					if (sock != null) { sock.close(); }
+				}
+			}
+		}, "Netplay-Broadcast");
+		broadcastThread.setDaemon(true);
+		broadcastThread.start();
+
+		// Start UDP listener thread (discover other peers)
+		listenerThread = new Thread(new Runnable() {
+			@Override
+			public void run()
+			{
+				// 8KB should be more than enough for peer data
+				byte[] buf = new byte[8192];
+
+				while (running)
+				{
+					// Bind the exclusive unicast socket first: it is the one
+					// that guarantees delivery no matter who started first,
+					// and is thus one of the pillars of order-independent
+					// discovery (absolutely needed for proper Netplay).
+					if (unicastSock == null)
+					{
+						// Bind the unicast listener on an EXCLUSIVE port, this is
+						// the core of order-independent discovery (at least
+						// locally) since exclusive ports don't collide.
+						DatagramSocket us = null;
+						try
+						{
+							us = new DatagramSocket(0);
+							listenPort = us.getLocalPort();
+						}
+						catch (Exception e) { Mobile.log(Mobile.LOG_ERROR, NetworkTransport.class.getPackage().getName() + "." + NetworkTransport.class.getSimpleName() + ": " + "Could not bind unicast announcement port: " + e.getMessage()); }
+						
+						if (us == null)
+						{
+							try { Thread.sleep(SERVICE_WAIT_MS); }
+							catch (InterruptedException e) { break; }
+							continue;
+						}
+						try { us.setSoTimeout(500); }
+						catch (Exception e) { } // Ignore it
+						unicastSock = us;
+						Mobile.log(Mobile.LOG_INFO, NetworkTransport.class.getPackage().getName() + "." + NetworkTransport.class.getSimpleName() + ": " + "Announcement listener on port: " + listenPort);
+					}
+
+					// The shared rendezvous port has to be listened on too, it
+					// will carry multicast traffic and announcements from a
+					// future Netplay relay.
+					if (rendezvousSock == null)
+					{
+						rendezvousSock = bindListenerSocket();
+						if (rendezvousSock != null)
+						{
+							try { rendezvousSock.setSoTimeout(500); }
+							catch (Exception e) { } // Ignore it
+						}
+						else
+						{
+							Mobile.log(Mobile.LOG_WARNING, NetworkTransport.class.getPackage().getName() + "." + NetworkTransport.class.getSimpleName() + ": " + "Rendezvous port " + MULTICAST_PORT + " unavailable; relying on the exclusive port only");
+						}
+					}
+
+					pollSocket(unicastSock, buf);
+					pollSocket(rendezvousSock, buf);
+				}
+
+				if (unicastSock != null) { unicastSock.close(); }
+				if (rendezvousSock != null) { rendezvousSock.close(); }
+			}
+		}, "Netplay-Listener");
+		listenerThread.setDaemon(true);
+		listenerThread.start();
+
+		// Peers may go offline as often as others come online, we can't keep
+		// an infinitely-growing list of these, so clean offline ones.
+		Thread pruneThread = new Thread(new Runnable()
+		{
+			@Override
+			public void run()
+			{
+				while (running)
+				{
+					try { Thread.sleep(PEER_TIMEOUT_MS); }
+					catch (InterruptedException e) { break; }
+					long cutoff = System.currentTimeMillis() - PEER_TIMEOUT_MS;
+					for (java.util.Iterator<java.util.Map.Entry<String, PeerAnnouncement>> it =
+						 discoveredPeers.entrySet().iterator(); it.hasNext(); )
+					{
+						java.util.Map.Entry<String, PeerAnnouncement> entry = it.next();
+						if (entry.getValue().lastSeen < cutoff)
+						{
+							it.remove();
+							// Remove all echo entries for this peer
+							String prefix = entry.getKey() + "@";
+							for (java.util.Iterator<String> ent = lastEchoMs.keySet().iterator(); ent.hasNext(); )
+							{
+								if (ent.next().startsWith(prefix)) { ent.remove(); }
+							}
+						}
+					}
+				}
+			}
+		}, "Netplay-PeerCleaner");
+		pruneThread.setDaemon(true);
+		pruneThread.start();
+	}
+
+	private DatagramSocket bindListenerSocket()
+	{
+		// Try multicast with SO_REUSEADDR so multiple instances can listen
+		try
+		{
+			MulticastSocket msock = new MulticastSocket(null);
+			msock.setReuseAddress(true);
+			msock.bind(new java.net.InetSocketAddress(MULTICAST_PORT));
+			InetAddress group = InetAddress.getByName(MULTICAST_GROUP);
+
+			// Try joining on the default interface
+			try { msock.joinGroup(group); }
+			catch (Exception e) { } // Per-interface joins might work, so try them below
+
+			try
+			{
+				java.util.Enumeration<java.net.NetworkInterface> ifaces = java.net.NetworkInterface.getNetworkInterfaces();
+				if (ifaces != null)
+				{
+					while (ifaces.hasMoreElements())
+					{
+						java.net.NetworkInterface iface = ifaces.nextElement();
+						if (!iface.isUp()) { continue; }
+						try { msock.joinGroup(new java.net.InetSocketAddress(group, MULTICAST_PORT), iface); }
+						catch (Exception e) { } // Interface doesn't support multicast
+					}
+				}
+			}
+			catch (Exception e) { } // Keep default-interface join
+
+			msock.setTimeToLive(1); // LAN-only
+			Mobile.log(Mobile.LOG_INFO, NetworkTransport.class.getPackage().getName() + "." + NetworkTransport.class.getSimpleName() + ": " + "Joined multicast group " + MULTICAST_GROUP + ":" + MULTICAST_PORT);
+			return msock;
+		}
+		catch (Exception e)
+		{
+			// Fallback to a plain socket: broadcast + localhost only.
+			try
+			{
+				DatagramSocket dsock = new DatagramSocket(null);
+				dsock.setReuseAddress(true);
+				dsock.bind(new java.net.InetSocketAddress(MULTICAST_PORT));
+				Mobile.log(Mobile.LOG_WARNING, NetworkTransport.class.getPackage().getName() + "." + NetworkTransport.class.getSimpleName() + ": " + "Multicast not available, using broadcast + localhost only");
+				return dsock;
+			}
+			catch (Exception e2)
+			{
+				Mobile.log(Mobile.LOG_ERROR, NetworkTransport.class.getPackage().getName() + "." + NetworkTransport.class.getSimpleName() + ": " + "Could not bind announcement port " + MULTICAST_PORT + ": " + e2.getMessage());
+				return null;
+			}
+		}
+	}
+
+	private void pollSocket(DatagramSocket sock, byte[] buf)
+	{
+		if (sock == null) { return; }
+
+		// Reads from the socket until it either blocks or dies and send data
+		// to the peer map. A dead socket is nulled anyway, so it gets bound
+		// again in the next loop.
+		while (true)
+		{
+			try
+			{
+				DatagramPacket pkt = new DatagramPacket(buf, buf.length);
+				sock.receive(pkt);
+
+				String msg = new String(pkt.getData(), 0, pkt.getLength(), "UTF-8").trim();
+				if (msg.startsWith("BT_ANNOUNCE "))
+				{
+					handleAnnouncement(msg, pkt.getAddress());
+				}
+			}
+			catch (SocketTimeoutException e) { return; } // nothing more waiting
+			catch (Exception e)
+			{
+				try { sock.close(); }
+				catch (Exception ex) { } // Ignore it
+				if (sock == unicastSock) { unicastSock = null; }
+				if (sock == rendezvousSock) { rendezvousSock = null; }
+				return;
+			}
+		}
+	}
+
+	// Ask the broadcast thread to send an announcement round right away
+	// instead of waiting for the next periodic one. Called when something
+	// peers care about changed (service registered, loaded JAR, etc).
+	private void requestImmediateAnnounce() { announceRequested = true; }
+
+	// =====================================================================
+	// Announcement format
+	// =====================================================================
+
+	private String buildAnnouncement()
+	{
+		String jarSlot = (localJarFilename != null && localJarFilename.length() > 0) ? encodeField(localJarFilename) : "-";
+		String md5Slot = (localJarMD5 != null && localJarMD5.length() > 0) ? localJarMD5 : "-";
+
+		// Build the services to be announced as well.
+		StringBuilder sb = new StringBuilder();
+		for (ServiceInfo svc : localServices.values())
+		{
+			if (sb.length() > 0) { sb.append('|'); }
+			sb.append(svc.psm).append(';')
+				.append(encodeField(svc.uuid)).append(';')
+				.append(encodeField(svc.tcpHost)).append(';')
+				.append(svc.tcpPort).append(';')
+				.append(encodeField(svc.serviceName));
+		}
+		
+		// The port slot advertises where THIS instance listens, so that
+		// peers can reply there. Should facilitate proper Netplay later.
+		return "BT_ANNOUNCE " + localBtAddr + " " + localIp + " " + listenPort + " "
+			+ encodeField(localFriendlyName) + " " + jarSlot + " " + md5Slot + " " + (sb.length() > 0 ? sb.toString() : "-");
+	}
+
+	private static ServiceInfo[] parseServices(String field)
+	{
+		if (field == null || field.length() == 0 || field.equals("-")) { return new ServiceInfo[0]; }
+		String[] records = field.split("\\|", -1);
+		List<ServiceInfo> list = new ArrayList<ServiceInfo>();
+		for (int i = 0; i < records.length; i++)
+		{
+			String[] f = records[i].split(";", -1);
+			if (f.length < 5) { continue; }
+			try
+			{
+				list.add(new ServiceInfo(
+					Integer.parseInt(f[0]),
+					decodeField(f[1]),
+					decodeField(f[4]),
+					decodeField(f[2]),
+					Integer.parseInt(f[3])
+				));
+			}
+			catch (NumberFormatException e) { } // Ignore malformed record.
+		}
+		return list.toArray(new ServiceInfo[0]);
+	}
+
+	private void handleAnnouncement(String msg, InetAddress senderAddr)
+	{
+		// Format: BT_ANNOUNCE <btAddr> <ip> <port> <friendlyName> <jar> <md5> <services>
+		String[] parts = msg.split(" ", 8);
+		if (parts.length < 8) { return; }
+
+		String btAddr = normalizeAddr(parts[1]);
+		String ip = parts[2];
+		int port;
+		try { port = Integer.parseInt(parts[3]); }
+		catch (NumberFormatException e) { return; }
+		String name = decodeField(parts[4]);
+
+		String jarFilename = decodeField(parts[5]);
+		String jarMD5 = decodeField(parts[6]);
+		ServiceInfo[] services = parseServices(parts[7]);
+
+		if (btAddr.equals(normalizeAddr(localBtAddr))) { return; } // Ignore self
+
+		// Answer directly on the port the peer advertised for itself. Done
+		// here so it also covers announcements that only ever reached us
+		// through the shared rendezvous port.
+		if (senderAddr != null && port > 0)
+		{
+			String key = normalizeAddr(btAddr) + "@" + senderAddr.getHostAddress() + ":" + port;
+			long now = System.currentTimeMillis();
+			Long last = (Long) lastEchoMs.get(key);
+			
+			if (last == null || now - last.longValue() >= ECHO_MIN_INTERVAL_MS)
+			{
+				lastEchoMs.put(key, Long.valueOf(now));
+		
+				try
+				{
+					byte[] data = buildAnnouncement().getBytes("UTF-8");
+					DatagramPacket pkt = new DatagramPacket(data, data.length, senderAddr, port);
+					DatagramSocket s = unicastSock;
+					if (s != null) { s.send(pkt); }
+					else
+					{
+						DatagramSocket tmp = new DatagramSocket();
+						try { tmp.send(pkt); } finally { tmp.close(); }
+					}
+				}
+				catch (Exception e) { } // Peer may be gone, retry on next round
+			}
+		}
+
+		String actualIp = senderAddr.getHostAddress();
+		
+		// A packet that arrived via our own loopback carries no useful source
+		// address, prefer the IP the sender advertised for itself.
+		if (senderAddr.isLoopbackAddress() && ip != null && ip.length() > 0 && !"localhost".equals(ip)) { actualIp = ip; }
+		
+		// Announcements arrive every few seconds and keep the entry's 'lastSeen'
+		// field updated and the peer's state alive.
+		btAddr = normalizeAddr(btAddr);
+		PeerAnnouncement existing = (PeerAnnouncement) discoveredPeers.get(btAddr);
+		if (existing != null && (jarFilename == null || jarFilename.length() == 0))
+		{
+			jarFilename = existing.jarFilename;
+			jarMD5 = existing.jarMD5;
+		}
+		
+		if (services == null && existing != null) { services = existing.services; }
+
+		boolean isNew = discoveredPeers.put(btAddr, new PeerAnnouncement(
+			btAddr, actualIp, port, name, jarFilename, jarMD5, services,
+			System.currentTimeMillis())) == null;
+		if (isNew)
+		{
+			Mobile.log(Mobile.LOG_INFO, NetworkTransport.class.getPackage().getName() + "." + NetworkTransport.class.getSimpleName() + ": " + "Discovered peer: " + name + " (" + btAddr + ") at " + actualIp + ":" + port + (jarFilename.length() > 0 ? " — " + jarFilename : ""));
+		}
+	}
+
+	// Escape a value for the BT_ANNOUNCE format. % becomes %25 first, then
+	// 'space/;/|' becomes %20/%3B/%7C.
+	private static String encodeField(String value)
+	{
+		if (value == null || value.length() == 0 || value.equals("-")) { return ""; }
+		return value.replace("%", "%25").replace(" ", "%20").replace(";", "%3B").replace("|", "%7C");
+	}
+
+	// Reverse of encodeField().
+	private static String decodeField(String value)
+	{
+		if (value == null) { return ""; }
+		return value.replace("%20", " ").replace("%3B", ";").replace("%7C", "|").replace("%25", "%");
+	}
+
+	private static String normalizeAddr(String addr)
+	{
+		if (addr == null) { return null; }
+		return addr.trim().toUpperCase(Locale.ENGLISH);
+	}
+
+	// Expand a UUID to its full 32-hex-digit uppercase form. Short UUIDs
+	// (16/32-bit) are expanded through the Bluetooth base UUID
+	// (0000xxxx-0000-1000-8000-00805F9B34FB).
+	private static String normalizeUuid(String uuid)
+	{
+		if (uuid == null) { return ""; }
+		String u = uuid.trim().toUpperCase(Locale.ENGLISH).replace("-", "");
+		
+		if (u.length() == 0) { return ""; }
+		if (u.length() <= 8) { u += "00001000800000805F9B34FB"; }
+		if (u.length() < 32)
+		{
+			StringBuilder sb = new StringBuilder(32);
+			for (int i = u.length(); i < 32; i++) { sb.append('0'); }
+			return sb.append(u).toString();
+		}
+		return u;
+	}
+
+	// Whether a UUID filter matches a service UUID.
+	private static boolean uuidMatches(String uuidFilter, String serviceUuid)
+	{
+		return normalizeUuid(uuidFilter).equals(normalizeUuid(serviceUuid));
+	}
+
+	public String getLocalBtAddr() { return localBtAddr; }
+	public String getLocalIp() { return localIp; }
+	public String getLocalJarFilename() { return localJarFilename; }
+	public int getAnnouncePort() { return listenPort; }
+
+	// Get a snapshot of currently discovered peers (for display on the
+	// Netplay Dialog).
+	public PeerAnnouncement[] getDiscoveredPeers()
+	{
+		return discoveredPeers.values().toArray(new PeerAnnouncement[0]);
+	}
+
+	// Set the currently loaded JAR filename for netplay discovery.
+	// This is broadcast to peers so they know which game is being played.
+	public static void setLoadedJar(String jarPath, String jarMD5)
+	{
+		if (jarPath == null || jarPath.length() == 0)
+		{
+			localJarFilename = "";
+			localJarMD5 = "";
+		}
+		else
+		{
+			localJarFilename = jarPath;
+			localJarMD5 = (jarMD5 != null) ? jarMD5 : "";
+		}
+		Mobile.log(Mobile.LOG_INFO, NetworkTransport.class.getPackage().getName() + "." + NetworkTransport.class.getSimpleName() + ": " + "NetPlay App Info: " + localJarFilename + " [" + localJarMD5 + "]");
+		NetworkTransport transport = instance;
+		if (transport != null) { transport.requestImmediateAnnounce(); }
+	}
+
+	public void shutdown()
+	{
+		running = false;
+		if (broadcastThread != null) { broadcastThread.interrupt(); }
+		if (listenerThread != null) { listenerThread.interrupt(); }
+		if (unicastSock != null) { try { unicastSock.close(); } catch (Exception e) { } } // Ignore it
+		if (rendezvousSock != null) { try { rendezvousSock.close(); } catch (Exception e) { } } // Ignore it
+	}
+
+	//
+	// Helpers for DiscoveryAgent.
+	//
+
+	public boolean inquire(DiscoveryListener listener, boolean cancelled)
+	{
+		try
+		{
+			// Peers arrive via the announcement loop. An inquiry that runs
+			// before the first announcement of a recently started host would
+			// find nothing, so give announcements a moment to land.
+			waitForPeers();
+
+			// Iterate the live peer map (weakly consistent) taken now, after waiting.
+			for (PeerAnnouncement peer : discoveredPeers.values())
+			{
+				if (cancelled) { break; }
+				try
+				{
+					RemoteDevice dev = new LanRemoteDevice(peer.btAddr, peer.friendlyName);
+					DeviceClass cod = new DeviceClass(PEER_CLASS);
+					listener.deviceDiscovered(dev, cod);
+				}
+				catch (Exception e)
+				{
+					Mobile.log(Mobile.LOG_ERROR, NetworkTransport.class.getPackage().getName() + "." + NetworkTransport.class.getSimpleName() + ": " + "Error creating RemoteDevice: " + e.getMessage());
+				}
+			}
+
+			listener.inquiryCompleted(DiscoveryListener.INQUIRY_COMPLETED);
+			return true;
+		}
+		catch (Exception e)
+		{
+			Mobile.log(Mobile.LOG_ERROR, NetworkTransport.class.getPackage().getName() + "." + NetworkTransport.class.getSimpleName() + ": " + "Inquiry failed: " + e.getMessage());
+			listener.inquiryCompleted(DiscoveryListener.INQUIRY_ERROR);
+			return false;
+		}
+	}
+
+	public List<ServiceRecord> searchServices(RemoteDevice targetDevice,
+		UUID[] uuids, DiscoveryListener listener, int transId, boolean cancelled)
+	{
+		List<ServiceRecord> results = new ArrayList<ServiceRecord>();
+		String targetAddr = normalizeAddr(targetDevice.getBluetoothAddress());
+
+		// Services only become visible after the host's next announcement
+		// following registerService(). Wait briefly for them instead of
+		// failing the very first attempt.
+		ServiceInfo[] services = waitForServices(targetAddr);
+		if (services.length == 0)
+		{
+			Mobile.log(Mobile.LOG_ERROR, NetworkTransport.class.getPackage().getName() + "." + NetworkTransport.class.getSimpleName() + ": " + "No services announced by peer " + targetAddr);
+			return results;
+		}
+
+		HashSet<Integer> seenPsm = new HashSet<Integer>();
+
+		// On JSR-82, a null/empty uuids array means "all services".
+		if (uuids == null || uuids.length == 0)
+		{
+			for (ServiceInfo svc : services)
+			{
+				if (cancelled) { break; }
+				if (!seenPsm.add(Integer.valueOf(svc.psm))) { continue; }
+				try
+				{ 
+					results.add(new javax.bluetooth.impls.ServiceRecordImpl(targetDevice, svc.psm,
+						new UUID(svc.uuid, svc.uuid.length() <= 8), svc.psm, true));
+				}
+				catch (Exception e) { Mobile.log(Mobile.LOG_ERROR, NetworkTransport.class.getPackage().getName() + "." + NetworkTransport.class.getSimpleName() + ": " + "Error building ServiceRecord: " + e.getMessage()); }
+			}
+			return results;
+		}
+
+		// Filter by requested UUIDs
+		for (UUID uuid : uuids)
+		{
+			if (cancelled) { break; }
+			String uuidStr = uuid.toString().toUpperCase(Locale.ENGLISH);
+
+			for (ServiceInfo svc : services)
+			{
+				if (cancelled) { break; }
+				if (!uuidMatches(uuidStr, svc.uuid)) { continue; }
+				if (!seenPsm.add(Integer.valueOf(svc.psm))) { continue; }
+
+				try
+				{ 
+					results.add(new javax.bluetooth.impls.ServiceRecordImpl(targetDevice, svc.psm,
+						new UUID(uuidStr, uuidStr.length() <= 8), svc.psm, true));
+				}
+				catch (Exception e) { Mobile.log(Mobile.LOG_ERROR, NetworkTransport.class.getPackage().getName() + "." + NetworkTransport.class.getSimpleName() + ": " + "Error building ServiceRecord: " + e.getMessage()); }
+			}
+		}
+
+		return results;
+	}
+
+	// Register a service from this instance. Every subsequent announcement will
+	// carry the newly offered service.
+	public void registerService(int psm, String uuid, String tcpHost, int tcpPort, String serviceName)
+	{
+		localServices.put(psm + "|" + uuid, new ServiceInfo(psm, uuid, serviceName, tcpHost, tcpPort));
+		Mobile.log(Mobile.LOG_INFO, NetworkTransport.class.getPackage().getName() + "." + NetworkTransport.class.getSimpleName() + ": " + "Service registered: PSM=" + psm + " UUID=" + uuid + " @ " + tcpHost + ":" + tcpPort);
+
+		// Peers should learn about the new service right away instead of
+		// waiting for the next periodic announcement round.
+		requestImmediateAnnounce();
+	}
+
+	// Remove a service previously registered on this instance so subsequent
+	// announcements stop advertising it.
+	public void unregisterService(int psm)
+	{
+		boolean removed = false;
+		String prefix = psm + "|"; // trailing '|' prevents "1" matching "10"
+		for (java.util.Iterator<String> it = localServices.keySet().iterator(); it.hasNext(); )
+		{
+			if (it.next().startsWith(prefix))
+			{
+				it.remove();
+				removed = true;
+			}
+		}
+		if (removed)
+		{
+			Mobile.log(Mobile.LOG_INFO, NetworkTransport.class.getPackage().getName() + "." + NetworkTransport.class.getSimpleName() + ": " + "Service unregistered: PSM=" + psm);
+			requestImmediateAnnounce();
+		}
+	}
+
+	// Retrieve the services offered by a discovered peer.
+	public ServiceInfo[] getServices(String btAddr, String uuidFilter)
+	{
+		PeerAnnouncement peer = (PeerAnnouncement) discoveredPeers.get(normalizeAddr(btAddr));
+		if (peer == null || peer.services == null) { return new ServiceInfo[0]; }
+
+		if (uuidFilter == null) { return peer.services; }
+		List<ServiceInfo> filtered = new ArrayList<ServiceInfo>();
+		for (ServiceInfo svc : peer.services)
+		{
+			if (uuidMatches(uuidFilter, svc.uuid)) { filtered.add(svc); }
+		}
+		return filtered.toArray(new ServiceInfo[0]);
+	}
+
+	// Waits for the discovered peer to announce its offered services.
+	public ServiceInfo[] waitForServices(String btAddr)
+	{
+		return waitForServices(btAddr, null);
+	}
+
+	// Wait for a specific service to be offered by the discovered peer.
+	public ServiceInfo[] waitForServices(String btAddr, String uuidFilter)
+	{
+		long deadline = System.currentTimeMillis() + SERVICE_WAIT_MS;
+		while (true)
+		{
+			ServiceInfo[] services = getServices(btAddr, uuidFilter);
+			if (services.length > 0) { return services; }
+			if (System.currentTimeMillis() >= deadline) { return services; }
+			try { Thread.sleep(SERVICE_POLL_MS); }
+			catch (InterruptedException e) { Thread.currentThread().interrupt(); return services; }
+		}
+	}
+
+	// Return all the currently discovered peers.
+	public RemoteDevice[] getRemoteDevices()
+	{
+		List<RemoteDevice> devices = new ArrayList<RemoteDevice>();
+		for (PeerAnnouncement peer : discoveredPeers.values())
+		{
+			try { devices.add(new LanRemoteDevice(peer.btAddr, peer.friendlyName)); }
+			catch (Exception e) { /* skip unrepresentable peer */ }
+		}
+		return devices.toArray(new RemoteDevice[0]);
+	}
+
+	// Wait until at least one peer gets discovered, so we don't burn cycles
+	// on inquiries running against an empty peer map.
+	public void waitForPeers()
+	{
+		waitForPeersForDevice(null);
+	}
+
+	// Wait until a given peer has been announced. Only really called by the
+	// method above, and is a forward-looking implementation for a favorites
+	// list in the Netplay Dialog, and/or presence indicators.
+	public void waitForPeersForDevice(String btAddr)
+	{
+		String wanted = (btAddr == null) ? null : normalizeAddr(btAddr);
+		long deadline = System.currentTimeMillis() + PEER_WAIT_MS;
+		while (true)
+		{
+			if (wanted == null) { if (!discoveredPeers.isEmpty()) { return; } }
+			else if (discoveredPeers.containsKey(wanted)) { return; }
+			if (System.currentTimeMillis() >= deadline) { return; }
+			try { Thread.sleep(SERVICE_POLL_MS); }
+			catch (InterruptedException e) { Thread.currentThread().interrupt(); return; }
+		}
+	}
+
+
+	public static final class ServiceInfo
+	{
+		public final int psm;
+		public final String uuid;
+		public final String serviceName;
+		public final String tcpHost;
+		public final int tcpPort;
+
+		public ServiceInfo(int psm, String uuid, String serviceName, String tcpHost, int tcpPort)
+		{
+			this.psm = psm;
+			this.uuid = uuid;
+			this.serviceName = serviceName;
+			this.tcpHost = tcpHost;
+			this.tcpPort = tcpPort;
+		}
+	}
+
+	public static final class PeerAnnouncement
+	{
+		public final String btAddr;
+		public final String ip;
+		public final int port;
+		public final String friendlyName;
+		public final String jarFilename;
+		public final String jarMD5;
+		public final ServiceInfo[] services;
+		public volatile long lastSeen;
+
+		PeerAnnouncement(String btAddr, String ip, int port, String friendlyName, String jarFilename, String jarMD5, ServiceInfo[] services, long lastSeen)
+		{
+			this.btAddr = btAddr;
+			this.ip = ip;
+			this.port = port;
+			this.friendlyName = friendlyName;
+			this.jarFilename = (jarFilename != null) ? jarFilename : "";
+			this.jarMD5 = (jarMD5 != null) ? jarMD5 : "";
+			this.services = (services != null) ? services : new ServiceInfo[0];
+			this.lastSeen = lastSeen;
+		}
+
+		@Override
+		public String toString()
+		{
+			return friendlyName +"(" + ip + ":" + port + ")" + (jarFilename.length() > 0 ? " — " + jarFilename + " [" + jarMD5 + "]" : "");
+		}
+	}
+
+	private static final class LanRemoteDevice extends RemoteDevice
+	{
+		LanRemoteDevice(String address, String name) throws Exception
+		{
+			super(address);
+			setFriendlyName(name);
+		}
+	}
+
+	private static String getNonLoopbackIP()
+	{
+		try
+		{
+			java.util.Enumeration<java.net.NetworkInterface> ifaces = java.net.NetworkInterface.getNetworkInterfaces();
+			if (ifaces != null)
+			{
+				while (ifaces.hasMoreElements())
+				{
+					java.net.NetworkInterface iface = ifaces.nextElement();
+					if (iface.isLoopback() || !iface.isUp()) { continue; }
+					java.util.Enumeration<java.net.InetAddress> addrs = iface.getInetAddresses();
+					while (addrs.hasMoreElements())
+					{
+						java.net.InetAddress addr = addrs.nextElement();
+						if (addr instanceof java.net.Inet4Address && !addr.isLoopbackAddress())
+						{
+							return addr.getHostAddress();
+						}
+					}
+				}
+			}
+		}
+		catch (Exception e) { }
+
+		// As a last resort, try getLocalHost but don't accept its loopback
+		try
+		{
+			String addr = java.net.InetAddress.getLocalHost().getHostAddress();
+			if (!addr.startsWith("127.")) { return addr; }
+		}
+		catch (Exception e) { }
+
+		return "localhost";
+	}
+}

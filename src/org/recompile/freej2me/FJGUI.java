@@ -284,6 +284,7 @@ public final class FJGUI
 	final JMenuItem exitMenuItem = new JMenuItem("Exit FreeJ2ME");
 	final JMenuItem mapInputs = new JMenuItem("Manage Inputs");
 	final JMenuItem compatSettingsMenu = new JMenuItem("Compatibility Settings");
+	final JMenuItem netplayMenu = new JMenuItem("Netplay - Find Players");
 
 	final JMenuItem showPlayer = new JMenuItem("J2ME Media Player");
 
@@ -738,6 +739,7 @@ public final class FJGUI
 		swingButtons[2].setActionCommand("RestartLater");
 		mapInputs.setActionCommand("MapInputs");
 		compatSettingsMenu.setActionCommand("CompatSettings");
+		netplayMenu.setActionCommand("Netplay");
 		swingButtons[3].setActionCommand("ApplyInputs");
 		swingButtons[4].setActionCommand("CancelInputs");
 		swingButtons[5].setActionCommand("CloseCompat");
@@ -746,6 +748,7 @@ public final class FJGUI
 
 		openMenuItem.addActionListener(menuItemListener);
 		openSpMenuItem.addActionListener(menuItemListener);
+		netplayMenu.addActionListener(menuItemListener);
 		restartMenuItem.addActionListener(menuItemListener);
 		closeMenuItem.addActionListener(menuItemListener);
 		bgFgMenuItem.addActionListener(menuItemListener);
@@ -1254,6 +1257,7 @@ public final class FJGUI
 		//add menu items to menus
 		fileMenu.add(openMenuItem);
 		fileMenu.add(openSpMenuItem);
+		fileMenu.add(netplayMenu);
 		fileMenu.add(restartMenuItem);
 		fileMenu.add(closeMenuItem);
 		fileMenu.addSeparator();
@@ -1649,6 +1653,12 @@ public final class FJGUI
 			else if(command.equals("AboutMenu")) { swingDialogs[1].setLocationRelativeTo(main); swingDialogs[1].setVisible(true); }
 			else if(command.equals("CloseAboutMenu")) { swingDialogs[1].dispose(); }
 			else if(command.equals("CloseCompat")) { swingDialogs[6].dispose(); }
+			else if(command.equals("Netplay"))
+			{
+				NetplayDialog dialog = new NetplayDialog(main, netplayMenu.getText(), config);
+				dialog.setLocationRelativeTo(main);
+				dialog.setVisible(true);
+			}
 			else if(command.equals("ChangeResolution"))
 			{
 				// Highlight the resolution currently in use.

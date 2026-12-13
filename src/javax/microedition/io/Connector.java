@@ -22,6 +22,8 @@ import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
 
+import javax.bluetooth.impls.L2CAPConnectionImpl;
+import javax.bluetooth.impls.L2CAPConnectionNotifierImpl;
 import javax.microedition.io.file.FileConnectionImpl;
 import javax.wireless.messaging.MessageConnectionImpl;
 
@@ -86,6 +88,24 @@ public class Connector
 		if (name.startsWith("file://"))
 		{
 			return new FileConnectionImpl(name, mode);
+		}
+
+		// JSR-82 Bluetooth API
+		if (name.startsWith("btl2cap://localhost"))
+		{
+			return L2CAPConnectionNotifierImpl.openNotifier(name, mode);
+		}
+		if (name.startsWith("btl2cap://"))
+		{
+			return new L2CAPConnectionImpl(name, mode);
+		}
+		if (name.startsWith("btspp://localhost"))
+		{
+			return new javax.bluetooth.impls.RFCOMMConnectionNotifierImpl(name);
+		}
+		if (name.startsWith("btspp://"))
+		{
+			return new javax.bluetooth.impls.RFCOMMConnectionImpl(name);
 		}
 
 		if(Mobile.usingMessagingAPI)

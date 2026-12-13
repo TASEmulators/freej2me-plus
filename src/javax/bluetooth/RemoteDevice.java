@@ -49,7 +49,7 @@ public class RemoteDevice
 	public String getFriendlyName(boolean alwaysAsk) throws IOException
 	{
 		if (!alwaysAsk && friendlyName != null) { return friendlyName; }
-		if (friendlyName == null) { friendlyName = "LAN_Peer_" + address.substring(address.length() - 4); }
+		if (friendlyName == null) { friendlyName = "Net_Peer_" + address.substring(address.length() - 4); }
 		return friendlyName;
 	}
 
@@ -58,7 +58,10 @@ public class RemoteDevice
 	public static RemoteDevice getRemoteDevice(Connection conn) throws IOException
 	{
 		if (conn == null) { throw new NullPointerException("Connection cannot be null"); }
-
+		if (conn instanceof L2CAPConnection && conn instanceof javax.bluetooth.impls.L2CAPConnectionImpl)
+		{
+			return ((javax.bluetooth.impls.L2CAPConnectionImpl) conn).getRemoteDevice();
+		}
 		throw new IllegalArgumentException("Connection is not a recognized Bluetooth connection");
 	}
 

@@ -336,10 +336,27 @@ public class FreeJ2ME
 		// Setup Device //
 		boolean fullscreenAtStartup = false;
 		int argIndex = 0;
+		
 		if(args.length > argIndex)
 		{
 			try { MobilePlatform.fileName = getFormattedLocation(URLDecoder.decode(args[0], Mobile.textEncoding)); }
 			catch(Exception e) { }
+			argIndex++;
+		}
+
+		// Netplay is passed as a plain launch argument (--netplay=<ip>:<port>),
+		// extract it before any other positional argument.
+		if (args.length > argIndex && args[argIndex].startsWith("--netplay="))
+		{
+			Mobile.netPlayCMD = args[argIndex];
+			String peer = args[argIndex].substring("--netplay=".length());
+
+			if (peer != null && peer.length() > 0)
+			{
+				System.setProperty("mobile.bt.peer", peer);
+				Mobile.log(Mobile.LOG_INFO, FreeJ2ME.class.getPackage().getName() + "." + FreeJ2ME.class.getSimpleName() + ": " + "Netplay Bluetooth peer set to " + peer);
+			}
+			
 			argIndex++;
 		}
 
@@ -706,7 +723,7 @@ public class FreeJ2ME
 		File file = new File(loc);
 		if(!file.isFile())
 		{
-			Mobile.log(Mobile.LOG_ERROR, FreeJ2ME.class.getPackage().getName() + "." + FreeJ2ME.class.getSimpleName() + ": " + "File not found...");
+			Mobile.log(Mobile.LOG_ERROR, FreeJ2ME.class.getPackage().getName() + "." + FreeJ2ME.class.getSimpleName() + ": " + "File not found:" + loc);
 			System.exit(0);
 		}
 

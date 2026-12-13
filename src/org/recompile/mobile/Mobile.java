@@ -120,6 +120,9 @@ public class Mobile
 	public static int lcdWidth = 240;
 	public static int lcdHeight = 320;
 
+	public static String netplayDeviceName = "FreeJ2ME-Plus";
+	public static String netPlayCMD = null; // Set when restarting to connect to another player
+
 	// Display rotation in degrees.
 	public static int rotateDisplay = 0;
 
@@ -1128,6 +1131,8 @@ public class Mobile
 		if(textFont.equals("Custom"))       { useCustomTextFont = true; }
 		else if(textFont.equals("Default")) { useCustomTextFont = false; }
 
+		netplayDeviceName = config.sysSettings.get("netplayDeviceName");
+
 		// Then move on to per-app settings
 		lcdWidth = Integer.parseInt(config.settings.get("scrwidth"));
 		lcdHeight = Integer.parseInt(config.settings.get("scrheight"));
@@ -1333,12 +1338,17 @@ public class Mobile
 
 			if(!MobilePlatform.isLibretro)
 			{
-				String[] commands = new String[] { java, "-jar", "-Dfile.encoding="+textEncoding, classPath, jarPath};
+				String[] commands = netPlayCMD != null ? new String[] { java, "-jar", "-Dfile.encoding="+textEncoding, classPath, jarPath, netPlayCMD}
+					: new String[] { java, "-jar", "-Dfile.encoding="+textEncoding, classPath, jarPath};
 
 				ProcessBuilder processBuilder = null;
 
-				if(jarPath != null) { processBuilder = new ProcessBuilder(new String[] { java, "-jar", "-Dfile.encoding="+textEncoding, classPath, jarPath}); }
-				else { processBuilder = new ProcessBuilder(new String[] { java, "-jar", "-Dfile.encoding="+textEncoding, classPath}); }
+				if(jarPath != null) { processBuilder = new ProcessBuilder(commands); }
+				else
+				{ 
+					processBuilder = new ProcessBuilder(netPlayCMD != null ? new String[] { java, "-jar", "-Dfile.encoding="+textEncoding, classPath, netPlayCMD}
+						: new String[] { java, "-jar", "-Dfile.encoding="+textEncoding, classPath});
+				}
 
 				processBuilder.start();
 

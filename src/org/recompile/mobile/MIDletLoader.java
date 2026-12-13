@@ -17,6 +17,7 @@
 package org.recompile.mobile;
 
 import java.io.FilenameFilter;
+import java.io.FileInputStream;
 import java.io.InputStream;
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
@@ -30,14 +31,15 @@ import java.net.URLClassLoader;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Method;
 
-import java.util.Map;
+import java.security.MessageDigest;
+import java.util.ArrayList;
+import java.util.Enumeration;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.jar.JarEntry;
 import java.util.jar.JarFile;
-import java.util.ArrayList;
-import java.util.Enumeration;
 import java.util.List;
+import java.util.Map;
 
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.ClassWriter;
@@ -156,6 +158,33 @@ public class MIDletLoader extends URLClassLoader
 			jarFile = new JarFile(file);
 			loadJarEntries();
 			baseUrl = url;
+
+			// Update netplay JAR filename and MD5 for peer discovery
+			try
+			{
+				MessageDigest md = MessageDigest.getInstance("MD5");
+				byte[] buffer = new byte[8192];
+						
+				InputStream in = new FileInputStream(file);
+				try
+				{
+					int bytesRead;
+					while ((bytesRead = in.read(buffer)) != -1) { md.update(buffer, 0, bytesRead); }
+				}
+				finally { in.close(); }
+						
+				byte[] digest = md.digest();
+				StringBuffer md5 = new StringBuffer(digest.length * 2);
+				for (int i = 0; i < digest.length; i++)
+				{
+					int val = digest[i] & 0xff;
+					if (val < 16) { md5.append('0'); }
+					md5.append(Integer.toHexString(val));
+				}
+				
+				javax.bluetooth.impls.NetworkTransport.setLoadedJar(file.getName(), md5.toString());
+			}
+			catch (Exception e) { Mobile.log(Mobile.LOG_ERROR, MIDletLoader.class.getPackage().getName() + "." + MIDletLoader.class.getSimpleName() + ": " + "Failed to calculate jar MD5 and setup netplay naming:" + e.getMessage()); }
 		}
 		catch (Exception e)
 		{

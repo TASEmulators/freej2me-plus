@@ -18,6 +18,10 @@ package javax.bluetooth;
 
 import java.util.Hashtable;
 import javax.microedition.io.Connection;
+import javax.bluetooth.impls.L2CAPConnectionNotifierImpl;
+import javax.bluetooth.impls.NetworkTransport;
+
+import org.recompile.mobile.Mobile;
 
 public class LocalDevice
 {
@@ -41,14 +45,17 @@ public class LocalDevice
 	private final String bluetoothAddress;
 	private final DeviceClass deviceClass;
 	private final DiscoveryAgent discoveryAgent;
-	private String friendlyName;
+	public String friendlyName;
 	private int discoverableMode = DiscoveryAgent.NOT_DISCOVERABLE;
 
 	private LocalDevice() throws BluetoothStateException
 	{
 		this.bluetoothAddress = generateVirtualAddress();
 		this.deviceClass = new DeviceClass(0x200 | 0x04);
-		this.friendlyName = "FreeJ2ME-Plus";
+		this.friendlyName = Mobile.netplayDeviceName;
+
+		// Initialize LAN transport (starts embedded registry, begins discovery)
+		NetworkTransport.init(bluetoothAddress, friendlyName);
 
 		this.discoveryAgent = new DiscoveryAgent(this);
 		instance = this;
@@ -82,10 +89,9 @@ public class LocalDevice
 
 	public boolean setDiscoverable(int mode) throws BluetoothStateException
 	{
-		if (mode != DiscoveryAgent.GIAC
-				&& mode != DiscoveryAgent.LIAC
-				&& mode != DiscoveryAgent.NOT_DISCOVERABLE
-				&& (mode < DiscoveryAgent.LIAC || mode > 0xFFFFFF))
+		if (mode != DiscoveryAgent.GIAC && mode != DiscoveryAgent.LIAC
+			&& mode != DiscoveryAgent.NOT_DISCOVERABLE
+			&& (mode < DiscoveryAgent.LIAC || mode > 0xFFFFFF))
 		{
 			throw new IllegalArgumentException("Invalid discoverable mode: " + mode);
 		}
@@ -96,7 +102,10 @@ public class LocalDevice
 	public ServiceRecord getRecord(Connection notifier)
 	{
 		if (notifier == null) { throw new NullPointerException("Notifier cannot be null"); }
-
+		if (notifier instanceof L2CAPConnectionNotifierImpl)
+		{
+			return ((L2CAPConnectionNotifierImpl) notifier).getServiceRecord();
+		}
 		throw new IllegalArgumentException("Notifier is not a registered Bluetooth notifier");
 	}
 
@@ -104,4 +113,6 @@ public class LocalDevice
 	{
 		if (srvRecord == null) { throw new NullPointerException("ServiceRecord cannot be null"); }
 	}
+
+	public void setDeviceFriendlyName(String name) { this.friendlyName = name; }
 }

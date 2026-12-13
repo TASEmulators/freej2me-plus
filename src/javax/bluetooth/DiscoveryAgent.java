@@ -21,6 +21,10 @@ import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 
+import javax.bluetooth.impls.NetworkTransport;
+
+import org.recompile.mobile.Mobile;
+
 public class DiscoveryAgent
 {
 	public static final int CACHED = 0x00;
@@ -71,11 +75,35 @@ public class DiscoveryAgent
 			{
 				try
 				{
-					
+					NetworkTransport transport = NetworkTransport.getInstance();
+					if (transport == null)
+					{
+						listener.inquiryCompleted(DiscoveryListener.INQUIRY_ERROR);
+						return;
+					}
+
+					// Wrap listener to cache discovered devices
+					DiscoveryListener wrapper = new DiscoveryListener()
+					{
+						@Override
+						public void deviceDiscovered(RemoteDevice btDevice, DeviceClass cod)
+						{
+							synchronized (cachedDevices)
+							{
+								if (!cachedDevices.contains(btDevice)) { cachedDevices.add(btDevice); }
+							}
+							listener.deviceDiscovered(btDevice, cod);
+						}
+						@Override public void inquiryCompleted(int discType) { listener.inquiryCompleted(discType); }
+						@Override public void servicesDiscovered(int transID, ServiceRecord[] servRecord) { listener.servicesDiscovered(transID, servRecord); }
+						@Override public void serviceSearchCompleted(int transID, int respCode) { listener.serviceSearchCompleted(transID, respCode); }
+					};
+
+					transport.inquire(wrapper, false);
 				}
 				catch (Exception e)
 				{
-					System.err.println("[JSR82] Inquiry error: " + e.getMessage());
+					Mobile.log(Mobile.LOG_ERROR, DiscoveryAgent.class.getPackage().getName() + "." + DiscoveryAgent.class.getSimpleName() + ": " + "Inquiry error: " + e.getMessage());
 					listener.inquiryCompleted(DiscoveryListener.INQUIRY_ERROR);
 				}
 				finally
@@ -83,7 +111,7 @@ public class DiscoveryAgent
 					activeInquiryListener = null;
 				}
 			}
-		}, "JSR82-Inquiry");
+		}, "Bluetooth-Inquiry");
 		inquiryThread.setDaemon(true);
 		inquiryThread.start();
 		return true;
@@ -113,11 +141,42 @@ public class DiscoveryAgent
 				int status = DiscoveryListener.SERVICE_SEARCH_ERROR;
 				try
 				{
-					
+					Thread.sleep(50); // Allow for a cancellation check
+					if (Boolean.TRUE.equals(cancelledSearches.get(transId)))
+					{
+						status = DiscoveryListener.SERVICE_SEARCH_TERMINATED;
+						return;
+					}
+
+					NetworkTransport transport = NetworkTransport.getInstance();
+					if (transport == null)
+					{
+						status = DiscoveryListener.SERVICE_SEARCH_DEVICE_NOT_REACHABLE;
+						return;
+					}
+
+					List<ServiceRecord> matched = transport.searchServices(
+						btDev, uuidSet, discListener, transId,
+						Boolean.TRUE.equals(cancelledSearches.get(transId))
+					);
+
+					if (Boolean.TRUE.equals(cancelledSearches.get(transId)))
+					{
+						status = DiscoveryListener.SERVICE_SEARCH_TERMINATED;
+						return;
+					}
+
+					if (!matched.isEmpty())
+					{
+						discListener.servicesDiscovered(transId, matched.toArray(new ServiceRecord[0]));
+						status = DiscoveryListener.SERVICE_SEARCH_COMPLETED;
+					}
+					else { status = DiscoveryListener.SERVICE_SEARCH_NO_RECORDS; }
 				}
+				catch (InterruptedException e) { status = DiscoveryListener.SERVICE_SEARCH_TERMINATED; }
 				catch (Exception e)
 				{
-					System.err.println("[JSR82] Service search error: " + e.getMessage());
+					Mobile.log(Mobile.LOG_ERROR, DiscoveryAgent.class.getPackage().getName() + "." + DiscoveryAgent.class.getSimpleName() + ": " + "Service search error: " + e.getMessage());
 					status = DiscoveryListener.SERVICE_SEARCH_DEVICE_NOT_REACHABLE;
 				}
 				finally
@@ -126,7 +185,7 @@ public class DiscoveryAgent
 					discListener.serviceSearchCompleted(transId, status);
 				}
 			}
-		}, "JSR82-SvcSearch-" + transId);
+		}, "Bluetooth-SvcSearch-" + transId);
 		searchThread.setDaemon(true);
 		searchThread.start();
 		return transId;
@@ -134,24 +193,46 @@ public class DiscoveryAgent
 
 	public boolean cancelServiceSearch(int transID)
 	{
-		if (cancelledSearches.containsKey(transID)) { cancelledSearches.put(transID, Boolean.TRUE); return true; }
+		if (cancelledSearches.containsKey(transID))
+		{ 
+			cancelledSearches.put(transID, Boolean.TRUE);
+			return true;
+		}
 		return false;
 	}
 
 	public String selectService(UUID uuid, int security, boolean master) throws BluetoothStateException
 	{
 		if (uuid == null) { throw new NullPointerException("UUID cannot be null"); }
+		NetworkTransport transport = NetworkTransport.getInstance();
+		if (transport == null) { return null; }
 
 		try
 		{
-			RemoteDevice[] cached;
-			synchronized (cachedDevices) { cached = cachedDevices.toArray(new RemoteDevice[0]); }
-			for (RemoteDevice dev : cached)
+			// selectService may run before an inquiry has cached anything, so
+			// consult the transport's live peer map instead of only the cache
+			// and wait a bit since a peer's service announcement may still be
+			// incoming. Solves some random first-join connection issues in
+			// 4x4 Extreme Rally 3D.
+			String uuidStr = uuid.toString();
+			RemoteDevice[] candidates;
+			synchronized (cachedDevices) { candidates = cachedDevices.toArray(new RemoteDevice[0]); }
+			if (candidates.length == 0) { candidates = transport.getRemoteDevices(); }
+
+			for (RemoteDevice dev : candidates)
 			{
-				
+				javax.bluetooth.impls.NetworkTransport.ServiceInfo[] services =
+					transport.waitForServices(dev.getBluetoothAddress(), uuidStr);
+				if (services.length > 0)
+				{
+					return "btl2cap://" + dev.getBluetoothAddress() + ":" + services[0].psm;
+				}
 			}
 		}
-		catch (Exception e) { System.err.println("[JSR82] selectService error: " + e.getMessage()); }
+		catch (Exception e)
+		{
+			Mobile.log(Mobile.LOG_ERROR, DiscoveryAgent.class.getPackage().getName() + "." + DiscoveryAgent.class.getSimpleName() + ": " + "selectService error: " + e.getMessage());
+		}
 		return null;
 	}
 }
