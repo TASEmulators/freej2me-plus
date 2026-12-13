@@ -16,61 +16,168 @@
 */
 package javax.bluetooth;
 
+import java.util.Enumeration;
+import java.util.Vector;
 
 public class DataElement
 {
-		   
-	static int NULL		= 0;
-	static int INT_1	= 0x10;
-	static int INT_2	= 0x11;
-	static int INT_4	= 0x12;
-	static int INT_8	= 0x13;
-	static int INT_16	= 0x14;
-	static int U_INT_1	= 0x08;
-	static int U_INT_2	= 0x09;
-	static int U_INT_4	= 0x0A;
-	static int U_INT_8	= 0x0B;
-	static int U_INT_16 = 0x0C;
-	static int UUID		= 0x18;
-	static int STRING	= 0x20;
-	static int BOOL    	= 0x28;
-	static int DATSEQ	= 0x30;
-	static int DATALT	= 0x38;
-	static int URL		= 0x40;
+	public static final int NULL     = 0x00;
+	public static final int U_INT_1  = 0x08;
+	public static final int U_INT_2  = 0x09;
+	public static final int U_INT_4  = 0x0A;
+	public static final int U_INT_8  = 0x0B;
+	public static final int U_INT_16 = 0x0C;
+	public static final int INT_1    = 0x10;
+	public static final int INT_2    = 0x11;
+	public static final int INT_4    = 0x12;
+	public static final int INT_8    = 0x13;
+	public static final int INT_16   = 0x14;
+	public static final int UUID     = 0x18;
+	public static final int STRING   = 0x20;
+	public static final int BOOL     = 0x28;
+	public static final int DATSEQ   = 0x30;
+	public static final int DATALT   = 0x38;
+	public static final int URL      = 0x40;
 
+	private final int dataType;
+	private boolean boolValue;
+	private long longValue;
+	private Object objValue;
+	private Vector elements;
 
-	private boolean boolvalue = false;
+	public DataElement(boolean bool)
+	{
+		this.dataType = BOOL;
+		this.boolValue = bool;
+	}
 
-	private int intvalue = 0;
+	public DataElement(int valueType)
+	{
+		if (valueType != NULL && valueType != DATSEQ && valueType != DATALT) { throw new IllegalArgumentException("Invalid type for DataElement: " + valueType); }
+	   
+		this.dataType = valueType;
+		if (valueType == DATSEQ || valueType == DATALT) { this.elements = new Vector(); }
+	}
 
-	private long longvalue = 0L;
+	public DataElement(int valueType, long value)
+	{
+		validateIntType(valueType, value);
+		this.dataType = valueType;
+		this.longValue = value;
+	}
 
-	private Object objvalue = null;
+	public DataElement(int valueType, Object value)
+	{
+		if (value == null) { throw new NullPointerException("Value cannot be null"); }
+		
+		if (valueType == UUID)
+		{
+			if (!(value instanceof UUID)) { throw new IllegalArgumentException("Expected UUID instance"); }
+		}
+		else if (valueType == STRING || valueType == URL)
+		{
+			if (!(value instanceof String)) { throw new IllegalArgumentException("Expected String instance"); }
+		}
+		else { throw new IllegalArgumentException("Invalid object DataElement type: " + valueType); }
+		this.dataType = valueType;
+		this.objValue = value;
+	}
 
-	DataElement(boolean bool) { boolvalue = bool; }
+	private static void validateIntType(int type, long val)
+	{
+		switch (type)
+		{
+			case U_INT_1:
+				if (val < 0L || val > 0xFFL) { throw new IllegalArgumentException("Out of U_INT_1 range"); }
+				break;
+			case U_INT_2:
+				if (val < 0L || val > 0xFFFFL) { throw new IllegalArgumentException("Out of U_INT_2 range"); }
+				break;
+			case U_INT_4:
+				if (val < 0L || val > 0xFFFFFFFFL) { throw new IllegalArgumentException("Out of U_INT_4 range"); }
+				break;
+			case U_INT_8:
+				if (val < 0L) { throw new IllegalArgumentException("U_INT_8 cannot be negative"); }
+				break;
+			case INT_1:
+				if (val < Byte.MIN_VALUE || val > Byte.MAX_VALUE) { throw new IllegalArgumentException("Out of INT_1 range"); }
+				break;
+			case INT_2:
+				if (val < Short.MIN_VALUE || val > Short.MAX_VALUE) { throw new IllegalArgumentException("Out of INT_2 range"); }
+				break;
+			case INT_4:
+				if (val < Integer.MIN_VALUE || val > Integer.MAX_VALUE) { throw new IllegalArgumentException("Out of INT_4 range"); }
+				break;
+			case INT_8:
+				break;
+			default:
+				throw new IllegalArgumentException("Invalid integer DataElement type: " + type);
+		}
+	}
 
-	DataElement(int valueType) { intvalue = valueType; }
-	
-	DataElement(int valueType, long value) { intvalue = valueType; longvalue = value; }
-	
-	DataElement(int valueType, Object value) { intvalue = valueType; objvalue = value; }
+	public int getDataType() { return dataType; }
 
+	public boolean getBoolean()
+	{
+		if (dataType != BOOL) { throw new ClassCastException("DataElement is not BOOL"); }
+		return boolValue;
+	}
 
-	public void addElement(DataElement elem) {  }
+	public long getLong()
+	{
+		switch (dataType)
+		{
+			case U_INT_1:
+			case U_INT_2:
+			case U_INT_4:
+			case U_INT_8:
+			case INT_1:
+			case INT_2:
+			case INT_4:
+			case INT_8:
+				return longValue;
+			default:
+				throw new ClassCastException("DataElement is not an integer type");
+		}
+	}
 
-	public boolean getBoolean() { return boolvalue; }
-	
-	public int getDataType() { return intvalue; }
-	
-	public long getLong() { return longvalue; }
-	
-	public int getSize() { return 0; }
-	
-	public Object getValue() { return objvalue; }
-	
-	public void insertElementAt(DataElement elem, int index) {  }
-	
-	public boolean removeElement(DataElement elem) { return true; }
-	
-	public String toString() { return ""; }
+	public Object getValue()
+	{
+		if (dataType == DATSEQ || dataType == DATALT) { return elements.elements(); }
+		
+		return objValue;
+	}
+
+	public int getSize()
+	{
+		if (dataType != DATSEQ && dataType != DATALT) { throw new ClassCastException("DataElement is not DATSEQ or DATALT"); }
+		
+		return elements.size();
+	}
+
+	@SuppressWarnings("unchecked")
+	public void addElement(DataElement elem)
+	{
+		if (dataType != DATSEQ && dataType != DATALT) { throw new ClassCastException("DataElement is not DATSEQ or DATALT"); }
+		if (elem == null) { throw new NullPointerException("Element cannot be null"); }
+		
+		elements.addElement(elem);
+	}
+
+	@SuppressWarnings("unchecked")
+	public void insertElementAt(DataElement elem, int index)
+	{
+		if (dataType != DATSEQ && dataType != DATALT) { throw new ClassCastException("DataElement is not DATSEQ or DATALT"); }
+		if (elem == null) { throw new NullPointerException("Element cannot be null"); }
+		
+		elements.insertElementAt(elem, index);
+	}
+
+	public boolean removeElement(DataElement elem)
+	{
+		if (dataType != DATSEQ && dataType != DATALT) { throw new ClassCastException("DataElement is not DATSEQ or DATALT"); }
+		if (elem == null) { throw new NullPointerException("Element cannot be null"); }
+		
+		return elements.removeElement(elem);
+	}
 }

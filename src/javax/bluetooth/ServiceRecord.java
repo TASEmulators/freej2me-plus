@@ -16,13 +16,11 @@
 */
 package javax.bluetooth;
 
-
 public interface ServiceRecord
 {
 	final int NOAUTHENTICATE_NOENCRYPT = 0;
 	final int AUTHENTICATE_NOENCRYPT = 1;
 	final int AUTHENTICATE_ENCRYPT = 2;
-
 
 	int[]  getAttributeIDs();
 
@@ -37,5 +35,4 @@ public interface ServiceRecord
 	boolean  setAttributeValue(int attrID, DataElement attrValue);
 	
 	void  setDeviceServiceClasses(int classes);
-  
 }

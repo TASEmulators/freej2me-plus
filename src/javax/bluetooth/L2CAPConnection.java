@@ -23,9 +23,7 @@ import javax.microedition.io.Connection;
 
 public interface L2CAPConnection extends Connection 
 {
-
 	static final int DEFAULT_MTU = 0x02A0;
-
 	static final int MINIMUM_MTU = 0x30;
 
 	int getTransmitMTU() throws IOException;
@@ -37,5 +35,4 @@ public interface L2CAPConnection extends Connection
 	int receive(byte[] inBuf) throws IOException, NullPointerException, InterruptedIOException;
 
 	boolean ready() throws IOException;
-
 }

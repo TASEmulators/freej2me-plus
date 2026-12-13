@@ -18,18 +18,9 @@ package javax.bluetooth;
 
 import java.io.IOException;
 
-
 public class BluetoothStateException extends IOException
 {
+	BluetoothStateException() { super(); }
 
-	BluetoothStateException()
-	{
-		super();
-	}
-
-	BluetoothStateException(String s)
-	{
-		super(s);
-	}
-
+	BluetoothStateException(String s) { super(s); }
 }

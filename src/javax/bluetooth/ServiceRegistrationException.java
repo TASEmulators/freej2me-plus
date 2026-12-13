@@ -18,18 +18,9 @@ package javax.bluetooth;
 
 import java.io.IOException;
 
-
 public class ServiceRegistrationException extends IOException
 {
+	ServiceRegistrationException() { super(); }
 
-	ServiceRegistrationException()
-	{
-		super();
-	}
-
-	ServiceRegistrationException(String s)
-	{
-		super(s);
-	}
-
+	ServiceRegistrationException(String s) { super(s); }
 }

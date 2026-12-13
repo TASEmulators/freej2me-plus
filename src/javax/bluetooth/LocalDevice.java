@@ -13,62 +13,95 @@
 
 	You should have received a copy of the GNU General Public License
 	along with FreeJ2ME.  If not, see http://www.gnu.org/licenses/
-*/ 
+*/
 package javax.bluetooth;
 
-import javax.microedition.io.Connection;
-
 import java.util.Hashtable;
-
-import javax.obex.SessionNotifier;
+import javax.microedition.io.Connection;
 
 public class LocalDevice
 {
+	private static LocalDevice instance;
+	private static final Hashtable<String, String> PROPERTIES = new Hashtable<String, String>();
 
-    private static LocalDevice locDevc;
-
-    private static DiscoveryAgent disAgnt;
-
-    private static DeviceClass devcCls;
-
-    private static ServiceRecord srvcRcd;
-
-    private static Hashtable<String, String> properties = new Hashtable<String, String>();
-
-    static 
-	{   /* We won't have functional Bluetooth yet */
-		properties.put("bluetooth.api.version", "0.0");
-		properties.put("bluetooth.master.switch", "false");
-		properties.put("bluetooth.sd.attr.retrievable.max", "0");
-		properties.put("bluetooth.connected.devices.max", "0");
-		properties.put("bluetooth.l2cap.receiveMTU.max", "0");
-		properties.put("bluetooth.sd.trans.max", "0");
-		properties.put("bluetooth.connected.inquiry.scan", "false");
-		properties.put("bluetooth.connected.page.scan", "false");
-		properties.put("bluetooth.connected.inquiry", "false");
-		properties.put("bluetooth.connected.page", "false");
+	static
+	{
+		PROPERTIES.put("bluetooth.api.version", "1.1");
+		PROPERTIES.put("bluetooth.master.switch", "true");
+		PROPERTIES.put("bluetooth.sd.attr.retrievable.max", "256");
+		PROPERTIES.put("bluetooth.connected.devices.max", "7");
+		PROPERTIES.put("bluetooth.l2cap.receiveMTU.max", "672");
+		PROPERTIES.put("bluetooth.sd.trans.max", "7");
+		PROPERTIES.put("bluetooth.connected.inquiry.scan", "true");
+		PROPERTIES.put("bluetooth.connected.page.scan", "true");
+		PROPERTIES.put("bluetooth.connected.inquiry", "true");
+		PROPERTIES.put("bluetooth.connected.page", "true");
 	}
 
-    public String getBluetoothAddress() throws BluetoothStateException { return "000000000000"; }
+	private final String bluetoothAddress;
+	private final DeviceClass deviceClass;
+	private final DiscoveryAgent discoveryAgent;
+	private String friendlyName;
+	private int discoverableMode = DiscoveryAgent.NOT_DISCOVERABLE;
 
-    public DeviceClass getDeviceClass() { return devcCls; }
+	private LocalDevice() throws BluetoothStateException
+	{
+		this.bluetoothAddress = generateVirtualAddress();
+		this.deviceClass = new DeviceClass(0x200 | 0x04);
+		this.friendlyName = "FreeJ2ME-Plus";
 
-    public int getDiscoverable() { return DiscoveryAgent.NOT_DISCOVERABLE; }
+		this.discoveryAgent = new DiscoveryAgent(this);
+		instance = this;
+	}
 
-    public DiscoveryAgent getDiscoveryAgent() { return disAgnt; }
+	private static String generateVirtualAddress()
+	{
+		long randPart = System.nanoTime() & 0xFFFFFFFFFFL;
+		return String.format("02%010X", randPart);
+	}
 
-    public String getFriendlyName() { return "noDevice"; }
+	public static synchronized LocalDevice getLocalDevice() throws BluetoothStateException
+	{
+		if (instance == null) { instance = new LocalDevice(); }
+		return instance;
+	}
 
-    public static LocalDevice getLocalDevice() throws BluetoothStateException { return locDevc; }
+	public static boolean isPowerOn() { return instance != null; }
 
-    public static String getProperty(String property) { return properties.get(property); }
+	public static String getProperty(String property)
+	{
+		if (property == null) { return null; }
+		return PROPERTIES.get(property);
+	}
 
-    public ServiceRecord getRecord(Connection notifier) throws IllegalArgumentException, NullPointerException { return srvcRcd; }
+	public String getBluetoothAddress() { return bluetoothAddress; }
+	public String getFriendlyName() { return friendlyName; }
+	public DeviceClass getDeviceClass() { return deviceClass; }
+	public DiscoveryAgent getDiscoveryAgent() { return discoveryAgent; }
+	public int getDiscoverable() { return discoverableMode; }
 
-    public static boolean isPowerOn() { return false; }
+	public boolean setDiscoverable(int mode) throws BluetoothStateException
+	{
+		if (mode != DiscoveryAgent.GIAC
+				&& mode != DiscoveryAgent.LIAC
+				&& mode != DiscoveryAgent.NOT_DISCOVERABLE
+				&& (mode < DiscoveryAgent.LIAC || mode > 0xFFFFFF))
+		{
+			throw new IllegalArgumentException("Invalid discoverable mode: " + mode);
+		}
+		this.discoverableMode = mode;
+		return true;
+	}
 
-    public boolean setDiscoverable(int mode) throws IllegalArgumentException, BluetoothStateException { return false; }    
+	public ServiceRecord getRecord(Connection notifier)
+	{
+		if (notifier == null) { throw new NullPointerException("Notifier cannot be null"); }
 
-    public void updateRecord(ServiceRecord srvRecord) throws NullPointerException, IllegalArgumentException, ServiceRegistrationException { }
+		throw new IllegalArgumentException("Notifier is not a registered Bluetooth notifier");
+	}
 
+	public void updateRecord(ServiceRecord srvRecord) throws ServiceRegistrationException
+	{
+		if (srvRecord == null) { throw new NullPointerException("ServiceRecord cannot be null"); }
+	}
 }

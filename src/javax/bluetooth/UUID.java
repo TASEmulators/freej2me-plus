@@ -18,11 +18,8 @@ package javax.bluetooth;
 
 public class UUID
 {
-
-	private static final long[] baseUUID = { 0x00000000L, 0x00001000L, 0x80000080L, 0x5F9B34FBL };
-
+	private static final long[] baseUUID = {0x00001000L, 0x80000080L, 0x5F9B34FBL };
 	private long[] UUIDval  = { 0x00000000L, 0x00000000L, 0x00000000L, 0x00000000L };
-
 
 	public UUID(long uuidValue) throws IllegalArgumentException
 	{
@@ -30,9 +27,9 @@ public class UUID
 		else
 		{
 			UUIDval[0] = uuidValue;
-			UUIDval[1] = baseUUID[1];
-			UUIDval[2] = baseUUID[2];
-			UUIDval[3] = baseUUID[3];
+			UUIDval[1] = baseUUID[0];
+			UUIDval[2] = baseUUID[1];
+			UUIDval[3] = baseUUID[2];
 		}
 	}
 
@@ -49,9 +46,9 @@ public class UUID
 		{
 			String formattedUuidValue = String.format("%1$" + 8 + "s", uuidValue).replace(' ', '0');
 			UUIDval[0] = Long.parseLong(formattedUuidValue, 16);
-			UUIDval[1] = baseUUID[1];
-			UUIDval[2] = baseUUID[2];
-			UUIDval[3] = baseUUID[3];
+			UUIDval[1] = baseUUID[0];
+			UUIDval[2] = baseUUID[1];
+			UUIDval[3] = baseUUID[2];
 		}
 		else
 		{
@@ -66,18 +63,30 @@ public class UUID
 	@Override
 	public boolean equals(Object value)
 	{
-		if (value == null || (value instanceof UUID) == false) { return false; }
-
-		return ((UUID)value).toString().equals(this.toString());
+		if (this == value) { return true; }
+		if (!(value instanceof UUID)) { return false; }
+		
+		UUID uuid = (UUID) value;
+		return UUIDval[0] == uuid.UUIDval[0]
+			&& UUIDval[1] == uuid.UUIDval[1]
+			&& UUIDval[2] == uuid.UUIDval[2]
+			&& UUIDval[3] == uuid.UUIDval[3];
 	}
 
 	@Override
-	public int hashCode() { return (int)(UUIDval[0] & 0xFFFFFFFF); }
+	public int hashCode()
+	{
+		long h = 17L;
+		for (int i = 0; i < 4; i++) { h = 31L * h + UUIDval[i]; }
+		
+		return (int) (h ^ (h >>> 32));
+	}
 
 	@Override
 	public String toString()
 	{
-		String uuidString = String.format("%08X", UUIDval[0]) + String.format("%08X", UUIDval[1]) + String.format("%08X", UUIDval[2]) + String.format("%08X", UUIDval[3]);
-		return uuidString.replaceFirst("^0+", "");
+		String uuidString = String.format("%08X%08X%08X%08X", UUIDval[0], UUIDval[1], UUIDval[2], UUIDval[3]);
+		uuidString = uuidString.replaceFirst("^0+", "");
+		return uuidString.length() == 0 ? "0" : uuidString;
 	}
 }

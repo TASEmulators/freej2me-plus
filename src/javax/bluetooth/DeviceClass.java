@@ -20,13 +20,24 @@ import org.recompile.mobile.Mobile;
 
 public class DeviceClass
 {
+	private static final int SERVICE_CLASS = 0xFFE000;
+	private static final int MAJOR_DEVICE  = 0x001F00;
+	private static final int MINOR_DEVICE  = 0x0000FC;
+	private static final int VALID_BITS    = 0xFFFFFF;
 
-    public DeviceClass(int record) { Mobile.log(Mobile.LOG_WARNING, DeviceClass.class.getPackage().getName() + "." + DeviceClass.class.getSimpleName() + ": " + "DeviceClass record:" + record); }
+	private final int devRecord;
 
-    public int getMajorDeviceClass() { return 0x200; } 
+	public DeviceClass(int record)
+	{
+		if ((record & ~VALID_BITS) != 0) { throw new IllegalArgumentException("Invalid DeviceClass record: " + record); }
+	 
+		Mobile.log(Mobile.LOG_WARNING, DeviceClass.class.getPackage().getName() + "." + DeviceClass.class.getSimpleName() + ": " + "DeviceClass record:" + record);
+		this.devRecord = record;
+	}
 
-    public int getMinorDeviceClass() { return 0x04; }
+	public int getMajorDeviceClass() { return devRecord & MAJOR_DEVICE; }
 
-    public int getServiceClasses() { return 0x22000 | 0x100000; }
+	public int getMinorDeviceClass() { return devRecord & MINOR_DEVICE; }
 
-} 
+	public int getServiceClasses() { return devRecord & SERVICE_CLASS; }
+}
