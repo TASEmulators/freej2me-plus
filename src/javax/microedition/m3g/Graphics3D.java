@@ -49,6 +49,7 @@ public class Graphics3D
 	private static final int SPAN_COLOR = 1;
 	private static final int SPAN_NEAREST = 2;
 	private static final int SPAN_AFFINE = 3;
+	private static final int SPAN_NEAREST_FOG = 4;
 
 	// Pre-computed 1/(1<<N) lookup table for sizes 1 to 2048 in POT. Used by
 	// mipmapping.
@@ -1570,7 +1571,16 @@ public class Graphics3D
 		}
 
 		spanMode = SPAN_GENERAL;
-		if (fog != null || rasterDither || !rasterColorWrite) { return; }
+		if (rasterDither || !rasterColorWrite) { return; }
+		if (fog != null)
+		{
+			if (!hasColors && texMode == TexturingModes.SINGLE_UNIT_NOMIP &&
+				texFilter[0] != TextureFilters.BILINEAR)
+			{
+				spanMode = SPAN_NEAREST_FOG;
+			}
+			return;
+		}
 
 		if (ACTIVE_TEXTURE_UNITS == 0 && currAlphaFactor == 256 &&
 			compBlender == Graphics3DPipelines.CompositingBlenders.REPLACE) { spanMode = SPAN_COLOR; }
@@ -1742,6 +1752,107 @@ public class Graphics3D
 		}
 	}
 
+	// Base-level nearest with a constant primary color and fog.
+	private void nearestFogSpan(int pos, int end, float z, float pw, int color)
+	{
+		final int[] dst = rasterData;
+		final short[] depth = depthBuffer;
+		final Image2D img = textures[0].texImage;
+		final int[] src = img.image;
+		final int width = img.width, height = img.height;
+		final int maxS = width - 1, maxT = height - 1;
+		final boolean mask = texWrappers[0] == Graphics3DPipelines.TextureWrappers.POT_REPEAT;
+		final boolean clamp = texWrappers[0] == Graphics3DPipelines.TextureWrappers.CLAMP;
+		final Graphics3DPipelines.TextureBlender tex = texBlenders[0];
+		final boolean white = tex == Graphics3DPipelines.TextureBlenders.WHITE_RGB ||
+			tex == Graphics3DPipelines.TextureBlenders.WHITE_RGBA;
+		final int forceAlpha = tex == Graphics3DPipelines.TextureBlenders.WHITE_RGB ? 0xFF000000 : 0;
+		final int blendColor = texBlendColors[0];
+		final Graphics3DPipelines.CompositingBlender blender = compBlender;
+		final boolean replace = blender == Graphics3DPipelines.CompositingBlenders.REPLACE;
+		final boolean test = rasterDepthTest, write = rasterDepthWrite;
+		final boolean perspective = rasterPerspective;
+		final int threshold = rasterThreshold, factor = currAlphaFactor;
+		final float dz = zStep, dpw = pwStep;
+		final float ds = stepS[0], dt = stepT[0];
+		float s = curS[0], t = curT[0];
+		float invPw = perspective ? M3GMath.fastReciprocal(pw) : 1.0f;
+		float di = 0.0f;
+		final int span = correctionSpan;
+		final int fogRedBlue = fogRB, fogGreen = fogG;
+		int fogFactor = 65535, stepFogFactor = 0;
+
+		while (pos < end)
+		{
+			int stop = end;
+			if (perspective)
+			{
+				final float denom = pw * (pw + dpw * span);
+				di = Float.intBitsToFloat(0x7EF127EA - Float.floatToRawIntBits(denom));
+				di = di * (2.0f - denom * di);
+				di = -pwStep * di;
+				if (stop - pos > span) { stop = pos + span; }
+
+				float zEyeStart = invPw;
+				float zEyeEnd = invPw + di * span;
+
+				float fStart, fEnd;
+				if (fogMode == Fog.LINEAR)
+				{
+					fStart = (fogFarNorm - zEyeStart * invFogDiv) * 256.0f;
+					fEnd   = (fogFarNorm - zEyeEnd   * invFogDiv) * 256.0f;
+				}
+				else
+				{
+					fStart = M3GMath.exp(-fogDensity * zEyeStart) * 256.0f;
+					fEnd   = M3GMath.exp(-fogDensity * zEyeEnd)   * 256.0f;
+				}
+
+				fogFactor = (int) ((fStart < 0.0f ? 0.0f : (fStart > 255.0f ? 255.0f : fStart)) * 256.0f);
+				stepFogFactor = (int) (((fEnd < 0.0f ? 0.0f : (fEnd > 255.0f ? 255.0f : fEnd)) - (fogFactor * 0.00390625f)) * INV_SPAN_TABLE[span] * 256.0f);
+			}
+
+			for (; pos < stop; pos++, z += dz, s += ds, t += dt, pw += dpw, invPw += di, fogFactor += stepFogFactor)
+			{
+				final short zz = (short) z;
+				if (test && depth[pos] < zz) { continue; }
+				int u = (int) (s * invPw + 32768.0f) - 32768;
+				int v = (int) (t * invPw + 32768.0f) - 32768;
+				if (mask) { u &= maxS; v &= maxT; }
+				else if (clamp)
+				{
+					u = u < 0 ? 0 : (u > maxS ? maxS : u);
+					v = v < 0 ? 0 : (v > maxT ? maxT : v);
+				}
+				else
+				{
+					u = Graphics3DPipelines.repeat(u, width);
+					v = Graphics3DPipelines.repeat(v, height);
+				}
+				int pixel = src[v * width + u];
+				if (white)
+				{
+					final int nzero = (pixel & 0x007F7F7F) + 0x007F7F7F;
+					pixel = (pixel - ((nzero & pixel & 0x00808080) >>> 7)) | forceAlpha;
+				}
+				else if (tex != Graphics3DPipelines.TextureBlenders.REPLACE_FG)
+					{ pixel = tex.blend(color, pixel, blendColor); }
+
+				final int alpha = ((pixel >>> 24) * factor) >> 8;
+				if (alpha < threshold) { continue; }
+				if (alpha == 0) { pixel |= 0xFF000000; }
+				if (write) { depth[pos] = zz; }
+				final int fAmount = fogFactor >> 8;
+				int pixRB = pixel & 0x00FF00FF;
+				int pixG = (pixel >> 8) & 0xFF;
+				int outRB = (fogRedBlue + (((pixRB - fogRedBlue) * fAmount) >> 8)) & 0x00FF00FF;
+				int outG = fogGreen + (((pixG - fogGreen) * fAmount) >> 8);
+				pixel = (pixel & 0xFF000000) | outRB | (outG << 8);
+				dst[pos] = replace ? pixel : blender.blend(dst[pos], pixel, alpha);
+			}
+		}
+	}
+
 	private synchronized void renderTriangleHalf(int baseColor, int half, int yStart, int yEnd,
 		Triangle triScreen, boolean hasColors, float depthOffset)
 	{
@@ -1859,7 +1970,8 @@ public class Graphics3D
 			if (spanMode == SPAN_COLOR) { smoothSpan(pos, end, z, deltaA, deltaR, deltaG, deltaB); continue; }
 
 			final float pw = rasterPerspective ? pwL + diffX * dpw : 0.0f;
-			if (spanMode == SPAN_NEAREST) { nearestSpan(pos, end, z, pw, baseColor); }
+			if (spanMode == SPAN_NEAREST_FOG) { nearestFogSpan(pos, end, z, pw, baseColor); }
+			else if (spanMode == SPAN_NEAREST) { nearestSpan(pos, end, z, pw, baseColor); }
 			else
 			{
 				generalSpan(pos, ixL, ixR, y, z, pw, baseColor, hasColors, deltaA, deltaR, deltaG, deltaB);
