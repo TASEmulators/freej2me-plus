@@ -158,8 +158,10 @@ public class Graphics3D
 
 	// Texturing
 	final Transform texcomptr;
-	final static boolean[] texRepeatS = new boolean[NUM_TEXTURE_UNITS];
-	final static boolean[] texRepeatT = new boolean[NUM_TEXTURE_UNITS];
+	// Bitmask for texture unit repeat modes.
+	// We support 4 units at max, so bits 0..3 = repeatS, bits 4..7 = repeatT,
+	// fits in a byte, but integer drops the need for casting.
+	static int texRepeatMask;
 	final static float[] curS = new float[NUM_TEXTURE_UNITS];
 	final static float[] curT = new float[NUM_TEXTURE_UNITS];
 	final static float[] stepS = new float[NUM_TEXTURE_UNITS];
@@ -721,8 +723,10 @@ public class Graphics3D
 					// We have at least one texture, so texturing must be done.
 					final int i = ACTIVE_TEXTURE_UNITS++;
 					textures[i] = t;
-					texRepeatS[i] = (t.getWrappingS() == Texture2D.WRAP_REPEAT);
-					texRepeatT[i] = (t.getWrappingT() == Texture2D.WRAP_REPEAT);
+					final boolean repS = (t.getWrappingS() == Texture2D.WRAP_REPEAT);
+					final boolean repT = (t.getWrappingT() == Texture2D.WRAP_REPEAT);
+					final int sBit = 1 << i, tBit = 0x10 << i;
+					texRepeatMask = (texRepeatMask & ~(sBit | tBit)) | (repS ? sBit : 0) | (repT ? tBit : 0);
 
 					textr[i].setIdentity();
 					if (t.texImage != null)
@@ -765,7 +769,7 @@ public class Graphics3D
 						(textures[i].texImage.getFormat() & 7));
 
 					texWrappers[i] = getCoordWrapper(t.texImage.getWidth(), t.texImage.getHeight(),
-						texRepeatS[i], texRepeatT[i], t.isNPOT());
+						repS, repT, t.isNPOT());
 				}
 			}
 		}
@@ -2875,7 +2879,8 @@ public class Graphics3D
 				final int tFixed = (int) (t * 256.0f) - 128;
 		
 				final int x0, x1, y0, y1;
-				if (targetImage.isPOT && texRepeatS[unitIdx] && texRepeatT[unitIdx])
+				final int stMask = 0x11 << unitIdx;
+				if (targetImage.isPOT && (texRepeatMask & stMask) == stMask)
 				{
 					x0 = (sFixed >> 8) & (texW - 1);
 					y0 = (tFixed >> 8) & (texH - 1);
@@ -2887,8 +2892,8 @@ public class Graphics3D
 					final int xy0 = texWrappers[unitIdx].wrap(sFixed >> 8, tFixed >> 8, texW, texH);
 					x0 = xy0 & 0xFFFF;
 					y0 = xy0 >>> 16;
-					x1 = (x0 + 1 < texW) ? x0 + 1 : (texRepeatS[unitIdx] ? 0 : x0);
-					y1 = (y0 + 1 < texH) ? y0 + 1 : (texRepeatT[unitIdx] ? 0 : y0);
+					x1 = (x0 + 1 < texW) ? x0 + 1 : ((texRepeatMask & (1 << unitIdx)) != 0 ? 0 : x0);
+					y1 = (y0 + 1 < texH) ? y0 + 1 : ((texRepeatMask & (0x10 << unitIdx)) != 0 ? 0 : y0);
 				}
 
 				final int baseY0 = y0 * texW, baseY1 = y1 * texW;
