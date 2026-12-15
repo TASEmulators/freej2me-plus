@@ -502,7 +502,7 @@ public abstract class PlatformGraphics implements DirectGraphics,
 		catch (Exception e)
 		{
 			// Games can try to render offscreen even at the correct resolution, so this makes more sense as a debug log
-			Mobile.log(Mobile.LOG_DEBUG, PlatformGraphics.class.getPackage().getName() + "." + PlatformGraphics.class.getSimpleName() + ": " + "flushGraphics:"+e.getMessage());
+			Mobile.log(Mobile.LOG_DEBUG, PlatformGraphics.class.getName() + ": " + "flushGraphics:"+e.getMessage());
 		}
 	}
 
@@ -552,7 +552,7 @@ public abstract class PlatformGraphics implements DirectGraphics,
 	{
 		if(subw == 0 || subh == 0) { return; }
 
-		Mobile.log(Mobile.LOG_WARNING, PlatformGraphics.class.getPackage().getName() + "." + PlatformGraphics.class.getSimpleName() + ": " + "drawRegion B is untested!");
+		Mobile.log(Mobile.LOG_WARNING, PlatformGraphics.class.getName() + ": " + "drawRegion B is untested!");
 		
 		// drawTransformedImage should calculate the proper anchoring here, as there may
 		// be scaling involved.
@@ -2550,7 +2550,7 @@ public abstract class PlatformGraphics implements DirectGraphics,
 	{
 		if(contextDisposed) { throw new UIException(UIException.ILLEGAL_STATE, "This graphics context has been disposed"); }
 
-		Mobile.log(Mobile.LOG_WARNING, PlatformGraphics.class.getPackage().getName() + "." + PlatformGraphics.class.getSimpleName() + ": " + "drawSpriteSet is untested ");
+		Mobile.log(Mobile.LOG_WARNING, PlatformGraphics.class.getName() + ": " + "drawSpriteSet is untested ");
 
 		for (com.nttdocomo.ui.Sprite sprite : sprites.getSprites())  // TODO: Support flip modes
 		{
@@ -2562,7 +2562,7 @@ public abstract class PlatformGraphics implements DirectGraphics,
 	{
 		if(contextDisposed) { throw new UIException(UIException.ILLEGAL_STATE, "This graphics context has been disposed"); }
 
-		Mobile.log(Mobile.LOG_WARNING, PlatformGraphics.class.getPackage().getName() + "." + PlatformGraphics.class.getSimpleName() + ": " + "drawImageMap is untested ");
+		Mobile.log(Mobile.LOG_WARNING, PlatformGraphics.class.getName() + ": " + "drawImageMap is untested ");
 
 		map.setWindowLocation(x, y);
 
@@ -3123,7 +3123,7 @@ public abstract class PlatformGraphics implements DirectGraphics,
 		catch (IllegalArgumentException ie) { throw ie; }
 		catch (Exception e)
 		{
-			Mobile.log(Mobile.LOG_ERROR, PlatformGraphics.class.getPackage().getName() + "." + PlatformGraphics.class.getSimpleName() + ": " + "drawTransformedImage: " + e.getMessage());
+			Mobile.log(Mobile.LOG_ERROR, PlatformGraphics.class.getName() + ": " + "drawTransformedImage: " + e.getMessage());
 			e.printStackTrace();
 		}
 	}

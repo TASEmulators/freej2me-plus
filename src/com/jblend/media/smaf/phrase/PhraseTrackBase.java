@@ -173,7 +173,7 @@ public abstract class PhraseTrackBase
 		}
 		catch (Exception e)
 		{
-			Mobile.log(Mobile.LOG_WARNING, PhraseTrackBase.class.getPackage().getName() + "." + PhraseTrackBase.class.getSimpleName() + ": " + "Failed to create Player from phrase data :" + e.getMessage());
+			Mobile.log(Mobile.LOG_WARNING, PhraseTrackBase.class.getName() + ": " + "Failed to create Player from phrase data :" + e.getMessage());
 			throw new RuntimeException("Failed to create Player from phrase data");
 		}
 	}
@@ -191,7 +191,7 @@ public abstract class PhraseTrackBase
 		}
 		catch (Exception e)
 		{
-			Mobile.log(Mobile.LOG_WARNING, PhraseTrackBase.class.getPackage().getName() + "." + PhraseTrackBase.class.getSimpleName() + ": " + "Failed to create Player from phrase data :" + e.getMessage());
+			Mobile.log(Mobile.LOG_WARNING, PhraseTrackBase.class.getName() + ": " + "Failed to create Player from phrase data :" + e.getMessage());
 			throw new RuntimeException("Failed to create Player from phrase data");
 		}
 	}

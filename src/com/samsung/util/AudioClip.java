@@ -66,7 +66,7 @@ public class AudioClip
 		}
 		catch (Exception e)
 		{
-			Mobile.log(Mobile.LOG_WARNING, AudioClip.class.getPackage().getName() + "." + AudioClip.class.getSimpleName() + ": " + "AudioClip: Failed to create player:" + e.getMessage());
+			Mobile.log(Mobile.LOG_WARNING, AudioClip.class.getName() + ": " + "AudioClip: Failed to create player:" + e.getMessage());
 			e.printStackTrace();
 			throw new NullPointerException(e.getMessage());
 		}
@@ -89,7 +89,7 @@ public class AudioClip
 		}
 		catch (Exception e)
 		{
-			Mobile.log(Mobile.LOG_WARNING, AudioClip.class.getPackage().getName() + "." + AudioClip.class.getSimpleName() + ": " + "AudioClip: Failed to create player:" + e.getMessage());
+			Mobile.log(Mobile.LOG_WARNING, AudioClip.class.getName() + ": " + "AudioClip: Failed to create player:" + e.getMessage());
 			e.printStackTrace();
 			throw new NullPointerException(e.getMessage());
 		}
@@ -101,7 +101,7 @@ public class AudioClip
 
 	public void play(int loop, int volume)
 	{
-		Mobile.log(Mobile.LOG_DEBUG, AudioClip.class.getPackage().getName() + "." + AudioClip.class.getSimpleName() + ": " + "loop:" + loop + " vol:" + volume);
+		Mobile.log(Mobile.LOG_DEBUG, AudioClip.class.getName() + ": " + "loop:" + loop + " vol:" + volume);
 		// MMF apparently accepts looping to -1 in AudioClip. Not stated on the documentation, but some jars like ClickMan use it specifically for MMF
 		if(loop < ((playerFormat == TYPE_MMF) ? -1 : 0) || loop > 255 || volume < 0 || volume > ((playerFormat == TYPE_MMF) ? 100 : 5)) { throw new IllegalArgumentException("AudioClip: Cannot play() media, invalid argument provided"); }
 
@@ -113,7 +113,7 @@ public class AudioClip
 			player.start();
 			((VolumeControl) player.getControl("VolumeControl")).setLevel((playerFormat == TYPE_MMF) ? (volume <= 5 ? volume * 20 : volume) : volume * 20); // Received volume varies from 1 to 5, so adapt
 		}
-		catch (Exception e) {Mobile.log(Mobile.LOG_ERROR, AudioClip.class.getPackage().getName() + "." + AudioClip.class.getSimpleName() + ": " + "AudioClip: Failed to play():" + e.getMessage()); }
+		catch (Exception e) {Mobile.log(Mobile.LOG_ERROR, AudioClip.class.getName() + ": " + "AudioClip: Failed to play():" + e.getMessage()); }
 	}
 
 	public void resume()

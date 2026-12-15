@@ -79,7 +79,7 @@ public class FunLight
 
         public DeviceRegion(int ID) 
         { 
-            Mobile.log(Mobile.LOG_DEBUG, FunLight.class.getPackage().getName() + "." + FunLight.class.getSimpleName() + ": " + " New Light Region: " + ID);
+            Mobile.log(Mobile.LOG_DEBUG, FunLight.class.getName() + ": " + " New Light Region: " + ID);
 			if(Mobile.funLightsEnabled == false) { Mobile.funLightsEnabled = true; }
             this.ID = ID; 
         }

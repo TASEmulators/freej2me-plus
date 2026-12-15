@@ -27,61 +27,61 @@ public final class ImageStore
 
     public static int addEntry(MediaImage image) 
     {
-        Mobile.log(Mobile.LOG_WARNING, ImageStore.class.getPackage().getName() + "." + ImageStore.class.getSimpleName() + ": " + "addEntry(MediaImage) not implemented. ");
+        Mobile.log(Mobile.LOG_WARNING, ImageStore.class.getName() + ": " + "addEntry(MediaImage) not implemented. ");
         return 0; 
     }
 
     public static int[] addEntry(MediaImage[] images) 
     {
-        Mobile.log(Mobile.LOG_WARNING, ImageStore.class.getPackage().getName() + "." + ImageStore.class.getSimpleName() + ": " + "addEntry(MediaImage[]) not implemented. ");
+        Mobile.log(Mobile.LOG_WARNING, ImageStore.class.getName() + ": " + "addEntry(MediaImage[]) not implemented. ");
         return new int[0];
     }
 
     public static int addEntry(MediaImage image, boolean exclusive) 
     {
-        Mobile.log(Mobile.LOG_WARNING, ImageStore.class.getPackage().getName() + "." + ImageStore.class.getSimpleName() + ": " + "addEntry(MediaImage, boolean) not implemented. ");
+        Mobile.log(Mobile.LOG_WARNING, ImageStore.class.getName() + ": " + "addEntry(MediaImage, boolean) not implemented. ");
         return 0;
     }
 
     public static ImageStore getEntry(int id) throws StoreException 
     {
-        Mobile.log(Mobile.LOG_WARNING, ImageStore.class.getPackage().getName() + "." + ImageStore.class.getSimpleName() + ": " + "getEntry(int) not implemented. ");
+        Mobile.log(Mobile.LOG_WARNING, ImageStore.class.getName() + ": " + "getEntry(int) not implemented. ");
         return null; 
     }
 
     public static int[] getEntryIds(int folderId) throws StoreException 
     {
-        Mobile.log(Mobile.LOG_WARNING, ImageStore.class.getPackage().getName() + "." + ImageStore.class.getSimpleName() + ": " + "getEntryIds(int) not implemented. ");
+        Mobile.log(Mobile.LOG_WARNING, ImageStore.class.getName() + ": " + "getEntryIds(int) not implemented. ");
         return new int[0]; 
     }
 
     public int getId() 
     {
-        Mobile.log(Mobile.LOG_WARNING, ImageStore.class.getPackage().getName() + "." + ImageStore.class.getSimpleName() + ": " + "getId() not implemented. ");
+        Mobile.log(Mobile.LOG_WARNING, ImageStore.class.getName() + ": " + "getId() not implemented. ");
         return 0;
     }
 
     public MediaImage getImage() 
     {
-        Mobile.log(Mobile.LOG_WARNING, ImageStore.class.getPackage().getName() + "." + ImageStore.class.getSimpleName() + ": " + "getImage() not implemented. ");
+        Mobile.log(Mobile.LOG_WARNING, ImageStore.class.getName() + ": " + "getImage() not implemented. ");
         return null;
     }
 
     public java.io.InputStream getInputStream() 
     {
-        Mobile.log(Mobile.LOG_WARNING, ImageStore.class.getPackage().getName() + "." + ImageStore.class.getSimpleName() + ": " + "getInputStream() not implemented. ");
+        Mobile.log(Mobile.LOG_WARNING, ImageStore.class.getName() + ": " + "getInputStream() not implemented. ");
         return null;
     }
 
     public static ImageStore selectEntry() throws InterruptedOperationException 
     {
-        Mobile.log(Mobile.LOG_WARNING, ImageStore.class.getPackage().getName() + "." + ImageStore.class.getSimpleName() + ": " + "selectEntry() not implemented. ");
+        Mobile.log(Mobile.LOG_WARNING, ImageStore.class.getName() + ": " + "selectEntry() not implemented. ");
         return null;
     }
 
     public static int selectEntryId() throws InterruptedOperationException 
     {
-        Mobile.log(Mobile.LOG_WARNING, ImageStore.class.getPackage().getName() + "." + ImageStore.class.getSimpleName() + ": " + "selectEntryId() not implemented. ");
+        Mobile.log(Mobile.LOG_WARNING, ImageStore.class.getName() + ": " + "selectEntryId() not implemented. ");
         return -1;
     }
 }

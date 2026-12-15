@@ -139,10 +139,10 @@ public class Display
 		}
 		catch (Exception e)
 		{
-			Mobile.log(Mobile.LOG_ERROR, Display.class.getPackage().getName() + "." + Display.class.getSimpleName() + ": " + "SetCurrent paint block failed: " + e.getMessage());
+			Mobile.log(Mobile.LOG_ERROR, Display.class.getName() + ": " + "SetCurrent paint block failed: " + e.getMessage());
 			e.printStackTrace();
 		}
 
-		Mobile.log(Mobile.LOG_DEBUG, Display.class.getPackage().getName() + "." + Display.class.getSimpleName() + ": " + "DoJa Set Current "+current.getWidth()+", "+current.getHeight());
+		Mobile.log(Mobile.LOG_DEBUG, Display.class.getName() + ": " + "DoJa Set Current "+current.getWidth()+", "+current.getHeight());
 	}
 }

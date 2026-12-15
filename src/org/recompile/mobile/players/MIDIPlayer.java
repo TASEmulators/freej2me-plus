@@ -56,7 +56,7 @@ public class MIDIPlayer extends BasicPlayer implements MetaEventListener
 
 	public MIDIPlayer() // For when a Locator call (usually for tones) is issued
 	{
-		Mobile.log(Mobile.LOG_WARNING, MIDIPlayer.class.getPackage().getName() + "." + MIDIPlayer.class.getSimpleName() + ": " + "Midi Player [locator] untested");
+		Mobile.log(Mobile.LOG_WARNING, MIDIPlayer.class.getName() + ": " + "Midi Player [locator] untested");
 
 		// Create an empty sequence, which should be overriden with whatever setSequence() receives.
 		try
@@ -64,7 +64,7 @@ public class MIDIPlayer extends BasicPlayer implements MetaEventListener
 			midiSequence = new Sequence(Sequence.PPQ, 24);
 			PlatformPlayer.addPlayerToStack(this, null, null, null);
 		}
-		catch (Exception e) {  Mobile.log(Mobile.LOG_ERROR, MIDIPlayer.class.getPackage().getName() + "." + MIDIPlayer.class.getSimpleName() + ": " + "Couldn't load midi file:" + e.getMessage()); }
+		catch (Exception e) {  Mobile.log(Mobile.LOG_ERROR, MIDIPlayer.class.getName() + ": " + "Couldn't load midi file:" + e.getMessage()); }
 	}
 
 	public MIDIPlayer(InputStream stream)
@@ -80,14 +80,14 @@ public class MIDIPlayer extends BasicPlayer implements MetaEventListener
 		}
 		catch (Exception e)
 		{
-			Mobile.log(Mobile.LOG_WARNING, MIDIPlayer.class.getPackage().getName() + "." + MIDIPlayer.class.getSimpleName() + ": " + "Couldn't load MIDI file: " + e.getMessage() + ". Trying to patch running status bytes...");
+			Mobile.log(Mobile.LOG_WARNING, MIDIPlayer.class.getName() + ": " + "Couldn't load MIDI file: " + e.getMessage() + ". Trying to patch running status bytes...");
 			try
 			{
 				midiSequence = MidiSystem.getSequence(MIDIPatcher.patchMIDIFile(midiData));
 				dataSize = midiData.length;
-				Mobile.log(Mobile.LOG_INFO, MIDIPlayer.class.getPackage().getName() + "." + MIDIPlayer.class.getSimpleName() + ": " + "MIDI patching succeeded!");
+				Mobile.log(Mobile.LOG_INFO, MIDIPlayer.class.getName() + ": " + "MIDI patching succeeded!");
 			}
-			catch(Exception ie) { Mobile.log(Mobile.LOG_ERROR, MIDIPlayer.class.getPackage().getName() + "." + MIDIPlayer.class.getSimpleName() + ": " + "Couldn't patch MIDI file: " + ie.getMessage() + ". Defaulting midi data to null"); e.printStackTrace(); }
+			catch(Exception ie) { Mobile.log(Mobile.LOG_ERROR, MIDIPlayer.class.getName() + ": " + "Couldn't patch MIDI file: " + ie.getMessage() + ". Defaulting midi data to null"); e.printStackTrace(); }
 		}
 	}
 
@@ -134,7 +134,7 @@ public class MIDIPlayer extends BasicPlayer implements MetaEventListener
 			else { return; } // Don't send listener events.
 			platform.notifyListeners(PlayerListener.STARTED, getMediaTime());
 		}
-		catch (Exception e) { Mobile.log(Mobile.LOG_ERROR, MIDIPlayer.class.getPackage().getName() + "." + MIDIPlayer.class.getSimpleName() + ": " + "Failed to clean MIDI sequencer and start playback:" + e.getMessage()); e.printStackTrace(); }
+		catch (Exception e) { Mobile.log(Mobile.LOG_ERROR, MIDIPlayer.class.getName() + ": " + "Failed to clean MIDI sequencer and start playback:" + e.getMessage()); e.printStackTrace(); }
 	}
 
 	@Override
@@ -192,7 +192,7 @@ public class MIDIPlayer extends BasicPlayer implements MetaEventListener
 			synchronized(this.midi)
 			{
 				try { this.midi.setMicrosecondPosition(now); }
-				catch (Exception e) { Mobile.log(Mobile.LOG_ERROR, MIDIPlayer.class.getPackage().getName() + "." + MIDIPlayer.class.getSimpleName() + ": " + "Failed to set MIDI position:" + e.getMessage()); }
+				catch (Exception e) { Mobile.log(Mobile.LOG_ERROR, MIDIPlayer.class.getName() + ": " + "Failed to set MIDI position:" + e.getMessage()); }
 			}
 		}
 
@@ -244,7 +244,7 @@ public class MIDIPlayer extends BasicPlayer implements MetaEventListener
 	public void setSequence(InputStream sequence)
 	{
 		try { midiSequence = MidiSystem.getSequence(sequence); }
-		catch (Exception e) { Mobile.log(Mobile.LOG_ERROR, MIDIPlayer.class.getPackage().getName() + "." + MIDIPlayer.class.getSimpleName() + ": " + "Failed to set MIDI sequence:" + e.getMessage());  }
+		catch (Exception e) { Mobile.log(Mobile.LOG_ERROR, MIDIPlayer.class.getName() + ": " + "Failed to set MIDI sequence:" + e.getMessage());  }
 		finally
 		{
 			curTime = 0;

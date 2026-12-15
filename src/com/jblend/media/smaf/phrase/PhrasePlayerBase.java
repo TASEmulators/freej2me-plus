@@ -43,7 +43,7 @@ public class PhrasePlayerBase
 
 	public void disposePlayer()
 	{
-		Mobile.log(Mobile.LOG_DEBUG, PhrasePlayer.class.getPackage().getName() + "." + PhrasePlayer.class.getSimpleName() + ": " + "disposePlayer");
+		Mobile.log(Mobile.LOG_DEBUG, PhrasePlayer.class.getName() + ": " + "disposePlayer");
 		phrasePlayer.dispose();
 		phrasePlayer = null;
 	}
@@ -51,7 +51,7 @@ public class PhrasePlayerBase
 	public PhraseTrack getPhraseTrack()
 	{
 		if(phrasePlayer == null || trackCount > getTrackCount()) { throw new IllegalStateException("Cannot get a new track"); }
-		Mobile.log(Mobile.LOG_DEBUG, PhrasePlayer.class.getPackage().getName() + "." + PhrasePlayer.class.getSimpleName() + ": " + "getTrack");
+		Mobile.log(Mobile.LOG_DEBUG, PhrasePlayer.class.getName() + ": " + "getTrack");
 
 		// Try reusing a track that has been disposed first
 		for(int i = 0; i < usedTracks.size(); i++)
@@ -72,7 +72,7 @@ public class PhrasePlayerBase
 	public AudioPhraseTrack getAudioTrack()
 	{
 		if(phrasePlayer == null || audioTrackCount > getAudioTrackCount()) { throw new IllegalStateException("Cannot get a new track"); }
-		Mobile.log(Mobile.LOG_DEBUG, PhrasePlayer.class.getPackage().getName() + "." + PhrasePlayer.class.getSimpleName() + ": " + "getAudioTrack");
+		Mobile.log(Mobile.LOG_DEBUG, PhrasePlayer.class.getName() + ": " + "getAudioTrack");
 
 		// Try reusing a track that has been disposed first
 		for(int i = 0; i < usedAudioTracks.size(); i++)
@@ -93,7 +93,7 @@ public class PhrasePlayerBase
 	public com.j_phone.amuse.PhraseTrack getJPhoneTrack()
 	{
 		if(phrasePlayer == null || jPhoneTrackCount > getTrackCount()) { throw new IllegalStateException("Cannot get a new track"); }
-		Mobile.log(Mobile.LOG_DEBUG, PhrasePlayer.class.getPackage().getName() + "." + PhrasePlayer.class.getSimpleName() + ": " + "getTrack");
+		Mobile.log(Mobile.LOG_DEBUG, PhrasePlayer.class.getName() + ": " + "getTrack");
 
 		// Try reusing a track that has been disposed first
 		for(int i = 0; i < usedJPhoneTracks.size(); i++)
@@ -114,7 +114,7 @@ public class PhrasePlayerBase
 	public com.vodafone.v10.sound.SoundTrack getVodafoneTrack()
 	{
 		if(phrasePlayer == null || vodafoneTrackCount > getTrackCount()) { throw new IllegalStateException("Cannot get a new track"); }
-		Mobile.log(Mobile.LOG_DEBUG, PhrasePlayer.class.getPackage().getName() + "." + PhrasePlayer.class.getSimpleName() + ": " + "getTrack");
+		Mobile.log(Mobile.LOG_DEBUG, PhrasePlayer.class.getName() + ": " + "getTrack");
 
 		// Try reusing a track that has been disposed first
 		for(int i = 0; i < usedVodafoneTracks.size(); i++)
@@ -149,7 +149,7 @@ public class PhrasePlayerBase
 		if(phrasePlayer == null || track > getTrackCount()) { throw new IllegalStateException("Cannot get track"); }
 		if(usedTracks.get(track) != null) { throw new IllegalStateException("Requested AudioTrack is already in use"); }
 
-		Mobile.log(Mobile.LOG_DEBUG, PhrasePlayer.class.getPackage().getName() + "." + PhrasePlayer.class.getSimpleName() + ": " + "getAudioTrack(I)");
+		Mobile.log(Mobile.LOG_DEBUG, PhrasePlayer.class.getName() + ": " + "getAudioTrack(I)");
 
 		trackCount++;
 		usedTracks.put(track, new PhraseTrack(track));
@@ -161,7 +161,7 @@ public class PhrasePlayerBase
 		if(phrasePlayer == null || track > getAudioTrackCount()) { throw new IllegalStateException("Cannot get track"); }
 		if(usedAudioTracks.get(track) != null) { throw new IllegalStateException("Requested AudioTrack is already in use"); }
 
-		Mobile.log(Mobile.LOG_DEBUG, PhrasePlayer.class.getPackage().getName() + "." + PhrasePlayer.class.getSimpleName() + ": " + "getTrack(I)");
+		Mobile.log(Mobile.LOG_DEBUG, PhrasePlayer.class.getName() + ": " + "getTrack(I)");
 
 		usedAudioTracks.put(track, new AudioPhraseTrack(track));
 		return usedAudioTracks.get(track);
@@ -172,7 +172,7 @@ public class PhrasePlayerBase
 		if(phrasePlayer == null || track > getTrackCount()) { throw new IllegalStateException("Cannot get track"); }
 		if(usedJPhoneTracks.get(track) != null) { throw new IllegalStateException("Requested AudioTrack is already in use"); }
 
-		Mobile.log(Mobile.LOG_DEBUG, PhrasePlayer.class.getPackage().getName() + "." + PhrasePlayer.class.getSimpleName() + ": " + "getAudioTrack(I)");
+		Mobile.log(Mobile.LOG_DEBUG, PhrasePlayer.class.getName() + ": " + "getAudioTrack(I)");
 
 		jPhoneTrackCount++;
 		usedJPhoneTracks.put(track, new com.j_phone.amuse.PhraseTrack(track));
@@ -184,7 +184,7 @@ public class PhrasePlayerBase
 		if(phrasePlayer == null || track > getTrackCount()) { throw new IllegalStateException("Cannot get track"); }
 		if(usedVodafoneTracks.get(track) != null) { throw new IllegalStateException("Requested AudioTrack is already in use"); }
 
-		Mobile.log(Mobile.LOG_DEBUG, PhrasePlayer.class.getPackage().getName() + "." + PhrasePlayer.class.getSimpleName() + ": " + "getAudioTrack(I)");
+		Mobile.log(Mobile.LOG_DEBUG, PhrasePlayer.class.getName() + ": " + "getAudioTrack(I)");
 
 		vodafoneTrackCount++;
 		usedVodafoneTracks.put(track, new com.vodafone.v10.sound.SoundTrack(track));
@@ -194,7 +194,7 @@ public class PhrasePlayerBase
 	public void disposePhraseTrack(PhraseTrack t)
 	{
 		if(t == null) { throw new NullPointerException("Cannot dispose a null track"); }
-		Mobile.log(Mobile.LOG_DEBUG, PhrasePlayer.class.getPackage().getName() + "." + PhrasePlayer.class.getSimpleName() + ": " + "disposeTrack");
+		Mobile.log(Mobile.LOG_DEBUG, PhrasePlayer.class.getName() + ": " + "disposeTrack");
 
 		if(usedTracks.containsValue(t))
 		{
@@ -212,7 +212,7 @@ public class PhrasePlayerBase
 	public void disposeAudioTrack(AudioPhraseTrack t)
 	{
 		if(t == null) { throw new NullPointerException("Cannot dispose a null track"); }
-		Mobile.log(Mobile.LOG_DEBUG, PhrasePlayer.class.getPackage().getName() + "." + PhrasePlayer.class.getSimpleName() + ": " + "disposeAudioTrack");
+		Mobile.log(Mobile.LOG_DEBUG, PhrasePlayer.class.getName() + ": " + "disposeAudioTrack");
 
 		if(usedAudioTracks.containsValue(t))
 		{
@@ -230,7 +230,7 @@ public class PhrasePlayerBase
 	public void disposeJPhoneTrack(com.j_phone.amuse.PhraseTrack t)
 	{
 		if(t == null) { throw new NullPointerException("Cannot dispose a null track"); }
-		Mobile.log(Mobile.LOG_DEBUG, PhrasePlayer.class.getPackage().getName() + "." + PhrasePlayer.class.getSimpleName() + ": " + "disposeTrack");
+		Mobile.log(Mobile.LOG_DEBUG, PhrasePlayer.class.getName() + ": " + "disposeTrack");
 
 		if(usedJPhoneTracks.containsValue(t))
 		{
@@ -248,7 +248,7 @@ public class PhrasePlayerBase
 	public void disposeVodafoneTrack(com.vodafone.v10.sound.SoundTrack t)
 	{
 		if(t == null) { throw new NullPointerException("Cannot dispose a null track"); }
-		Mobile.log(Mobile.LOG_DEBUG, PhrasePlayer.class.getPackage().getName() + "." + PhrasePlayer.class.getSimpleName() + ": " + "disposeTrack");
+		Mobile.log(Mobile.LOG_DEBUG, PhrasePlayer.class.getName() + ": " + "disposeTrack");
 
 		if(usedVodafoneTracks.containsValue(t))
 		{
@@ -265,7 +265,7 @@ public class PhrasePlayerBase
 
 	public void kill()
 	{
-		Mobile.log(Mobile.LOG_DEBUG, PhrasePlayer.class.getPackage().getName() + "." + PhrasePlayer.class.getSimpleName() + ": " + "kill");
+		Mobile.log(Mobile.LOG_DEBUG, PhrasePlayer.class.getName() + ": " + "kill");
 
 		// Close/Unset all AudioPhraseTracks
 		for(int i = 0; i < usedAudioTracks.size(); i++)
@@ -294,7 +294,7 @@ public class PhrasePlayerBase
 
 	public void pause()
 	{
-		Mobile.log(Mobile.LOG_DEBUG, PhrasePlayer.class.getPackage().getName() + "." + PhrasePlayer.class.getSimpleName() + ": " + "pause");
+		Mobile.log(Mobile.LOG_DEBUG, PhrasePlayer.class.getName() + ": " + "pause");
 
 		// Pause all AudioPhraseTracks
 		for(int i = 0; i < usedAudioTracks.size(); i++)
@@ -323,7 +323,7 @@ public class PhrasePlayerBase
 
 	public void resume()
 	{
-		Mobile.log(Mobile.LOG_DEBUG, PhrasePlayer.class.getPackage().getName() + "." + PhrasePlayer.class.getSimpleName() + ": " + "resume");
+		Mobile.log(Mobile.LOG_DEBUG, PhrasePlayer.class.getName() + ": " + "resume");
 
 		// Resume all AudioPhraseTracks
 		for(int i = 0; i < usedAudioTracks.size(); i++)

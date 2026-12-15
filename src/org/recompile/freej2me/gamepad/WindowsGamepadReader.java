@@ -77,8 +77,8 @@ public class WindowsGamepadReader extends GamepadReader
 
 			if (!win32Pad.exists() || win32Pad.length() == 0)
 			{
-				Mobile.log(Mobile.LOG_ERROR, GamepadReader.class.getPackage().getName() + "." + GamepadReader.class.getSimpleName() + ": " + "[Gamepad] ERROR: Required helper is missing: " + win32Pad.getAbsolutePath());
-				Mobile.log(Mobile.LOG_ERROR, GamepadReader.class.getPackage().getName() + "." + GamepadReader.class.getSimpleName() + ": " + "[Gamepad] Please check if '" + WIN_32_PAD + "' is in the same directory as this jar.");
+				Mobile.log(Mobile.LOG_ERROR, GamepadReader.class.getName() + ": " + "[Gamepad] ERROR: Required helper is missing: " + win32Pad.getAbsolutePath());
+				Mobile.log(Mobile.LOG_ERROR, GamepadReader.class.getName() + ": " + "[Gamepad] Please check if '" + WIN_32_PAD + "' is in the same directory as this jar.");
 				return;
 			}
 
@@ -104,17 +104,17 @@ public class WindowsGamepadReader extends GamepadReader
 			ByteBuffer buffer = ByteBuffer.allocate(8);
 			buffer.order(ByteOrder.LITTLE_ENDIAN);
 
-			Mobile.log(Mobile.LOG_INFO, GamepadReader.class.getPackage().getName() + "." + GamepadReader.class.getSimpleName() + ": " + "[Gamepad] Connected: " + deviceName + " (" + devicePath + ")");
+			Mobile.log(Mobile.LOG_INFO, GamepadReader.class.getName() + ": " + "[Gamepad] Connected: " + deviceName + " (" + devicePath + ")");
 
 			while (running)
 			{
 				if(handleInput(channel, buffer) == -1) { break; }
 			}
 		}
-		catch (ClosedByInterruptException ce) { Mobile.log(Mobile.LOG_INFO, GamepadReader.class.getPackage().getName() + "." + GamepadReader.class.getSimpleName() + ": " + "[Gamepad] Input stream closed for refresh."); }
+		catch (ClosedByInterruptException ce) { Mobile.log(Mobile.LOG_INFO, GamepadReader.class.getName() + ": " + "[Gamepad] Input stream closed for refresh."); }
 		catch (Exception e)
 		{
-			Mobile.log(Mobile.LOG_ERROR, GamepadReader.class.getPackage().getName() + "." + GamepadReader.class.getSimpleName() + ": " + "[Gamepad] Windows Input stream disconnected: " + e.getMessage());
+			Mobile.log(Mobile.LOG_ERROR, GamepadReader.class.getName() + ": " + "[Gamepad] Windows Input stream disconnected: " + e.getMessage());
 		}
 		finally
 		{
@@ -124,7 +124,7 @@ public class WindowsGamepadReader extends GamepadReader
 				catch (Exception e) { }
 			}
 			stop();
-			Mobile.log(Mobile.LOG_INFO, GamepadReader.class.getPackage().getName() + "." + GamepadReader.class.getSimpleName() + ": " + "[Gamepad] Input reader stopped for device " + devicePath);
+			Mobile.log(Mobile.LOG_INFO, GamepadReader.class.getName() + ": " + "[Gamepad] Input reader stopped for device " + devicePath);
 		}
 	}
 

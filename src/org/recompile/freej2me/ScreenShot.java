@@ -49,8 +49,8 @@ public class ScreenShot
 				}
 				catch (Exception e)
 				{
-					Mobile.log(Mobile.LOG_ERROR, ScreenShot.class.getPackage().getName() + "." + ScreenShot.class.getSimpleName() + ": " + "Problem Creating Screenshot Path "+ screenshotPath);
-					Mobile.log(Mobile.LOG_ERROR, ScreenShot.class.getPackage().getName() + "." + ScreenShot.class.getSimpleName() + ": " + e.getMessage());
+					Mobile.log(Mobile.LOG_ERROR, ScreenShot.class.getName() + ": " + "Problem Creating Screenshot Path "+ screenshotPath);
+					Mobile.log(Mobile.LOG_ERROR, ScreenShot.class.getName() + ": " + e.getMessage());
 				}
 				fileName = screenshotPath + "/Screenshot from " +
 							dateFormat.format(date) + ".png";
@@ -58,11 +58,11 @@ public class ScreenShot
 
 			File outputfile = new File(fileName);
 			ImageIO.write(Mobile.getPlatform().getLcdFrontbuffer().getCanvas(), "png", outputfile);
-			Mobile.log(Mobile.LOG_INFO, ScreenShot.class.getPackage().getName() + "." + ScreenShot.class.getSimpleName() + ": " + "Saved screenshot: " + outputfile.toString());
+			Mobile.log(Mobile.LOG_INFO, ScreenShot.class.getName() + ": " + "Saved screenshot: " + outputfile.toString());
 		}
 		catch (Exception e)
 		{
-			Mobile.log(Mobile.LOG_ERROR, ScreenShot.class.getPackage().getName() + "." + ScreenShot.class.getSimpleName() + ": " + "Error saving screenshot");
+			Mobile.log(Mobile.LOG_ERROR, ScreenShot.class.getName() + ": " + "Error saving screenshot");
 			e.printStackTrace();
 		}
 	}

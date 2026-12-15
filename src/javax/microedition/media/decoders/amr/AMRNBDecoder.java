@@ -62,7 +62,7 @@ public final class AMRNBDecoder
 		int frameCount = 0;
 		int scanPos = frameOff;
 
-		Mobile.log(Mobile.LOG_DEBUG, AMRNBDecoder.class.getPackage().getName() + "." + AMRNBDecoder.class.getSimpleName() + ": " +"-------------------------- AMR FRAME HEADERS --------------------------");
+		Mobile.log(Mobile.LOG_DEBUG, AMRNBDecoder.class.getName() + ": " +"-------------------------- AMR FRAME HEADERS --------------------------");
 
 		// To start things off, we run through the stream just to check frame
 		// sizes and use it to allocate the decode array in advance (taking
@@ -87,11 +87,11 @@ public final class AMRNBDecoder
 			int frameSize = AMRNBPrecalcTables.wmfFrameBytesByMode[ft] + 1;
 			if (scanPos + frameSize > amrData.length) { break; }
 
-			Mobile.log(Mobile.LOG_DEBUG, AMRNBDecoder.class.getPackage().getName() + "." + AMRNBDecoder.class.getSimpleName() + ": " + "AMR Frame (" + (frameCount+1) + "):");
-			Mobile.log(Mobile.LOG_DEBUG, AMRNBDecoder.class.getPackage().getName() + "." + AMRNBDecoder.class.getSimpleName() + ": " + "    Offset: " + scanPos + " Bytes.");
-			Mobile.log(Mobile.LOG_DEBUG, AMRNBDecoder.class.getPackage().getName() + "." + AMRNBDecoder.class.getSimpleName() + ": " + "    Size: " + frameSize + " Bytes.");
-			Mobile.log(Mobile.LOG_DEBUG, AMRNBDecoder.class.getPackage().getName() + "." + AMRNBDecoder.class.getSimpleName() + ": " + "    Frame Type: " + ftString[ft]);
-			Mobile.log(Mobile.LOG_DEBUG, AMRNBDecoder.class.getPackage().getName() + "." + AMRNBDecoder.class.getSimpleName() + ": " + "    Frame Quality: " + (fqi == 1 ? "Good" : "Bad"));
+			Mobile.log(Mobile.LOG_DEBUG, AMRNBDecoder.class.getName() + ": " + "AMR Frame (" + (frameCount+1) + "):");
+			Mobile.log(Mobile.LOG_DEBUG, AMRNBDecoder.class.getName() + ": " + "    Offset: " + scanPos + " Bytes.");
+			Mobile.log(Mobile.LOG_DEBUG, AMRNBDecoder.class.getName() + ": " + "    Size: " + frameSize + " Bytes.");
+			Mobile.log(Mobile.LOG_DEBUG, AMRNBDecoder.class.getName() + ": " + "    Frame Type: " + ftString[ft]);
+			Mobile.log(Mobile.LOG_DEBUG, AMRNBDecoder.class.getName() + ": " + "    Frame Quality: " + (fqi == 1 ? "Good" : "Bad"));
 		
 			scanPos += frameSize;
 			frameCount++;
@@ -113,7 +113,7 @@ public final class AMRNBDecoder
 			frameOff += frameSize;
 		}
 
-		Mobile.log(Mobile.LOG_DEBUG, AMRNBDecoder.class.getPackage().getName() + "." + AMRNBDecoder.class.getSimpleName() + ": " +"Reached end of AMR-NB decoding.");
+		Mobile.log(Mobile.LOG_DEBUG, AMRNBDecoder.class.getName() + ": " +"Reached end of AMR-NB decoding.");
 		
 		// AMR-NB is fixed at Mono/8KHz, so we decode to Mono/8KHz as well.
 		return new ByteArrayInputStream(WAVTools.upsample(pcm, 8000, WAVTools.hostSampleRate, (short) 1, (short) 16, pcm.length));

@@ -241,11 +241,11 @@ public final class MLDDecoder
 			MidiSystem.write(state.sequence, midiFileType, output);
 			SequenceData = new ByteArrayInputStream(output.toByteArray());
 
-			Mobile.log(Mobile.LOG_DEBUG, MLDDecoder.class.getPackage().getName() + "." + MLDDecoder.class.getSimpleName() + ": " + " MFi parsing and conversion finished, MIDI file type:" + midiFileType + " Sequence data size:" + output.size() + " | number of PCM streams:" + pcmData.size());
+			Mobile.log(Mobile.LOG_DEBUG, MLDDecoder.class.getName() + ": " + " MFi parsing and conversion finished, MIDI file type:" + midiFileType + " Sequence data size:" + output.size() + " | number of PCM streams:" + pcmData.size());
 		}
 		catch (Exception e)
 		{
-			Mobile.log(Mobile.LOG_ERROR, MLDDecoder.class.getPackage().getName() + "." + MLDDecoder.class.getSimpleName() + ": " + " couldn't write converted MFi Data:" + e.getMessage());
+			Mobile.log(Mobile.LOG_ERROR, MLDDecoder.class.getName() + ": " + " couldn't write converted MFi Data:" + e.getMessage());
 			e.printStackTrace();
 			SequenceData = null;
 			pcmData = null;
@@ -281,12 +281,12 @@ public final class MLDDecoder
 
 			for(int i = 0; i < decodeResult.warnings.size(); i++)
 			{
-				Mobile.log(Mobile.LOG_WARNING, MLDDecoder.class.getPackage().getName() + "." + MLDDecoder.class.getSimpleName() + ": " + decodeResult.warnings.get(i));
+				Mobile.log(Mobile.LOG_WARNING, MLDDecoder.class.getName() + ": " + decodeResult.warnings.get(i));
 			}
 		}
 		catch(Exception e)
 		{
-			Mobile.log(Mobile.LOG_ERROR, MLDDecoder.class.getPackage().getName() + "." + MLDDecoder.class.getSimpleName() + ": " + " couldn't build melody sequence:" + e.getMessage());
+			Mobile.log(Mobile.LOG_ERROR, MLDDecoder.class.getName() + ": " + " couldn't build melody sequence:" + e.getMessage());
 			e.printStackTrace();
 			state.sequence = null;
 		}
@@ -308,27 +308,27 @@ public final class MLDDecoder
 			throw new IllegalArgumentException("Unexpected MLD header: " + fileChunkID);
 		}
 
-		Mobile.log(Mobile.LOG_DEBUG, MLDDecoder.class.getPackage().getName() + "." + MLDDecoder.class.getSimpleName() + ": " +"-------------------------- MLD CONTENT HEADER --------------------------");
-		Mobile.log(Mobile.LOG_DEBUG, MLDDecoder.class.getPackage().getName() + "." + MLDDecoder.class.getSimpleName() + ": " +"fileChunkID: " + fileChunkID);
-		Mobile.log(Mobile.LOG_DEBUG, MLDDecoder.class.getPackage().getName() + "." + MLDDecoder.class.getSimpleName() + ": " +"fileChunkSize: " + fileChunkSize);
-		Mobile.log(Mobile.LOG_DEBUG, MLDDecoder.class.getPackage().getName() + "." + MLDDecoder.class.getSimpleName() + ": " +"headerSize: " + headerLength);
-		Mobile.log(Mobile.LOG_DEBUG, MLDDecoder.class.getPackage().getName() + "." + MLDDecoder.class.getSimpleName() + ": " +"songType: " + formatTypes[songType]);
+		Mobile.log(Mobile.LOG_DEBUG, MLDDecoder.class.getName() + ": " +"-------------------------- MLD CONTENT HEADER --------------------------");
+		Mobile.log(Mobile.LOG_DEBUG, MLDDecoder.class.getName() + ": " +"fileChunkID: " + fileChunkID);
+		Mobile.log(Mobile.LOG_DEBUG, MLDDecoder.class.getName() + ": " +"fileChunkSize: " + fileChunkSize);
+		Mobile.log(Mobile.LOG_DEBUG, MLDDecoder.class.getName() + ": " +"headerSize: " + headerLength);
+		Mobile.log(Mobile.LOG_DEBUG, MLDDecoder.class.getName() + ": " +"songType: " + formatTypes[songType]);
 		if (songType == 0x02)
 		{
-			Mobile.log(Mobile.LOG_DEBUG, MLDDecoder.class.getPackage().getName() + "." + MLDDecoder.class.getSimpleName() + ": " +"contentClass has music events: " + ((instruments & 0x01) != 0));
-			Mobile.log(Mobile.LOG_DEBUG, MLDDecoder.class.getPackage().getName() + "." + MLDDecoder.class.getSimpleName() + ": " +"contentClass has pcm data: " + ((instruments & 0x02) != 0));
-			Mobile.log(Mobile.LOG_DEBUG, MLDDecoder.class.getPackage().getName() + "." + MLDDecoder.class.getSimpleName() + ": " +"contentClass has text data: " + ((instruments & 0x04) != 0));
-			Mobile.log(Mobile.LOG_DEBUG, MLDDecoder.class.getPackage().getName() + "." + MLDDecoder.class.getSimpleName() + ": " +"contentClass has image data: " + ((instruments & 0x08) != 0));
-			Mobile.log(Mobile.LOG_DEBUG, MLDDecoder.class.getPackage().getName() + "." + MLDDecoder.class.getSimpleName() + ": " +"contentClass has fem vocals: " + ((instruments & 0x10) != 0));
-			Mobile.log(Mobile.LOG_DEBUG, MLDDecoder.class.getPackage().getName() + "." + MLDDecoder.class.getSimpleName() + ": " +"contentClass has male vocals: " + ((instruments & 0x20) != 0));
-			Mobile.log(Mobile.LOG_DEBUG, MLDDecoder.class.getPackage().getName() + "." + MLDDecoder.class.getSimpleName() + ": " +"contentClass has other vocals: " + ((instruments & 0x40) != 0));
+			Mobile.log(Mobile.LOG_DEBUG, MLDDecoder.class.getName() + ": " +"contentClass has music events: " + ((instruments & 0x01) != 0));
+			Mobile.log(Mobile.LOG_DEBUG, MLDDecoder.class.getName() + ": " +"contentClass has pcm data: " + ((instruments & 0x02) != 0));
+			Mobile.log(Mobile.LOG_DEBUG, MLDDecoder.class.getName() + ": " +"contentClass has text data: " + ((instruments & 0x04) != 0));
+			Mobile.log(Mobile.LOG_DEBUG, MLDDecoder.class.getName() + ": " +"contentClass has image data: " + ((instruments & 0x08) != 0));
+			Mobile.log(Mobile.LOG_DEBUG, MLDDecoder.class.getName() + ": " +"contentClass has fem vocals: " + ((instruments & 0x10) != 0));
+			Mobile.log(Mobile.LOG_DEBUG, MLDDecoder.class.getName() + ": " +"contentClass has male vocals: " + ((instruments & 0x20) != 0));
+			Mobile.log(Mobile.LOG_DEBUG, MLDDecoder.class.getName() + ": " +"contentClass has other vocals: " + ((instruments & 0x40) != 0));
 		}
 		else
 		{
-			Mobile.log(Mobile.LOG_DEBUG, MLDDecoder.class.getPackage().getName() + "." + MLDDecoder.class.getSimpleName() + ": " +"melody type: " + melodyTypes[instruments]);
+			Mobile.log(Mobile.LOG_DEBUG, MLDDecoder.class.getName() + ": " +"melody type: " + melodyTypes[instruments]);
 		}
 
-		Mobile.log(Mobile.LOG_DEBUG, MLDDecoder.class.getPackage().getName() + "." + MLDDecoder.class.getSimpleName() + ": " +"numTracks: " + state.numTracks + (state.numTracks == 1 ? " (MFi)" : " (MFi 2)"));
+		Mobile.log(Mobile.LOG_DEBUG, MLDDecoder.class.getName() + ": " +"numTracks: " + state.numTracks + (state.numTracks == 1 ? " (MFi)" : " (MFi 2)"));
 
 		// We now have sufficient data to create a proper MIDI sequence.
 		try
@@ -338,7 +338,7 @@ public final class MLDDecoder
 			// Default timebase for CMF/MFi is 48, we keep an empty placeholder sequence here and replace it after melody compilation
 			state.sequence = new Sequence(Sequence.PPQ, 960);
 		}
-		catch(InvalidMidiDataException ie) { Mobile.log(Mobile.LOG_ERROR, MLDDecoder.class.getPackage().getName() + "." + MLDDecoder.class.getSimpleName() + ": " + " couldn't create MIDI Sequence to convert:" + ie.getMessage()); }
+		catch(InvalidMidiDataException ie) { Mobile.log(Mobile.LOG_ERROR, MLDDecoder.class.getName() + ": " + " couldn't create MIDI Sequence to convert:" + ie.getMessage()); }
 
 		// OK, we're at the start of the "sorc" chunk, which means the content info chunk (content header) has been left behind
 	}
@@ -350,7 +350,7 @@ public final class MLDDecoder
 		int chunkSize = state.readChunkSize16(); // length is 16 bit for most subchunks in MLD it seems
 		byte sourceType = (byte) (state.input[state.decodePos++] & 0xFF);
 
-		Mobile.log(Mobile.LOG_DEBUG, MLDDecoder.class.getPackage().getName() + "." + MLDDecoder.class.getSimpleName() + ": " +"Source info > From: " + sourceFromTypes[sourceType & 0xF7] + " | Has copyright: " + ((sourceType & 0x01) == 1 ? "Yes" : "No"));
+		Mobile.log(Mobile.LOG_DEBUG, MLDDecoder.class.getName() + ": " +"Source info > From: " + sourceFromTypes[sourceType & 0xF7] + " | Has copyright: " + ((sourceType & 0x01) == 1 ? "Yes" : "No"));
 	}
 
 	private static void decodeTITLChunk(DecodeState state)
@@ -365,7 +365,7 @@ public final class MLDDecoder
 		{
 			String MLDTrackData = new String(byteData, "Shift_JIS");
 
-			Mobile.log(Mobile.LOG_DEBUG, MLDDecoder.class.getPackage().getName() + "." + MLDDecoder.class.getSimpleName() + ": " +"Title: " + MLDTrackData);
+			Mobile.log(Mobile.LOG_DEBUG, MLDDecoder.class.getName() + ": " +"Title: " + MLDTrackData);
 		}
 		catch(UnsupportedEncodingException e) { }
 	}
@@ -380,7 +380,7 @@ public final class MLDDecoder
 
 		String MLDTrackData = new String(byteData);
 
-		Mobile.log(Mobile.LOG_DEBUG, MLDDecoder.class.getPackage().getName() + "." + MLDDecoder.class.getSimpleName() + ": " +"Version: " + MLDTrackData);
+		Mobile.log(Mobile.LOG_DEBUG, MLDDecoder.class.getName() + ": " +"Version: " + MLDTrackData);
 	}
 
 	private static void decodeDATEChunk(DecodeState state)
@@ -393,7 +393,7 @@ public final class MLDDecoder
 
 		String MLDTrackData = new String(byteData);
 
-		Mobile.log(Mobile.LOG_DEBUG, MLDDecoder.class.getPackage().getName() + "." + MLDDecoder.class.getSimpleName() + ": " +"Date: " + MLDTrackData);
+		Mobile.log(Mobile.LOG_DEBUG, MLDDecoder.class.getName() + ": " +"Date: " + MLDTrackData);
 	}
 
 	private static void decodeEXSTChunk(DecodeState state)
@@ -406,7 +406,7 @@ public final class MLDDecoder
 
 		state.exst = chunkSize >= 2 ? (((byteData[0] & 0xFF) << 8) | (byteData[1] & 0xFF)) : 0;
 
-		Mobile.log(Mobile.LOG_DEBUG, MLDDecoder.class.getPackage().getName() + "." + MLDDecoder.class.getSimpleName() + ": " +"Exst: " + state.exst);
+		Mobile.log(Mobile.LOG_DEBUG, MLDDecoder.class.getName() + ": " +"Exst: " + state.exst);
 	}
 
 
@@ -420,7 +420,7 @@ public final class MLDDecoder
 
 		String MLDTrackData = new String(byteData);
 
-		Mobile.log(Mobile.LOG_DEBUG, MLDDecoder.class.getPackage().getName() + "." + MLDDecoder.class.getSimpleName() + ": " +"Copyright: " + MLDTrackData);
+		Mobile.log(Mobile.LOG_DEBUG, MLDDecoder.class.getName() + ": " +"Copyright: " + MLDTrackData);
 	}
 
 	private static void decodeCODEChunk(DecodeState state)
@@ -433,7 +433,7 @@ public final class MLDDecoder
 
 		String MLDTrackData = new String(byteData);
 
-		Mobile.log(Mobile.LOG_DEBUG, MLDDecoder.class.getPackage().getName() + "." + MLDDecoder.class.getSimpleName() + ": " +"Code: " + MLDTrackData);
+		Mobile.log(Mobile.LOG_DEBUG, MLDDecoder.class.getName() + ": " +"Code: " + MLDTrackData);
 	}
 
 	private static void decodeSUPTChunk(DecodeState state)
@@ -448,7 +448,7 @@ public final class MLDDecoder
 		try { MLDTrackData = new String(byteData, "Shift_JIS"); }
 		catch (Exception e) { }
 
-		Mobile.log(Mobile.LOG_DEBUG, MLDDecoder.class.getPackage().getName() + "." + MLDDecoder.class.getSimpleName() + ": " +"suptval: " + MLDTrackData);
+		Mobile.log(Mobile.LOG_DEBUG, MLDDecoder.class.getName() + ": " +"suptval: " + MLDTrackData);
 	}
 
 	private static void decodePROTChunk(DecodeState state)
@@ -461,7 +461,7 @@ public final class MLDDecoder
 
 		String contentProvider = new String(byteData);
 
-		Mobile.log(Mobile.LOG_DEBUG, MLDDecoder.class.getPackage().getName() + "." + MLDDecoder.class.getSimpleName() + ": " +"Content Provider: " + contentProvider);
+		Mobile.log(Mobile.LOG_DEBUG, MLDDecoder.class.getName() + ": " +"Content Provider: " + contentProvider);
 	}
 
 	private static void decodeNOTEChunk(DecodeState state)
@@ -473,8 +473,8 @@ public final class MLDDecoder
 
 		state.noteExtraBytes = (alignbyte << 8) | extraByteCount;
 
-		Mobile.log(Mobile.LOG_DEBUG, MLDDecoder.class.getPackage().getName() + "." + MLDDecoder.class.getSimpleName() + ": " +"Note extra bytes: " + state.noteExtraBytes);
-		Mobile.log(Mobile.LOG_DEBUG, MLDDecoder.class.getPackage().getName() + "." + MLDDecoder.class.getSimpleName() + ": " +"Notes are 3 Bytes: " + (state.noteExtraBytes == 0));
+		Mobile.log(Mobile.LOG_DEBUG, MLDDecoder.class.getName() + ": " +"Note extra bytes: " + state.noteExtraBytes);
+		Mobile.log(Mobile.LOG_DEBUG, MLDDecoder.class.getName() + ": " +"Notes are 3 Bytes: " + (state.noteExtraBytes == 0));
 	}
 
 	private static void decodeAUTHChunk(DecodeState state)
@@ -487,7 +487,7 @@ public final class MLDDecoder
 
 		String author = new String(byteData);
 
-		Mobile.log(Mobile.LOG_DEBUG, MLDDecoder.class.getPackage().getName() + "." + MLDDecoder.class.getSimpleName() + ": " +"Author: " + author);
+		Mobile.log(Mobile.LOG_DEBUG, MLDDecoder.class.getName() + ": " +"Author: " + author);
 	}
 
 	private static void decodeTHRDChunk(DecodeState state)
@@ -498,8 +498,8 @@ public final class MLDDecoder
 
 		for(int i = 0; i < chunkSize; i++) { byteData[i] = (byte) (state.input[state.decodePos++]); }
 
-		Mobile.log(Mobile.LOG_WARNING, MLDDecoder.class.getPackage().getName() + "." + MLDDecoder.class.getSimpleName() + ": " +"-------------------------- 3D POS INFO CHUNK --------------------------");
-		Mobile.log(Mobile.LOG_WARNING, MLDDecoder.class.getPackage().getName() + "." + MLDDecoder.class.getSimpleName() + ": " +"3D Positioning data: " + Arrays.toString(byteData));
+		Mobile.log(Mobile.LOG_WARNING, MLDDecoder.class.getName() + ": " +"-------------------------- 3D POS INFO CHUNK --------------------------");
+		Mobile.log(Mobile.LOG_WARNING, MLDDecoder.class.getName() + ": " +"3D Positioning data: " + Arrays.toString(byteData));
 	}
 
 	private static void decodeCUEPChunk(DecodeState state)
@@ -508,9 +508,9 @@ public final class MLDDecoder
 		int chunkSize = state.readChunkSize16();
 		for (int i = 0; i < state.cuePoints.length; i++) { state.cuePoints[i] = (state.input[state.decodePos++] & 0xFF) << 24 | (state.input[state.decodePos++] & 0xFF) << 16 | (state.input[state.decodePos++] & 0xFF) << 8 | (state.input[state.decodePos++] & 0xFF); }
 
-		Mobile.log(Mobile.LOG_WARNING, MLDDecoder.class.getPackage().getName() + "." + MLDDecoder.class.getSimpleName() + ": " +"-------------------------- CUEPOINT INFO CHUNK --------------------------");
-		Mobile.log(Mobile.LOG_DEBUG, MLDDecoder.class.getPackage().getName() + "." + MLDDecoder.class.getSimpleName() + ": " +"Chunk Size: " + chunkSize);
-		Mobile.log(Mobile.LOG_WARNING, MLDDecoder.class.getPackage().getName() + "." + MLDDecoder.class.getSimpleName() + ": " +"Cue points: " + Arrays.toString(state.cuePoints));
+		Mobile.log(Mobile.LOG_WARNING, MLDDecoder.class.getName() + ": " +"-------------------------- CUEPOINT INFO CHUNK --------------------------");
+		Mobile.log(Mobile.LOG_DEBUG, MLDDecoder.class.getName() + ": " +"Chunk Size: " + chunkSize);
+		Mobile.log(Mobile.LOG_WARNING, MLDDecoder.class.getName() + ": " +"Cue points: " + Arrays.toString(state.cuePoints));
 	}
 
 	private static void decodeAINFChunk(DecodeState state)
@@ -520,10 +520,10 @@ public final class MLDDecoder
 		int numStreams = (state.input[state.decodePos++] & 0xFF);
 		int hasPCMData = (state.input[state.decodePos++] & 0xFF);
 
-		Mobile.log(Mobile.LOG_DEBUG, MLDDecoder.class.getPackage().getName() + "." + MLDDecoder.class.getSimpleName() + ": " +"-------------------------- AUDIO INFO CHUNK --------------------------");
-		Mobile.log(Mobile.LOG_DEBUG, MLDDecoder.class.getPackage().getName() + "." + MLDDecoder.class.getSimpleName() + ": " +"Chunk Size: " + chunkSize);
-		Mobile.log(Mobile.LOG_DEBUG, MLDDecoder.class.getPackage().getName() + "." + MLDDecoder.class.getSimpleName() + ": " +"Amount of (AD)PCM streams: " + numStreams);
-		Mobile.log(Mobile.LOG_DEBUG, MLDDecoder.class.getPackage().getName() + "." + MLDDecoder.class.getSimpleName() + ": " +"Has following (AD)PCM streams: " + (hasPCMData == 0 ? "Yes" : "No"));
+		Mobile.log(Mobile.LOG_DEBUG, MLDDecoder.class.getName() + ": " +"-------------------------- AUDIO INFO CHUNK --------------------------");
+		Mobile.log(Mobile.LOG_DEBUG, MLDDecoder.class.getName() + ": " +"Chunk Size: " + chunkSize);
+		Mobile.log(Mobile.LOG_DEBUG, MLDDecoder.class.getName() + ": " +"Amount of (AD)PCM streams: " + numStreams);
+		Mobile.log(Mobile.LOG_DEBUG, MLDDecoder.class.getName() + ": " +"Has following (AD)PCM streams: " + (hasPCMData == 0 ? "Yes" : "No"));
 	}
 
 	private static void decodeADATChunk(DecodeState state)
@@ -536,10 +536,10 @@ public final class MLDDecoder
 		// ADPM header.
 		int adpcmSize = chunkSize - 2 - adpmHeaderLen;
 
-		Mobile.log(Mobile.LOG_DEBUG, MLDDecoder.class.getPackage().getName() + "." + MLDDecoder.class.getSimpleName() + ": " +"-------------------------- AUDIO DATA CHUNK --------------------------");
-		Mobile.log(Mobile.LOG_DEBUG, MLDDecoder.class.getPackage().getName() + "." + MLDDecoder.class.getSimpleName() + ": " +"Chunk Size: " + chunkSize);
-		Mobile.log(Mobile.LOG_DEBUG, MLDDecoder.class.getPackage().getName() + "." + MLDDecoder.class.getSimpleName() + ": " +"ADPCM Data Size: " + adpcmSize);
-		Mobile.log(Mobile.LOG_DEBUG, MLDDecoder.class.getPackage().getName() + "." + MLDDecoder.class.getSimpleName() + ": " +"ADPM Header Length (+fmt +attr): " + adpmHeaderLen);
+		Mobile.log(Mobile.LOG_DEBUG, MLDDecoder.class.getName() + ": " +"-------------------------- AUDIO DATA CHUNK --------------------------");
+		Mobile.log(Mobile.LOG_DEBUG, MLDDecoder.class.getName() + ": " +"Chunk Size: " + chunkSize);
+		Mobile.log(Mobile.LOG_DEBUG, MLDDecoder.class.getName() + ": " +"ADPCM Data Size: " + adpcmSize);
+		Mobile.log(Mobile.LOG_DEBUG, MLDDecoder.class.getName() + ": " +"ADPM Header Length (+fmt +attr): " + adpmHeaderLen);
 
 		decodeADPMChunk(state, adpcmSize);
 	}
@@ -562,13 +562,13 @@ public final class MLDDecoder
 			waveData[i] = state.input[state.decodePos++];
 		}
 
-		Mobile.log(Mobile.LOG_DEBUG, MLDDecoder.class.getPackage().getName() + "." + MLDDecoder.class.getSimpleName() + ": " +"-------------------------- ADPCM DATA CHUNK --------------------------");
-		Mobile.log(Mobile.LOG_DEBUG, MLDDecoder.class.getPackage().getName() + "." + MLDDecoder.class.getSimpleName() + ": " +"Chunk Size: " + chunkSize);
-		Mobile.log(Mobile.LOG_DEBUG, MLDDecoder.class.getPackage().getName() + "." + MLDDecoder.class.getSimpleName() + ": " +"Sample Rate: " + (sampleRate * 1000) + "Hz");
-		Mobile.log(Mobile.LOG_DEBUG, MLDDecoder.class.getPackage().getName() + "." + MLDDecoder.class.getSimpleName() + ": " +"Bit Depth: " + bitDepth + " bits"); // This is either 2 or 4 bits
-		Mobile.log(Mobile.LOG_DEBUG, MLDDecoder.class.getPackage().getName() + "." + MLDDecoder.class.getSimpleName() + ": " +"Channel type: " + ((numChannels & 0x07) == 1 ? "Mono " : "Stereo ") + ((numChannels & 0x08) == 0 ? "Non-Interleaved" : "Interleaved"));
-		Mobile.log(Mobile.LOG_DEBUG, MLDDecoder.class.getPackage().getName() + "." + MLDDecoder.class.getSimpleName() + ": " +"Data format: 0x" + String.format("%02X", dataFormat));
-		Mobile.log(Mobile.LOG_DEBUG, MLDDecoder.class.getPackage().getName() + "." + MLDDecoder.class.getSimpleName() + ": " +"Data attribute: " + dataAttribute);
+		Mobile.log(Mobile.LOG_DEBUG, MLDDecoder.class.getName() + ": " +"-------------------------- ADPCM DATA CHUNK --------------------------");
+		Mobile.log(Mobile.LOG_DEBUG, MLDDecoder.class.getName() + ": " +"Chunk Size: " + chunkSize);
+		Mobile.log(Mobile.LOG_DEBUG, MLDDecoder.class.getName() + ": " +"Sample Rate: " + (sampleRate * 1000) + "Hz");
+		Mobile.log(Mobile.LOG_DEBUG, MLDDecoder.class.getName() + ": " +"Bit Depth: " + bitDepth + " bits"); // This is either 2 or 4 bits
+		Mobile.log(Mobile.LOG_DEBUG, MLDDecoder.class.getName() + ": " +"Channel type: " + ((numChannels & 0x07) == 1 ? "Mono " : "Stereo ") + ((numChannels & 0x08) == 0 ? "Non-Interleaved" : "Interleaved"));
+		Mobile.log(Mobile.LOG_DEBUG, MLDDecoder.class.getName() + ": " +"Data format: 0x" + String.format("%02X", dataFormat));
+		Mobile.log(Mobile.LOG_DEBUG, MLDDecoder.class.getName() + ": " +"Data attribute: " + dataAttribute);
 		
 		switch(dataFormat & 0xFF)
 		{
@@ -594,7 +594,7 @@ public final class MLDDecoder
 				{
 					pcmData.add(new ByteArrayInputStream(WAVImaADPCMDecoder.decodeImaAdpcm(new ByteArrayInputStream(waveData), headerData)));
 				}
-				catch(IOException e) { Mobile.log(Mobile.LOG_ERROR, MLDDecoder.class.getPackage().getName() + "." + MLDDecoder.class.getSimpleName() + ": " +"IMA ADPCM decode failed: " + e.getMessage()); }
+				catch(IOException e) { Mobile.log(Mobile.LOG_ERROR, MLDDecoder.class.getName() + ": " +"IMA ADPCM decode failed: " + e.getMessage()); }
 				break;
 		}
 	}
@@ -606,7 +606,7 @@ public final class MLDDecoder
 		// Gradius Neo Imperial has an MLD file that contains a track chunk with no size (and thus nothing after it), so return immediately in those cases
 		if(state.decodePos == state.input.length)
 		{
-			Mobile.log(Mobile.LOG_WARNING, MLDDecoder.class.getPackage().getName() + "." + MLDDecoder.class.getSimpleName() + ": " +"Track has no data. Skipping");
+			Mobile.log(Mobile.LOG_WARNING, MLDDecoder.class.getName() + ": " +"Track has no data. Skipping");
 			return;
 		}
 
@@ -1518,7 +1518,7 @@ public final class MLDDecoder
 
 						try
 						{
-						   Mobile.log(Mobile.LOG_DEBUG, MLDDecoder.class.getPackage().getName() + "." + MLDDecoder.class.getSimpleName() + ": " + "Adding MLD PCM event (" + resourceEvent.part + ") on channel " + channel);
+						   Mobile.log(Mobile.LOG_DEBUG, MLDDecoder.class.getName() + ": " + "Adding MLD PCM event (" + resourceEvent.part + ") on channel " + channel);
 
 							MetaMessage pcmMeta = new MetaMessage();
 							byte[] metaData = new byte[] { (byte) channel, (byte) velocity };
@@ -1528,7 +1528,7 @@ public final class MLDDecoder
 						}
 						catch (InvalidMidiDataException e)
 						{
-							Mobile.log(Mobile.LOG_ERROR, MLDDecoder.class.getPackage().getName() + "." + MLDDecoder.class.getSimpleName() + ": " + "Failed to build MLD PCM event: " + e.getMessage());
+							Mobile.log(Mobile.LOG_ERROR, MLDDecoder.class.getName() + ": " + "Failed to build MLD PCM event: " + e.getMessage());
 						}
 					}
 					else if (resourceEvent.command == 0x81)

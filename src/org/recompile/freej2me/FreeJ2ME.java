@@ -128,7 +128,7 @@ public class FreeJ2ME
 
 		// After FreeJ2ME is properly opened, start the external input thread
 		try { checkExtInputFile(); }
-		catch(IOException e) { Mobile.log(Mobile.LOG_ERROR, FreeJ2ME.class.getPackage().getName() + "." + FreeJ2ME.class.getSimpleName() + ": " + "Couldn't setup external input reader..."); }
+		catch(IOException e) { Mobile.log(Mobile.LOG_ERROR, FreeJ2ME.class.getName() + ": " + "Couldn't setup external input reader..."); }
 	}
 
 	private static void checkExtInputFile() throws IOException
@@ -354,7 +354,7 @@ public class FreeJ2ME
 			if (peer != null && peer.length() > 0)
 			{
 				System.setProperty("mobile.bt.peer", peer);
-				Mobile.log(Mobile.LOG_INFO, FreeJ2ME.class.getPackage().getName() + "." + FreeJ2ME.class.getSimpleName() + ": " + "Netplay Bluetooth peer set to " + peer);
+				Mobile.log(Mobile.LOG_INFO, FreeJ2ME.class.getName() + ": " + "Netplay Bluetooth peer set to " + peer);
 			}
 			
 			argIndex++;
@@ -604,7 +604,7 @@ public class FreeJ2ME
 		}
 		else
 		{
-			Mobile.log(Mobile.LOG_ERROR, FreeJ2ME.class.getPackage().getName() + "." + FreeJ2ME.class.getSimpleName() + ": " + "Couldn't load jar...");
+			Mobile.log(Mobile.LOG_ERROR, FreeJ2ME.class.getName() + ": " + "Couldn't load jar...");
 		}
 
 		/* Set menuBar option states based on loaded config */
@@ -723,7 +723,7 @@ public class FreeJ2ME
 		File file = new File(loc);
 		if(!file.isFile())
 		{
-			Mobile.log(Mobile.LOG_ERROR, FreeJ2ME.class.getPackage().getName() + "." + FreeJ2ME.class.getSimpleName() + ": " + "File not found:" + loc);
+			Mobile.log(Mobile.LOG_ERROR, FreeJ2ME.class.getName() + ": " + "File not found:" + loc);
 			System.exit(0);
 		}
 

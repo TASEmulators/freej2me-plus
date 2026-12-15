@@ -67,7 +67,7 @@ public abstract class Node extends Transformable
 
 	public final void align(Node reference)
 	{
-		Mobile.log(Mobile.LOG_DEBUG, Node.class.getPackage().getName() + "." + Node.class.getSimpleName() + ": " + "Node Alignment requested");
+		Mobile.log(Mobile.LOG_DEBUG, Node.class.getName() + ": " + "Node Alignment requested");
 		if (reference != null && (this.getRootNode() != reference.getRootNode())) { throw new IllegalArgumentException(); }
 
 		doAlign(reference == null ? this : reference);
@@ -460,7 +460,7 @@ public abstract class Node extends Transformable
 	@Override
 	void updateProperty(int property, float[] value)
 	{
-		Mobile.log(Mobile.LOG_DEBUG, Node.class.getPackage().getName() + "." + Node.class.getSimpleName() + ": " + "AnimTrack updating Node property");
+		Mobile.log(Mobile.LOG_DEBUG, Node.class.getName() + ": " + "AnimTrack updating Node property");
 		switch (property)
 		{
 			case AnimationTrack.ALPHA:

@@ -27,7 +27,7 @@ public abstract class DataSource implements Controllable
 
 	public DataSource(java.lang.String locator)
 	{
-		Mobile.log(Mobile.LOG_DEBUG, DataSource.class.getPackage().getName() + "." + DataSource.class.getSimpleName() + ": " + "Media DataSource Locator:" + locator);
+		Mobile.log(Mobile.LOG_DEBUG, DataSource.class.getName() + ": " + "Media DataSource Locator:" + locator);
 		this.locator = locator;
 	}
 

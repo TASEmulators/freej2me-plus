@@ -39,7 +39,7 @@ public class Melody extends com.siemens.mp.misc.NativeMem
             melodyPlayer = Manager.createPlayer(new ByteArrayInputStream(data), "audio/x-mid");
             melodyPlayer.prefetch();
         } 
-        catch (Exception e) { Mobile.log(Mobile.LOG_ERROR, Melody.class.getPackage().getName() + "." + Melody.class.getSimpleName() + ": " + " failed to create Melody player:" + e.getMessage());}
+        catch (Exception e) { Mobile.log(Mobile.LOG_ERROR, Melody.class.getName() + ": " + " failed to create Melody player:" + e.getMessage());}
     }
 
     public static void stop() 
@@ -53,7 +53,7 @@ public class Melody extends com.siemens.mp.misc.NativeMem
             melodyPlayer.start();
             Melody.currentPlayingMelody = melodyPlayer;
         } 
-		catch (Exception e) { Mobile.log(Mobile.LOG_ERROR, Melody.class.getPackage().getName() + "." + Melody.class.getSimpleName() + ": " + " failed to play Melody:" + e.getMessage());}
+		catch (Exception e) { Mobile.log(Mobile.LOG_ERROR, Melody.class.getName() + ": " + " failed to play Melody:" + e.getMessage());}
     }
 
 }

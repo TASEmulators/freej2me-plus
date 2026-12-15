@@ -354,7 +354,7 @@ public class MorphingMesh extends Mesh
 	@Override
 	public void updateProperty(int property, float[] value)
 	{
-		Mobile.log(Mobile.LOG_DEBUG, Graphics3D.class.getPackage().getName() + "." + Graphics3D.class.getSimpleName() + ": " + "AnimTrack updating MorphingMesh property");
+		Mobile.log(Mobile.LOG_DEBUG, Graphics3D.class.getName() + ": " + "AnimTrack updating MorphingMesh property");
 		switch (property)
 		{
 			case AnimationTrack.MORPH_WEIGHTS:

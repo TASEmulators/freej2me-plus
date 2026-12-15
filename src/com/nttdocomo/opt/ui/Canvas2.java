@@ -40,6 +40,6 @@ public abstract class Canvas2 extends com.nttdocomo.ui.Canvas
 
 		// TODO: rotate the screen
 		
-        Mobile.log(Mobile.LOG_INFO, Canvas2.class.getPackage().getName() + "." + Canvas2.class.getSimpleName() + ": " + "Create I-Appli Canvas2:" + width+", "+height);
+        Mobile.log(Mobile.LOG_INFO, Canvas2.class.getName() + ": " + "Create I-Appli Canvas2:" + width+", "+height);
     }
 }

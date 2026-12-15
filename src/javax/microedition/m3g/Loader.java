@@ -112,12 +112,12 @@ public class Loader
 
 	public static Object3D[] load(byte[] data, int offset) throws IOException
 	{
-		Mobile.log(Mobile.LOG_DEBUG, Loader.class.getPackage().getName() + "." + Loader.class.getSimpleName() + ": " + "Jar requested to load M3G object from byte data of size " + data.length + " starting at offset " + offset);
+		Mobile.log(Mobile.LOG_DEBUG, Loader.class.getName() + ": " + "Jar requested to load M3G object from byte data of size " + data.length + " starting at offset " + offset);
 
 		try { return new Loader(data, offset, new Vector<String>()).load(); }
 		catch (Exception e)
 		{
-			Mobile.log(Mobile.LOG_ERROR, Loader.class.getPackage().getName() + "." + Loader.class.getSimpleName() + ": " + "Loader(byte[], int) could not load data.");
+			Mobile.log(Mobile.LOG_ERROR, Loader.class.getName() + ": " + "Loader(byte[], int) could not load data.");
 			e.printStackTrace();
 			throw new IOException("Invalid M3G data.");
 		}
@@ -228,7 +228,7 @@ public class Loader
 								format = Image2D.RGB;
 								break;
 							default:
-								Mobile.log(Mobile.LOG_ERROR, Loader.class.getPackage().getName() + "." + Loader.class.getSimpleName() + ": " + "Unknown jpeg format. ");
+								Mobile.log(Mobile.LOG_ERROR, Loader.class.getName() + ": " + "Unknown jpeg format. ");
 								throw new IOException("Unknown JPG format.");
 						}
 						break;
@@ -237,7 +237,7 @@ public class Loader
 						int length = dis.readUnsignedShort();
 						if (JPEG_JFIF != dis.readInt())
 						{
-							Mobile.log(Mobile.LOG_ERROR, Loader.class.getPackage().getName() + "." + Loader.class.getSimpleName() + ": " + "Unknown jpeg format. ");
+							Mobile.log(Mobile.LOG_ERROR, Loader.class.getName() + ": " + "Unknown jpeg format. ");
 							throw new IOException("Not a valid JPG file.");
 						}
 						dis.skipBytes(length - 4 - 2);
@@ -855,9 +855,9 @@ public class Loader
 			}
 			else if (objectType == 255) // External reference
 				{ loadExternalReference(); }
-			else { Mobile.log(Mobile.LOG_WARNING, Loader.class.getPackage().getName() + "." + Loader.class.getSimpleName() + ": " + "Unsupported objectType " + objectType + "."); }
+			else { Mobile.log(Mobile.LOG_WARNING, Loader.class.getName() + ": " + "Unsupported objectType " + objectType + "."); }
 
-			if (bytesRead != length) { Mobile.log(Mobile.LOG_WARNING, Loader.class.getPackage().getName() + "." + Loader.class.getSimpleName() + ": " + "Length mismatch, expected: " + length + ", bytesRead: " + bytesRead + ", objectType: " + objectType); }
+			if (bytesRead != length) { Mobile.log(Mobile.LOG_WARNING, Loader.class.getName() + ": " + "Length mismatch, expected: " + length + ", bytesRead: " + bytesRead + ", objectType: " + objectType); }
 		}
 	}
 
@@ -967,7 +967,7 @@ public class Loader
 		}
 		catch (Exception e)
 		{
-			Mobile.log(Mobile.LOG_ERROR, Loader.class.getPackage().getName() + "." + Loader.class.getSimpleName() + ": " + "Exception: " + e.getMessage());
+			Mobile.log(Mobile.LOG_ERROR, Loader.class.getName() + ": " + "Exception: " + e.getMessage());
 			e.printStackTrace();
 			throw new IOException("Invalid M3G data.");
 		}
@@ -1086,7 +1086,7 @@ public class Loader
 		}
 
 		String ret = result.toString();
-		Mobile.log(Mobile.LOG_DEBUG, Loader.class.getPackage().getName() + "." + Loader.class.getSimpleName() + ": " + "String: " + ret);
+		Mobile.log(Mobile.LOG_DEBUG, Loader.class.getName() + ": " + "String: " + ret);
 		return ret;
 	}
 
@@ -1102,7 +1102,7 @@ public class Loader
 		// getObject is pretty much only used to get a reference for the object that's currently at the last index of objs, so we don't need to track each object's index
 		if(index >= objs.size())
 		{
-			Mobile.log(Mobile.LOG_ERROR, Loader.class.getPackage().getName() + "." + Loader.class.getSimpleName() + ": " + "App tried to get an Object3D array that's higher than the currently parsed Object3D's index. Idx:" + index + " maxIdx:" + objs.size());
+			Mobile.log(Mobile.LOG_ERROR, Loader.class.getName() + ": " + "App tried to get an Object3D array that's higher than the currently parsed Object3D's index. Idx:" + index + " maxIdx:" + objs.size());
 			throw new IllegalArgumentException("Cannot get an M3G Object3D index that's higher than the current object's index");
 		}
 		if(index == 1) { throw new IllegalArgumentException("Header index is not a valid object!"); }
@@ -1130,7 +1130,7 @@ public class Loader
 			targetPath = resDir + uri;
 		}
 
-		Mobile.log(Mobile.LOG_DEBUG, Loader.class.getPackage().getName() + "." + Loader.class.getSimpleName() + ": Loading External Reference from: " + targetPath);
+		Mobile.log(Mobile.LOG_DEBUG, Loader.class.getName() + ": Loading External Reference from: " + targetPath);
 
 		try { extObjects = new Loader(targetPath, this.activeRefs).load(); }
 		catch (IOException e)
@@ -1138,7 +1138,7 @@ public class Loader
 			// Fallback attempt: if relative lookup failed, try root-relative
 			if (!uri.startsWith("/"))
 			{
-				Mobile.log(Mobile.LOG_WARNING, Loader.class.getPackage().getName() + "." + Loader.class.getSimpleName() + ": Relative load failed. Trying fallback /" + uri);
+				Mobile.log(Mobile.LOG_WARNING, Loader.class.getName() + ": Relative load failed. Trying fallback /" + uri);
 				extObjects = new Loader("/" + uri, this.activeRefs).load();
 			}
 			else { throw new IOException("Failed to load resource:" + e.getMessage()); }

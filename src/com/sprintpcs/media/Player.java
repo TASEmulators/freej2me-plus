@@ -38,7 +38,7 @@ public class Player
 
 		if (clip.getPriority() < priority) 
         { 
-            Mobile.log(Mobile.LOG_INFO, Player.class.getPackage().getName() + "." + Player.class.getSimpleName() + ": " + "new Clip priority lower than current media.");
+            Mobile.log(Mobile.LOG_INFO, Player.class.getName() + ": " + "new Clip priority lower than current media.");
             return; 
         }
 
@@ -47,7 +47,7 @@ public class Player
 		if (player != null) { player.close(); }
 
         try { player = clip.getPlayer(); }
-        catch (Exception e) { Mobile.log(Mobile.LOG_WARNING, Player.class.getPackage().getName() + "." + Player.class.getSimpleName() + ": " + "failed to prepare Clip media: " + e.getMessage()); }
+        catch (Exception e) { Mobile.log(Mobile.LOG_WARNING, Player.class.getName() + ": " + "failed to prepare Clip media: " + e.getMessage()); }
         
 
 		if (repeat != -1 /* Clip.LOOP_CONTINUOUSLY */) { player.setLoopCount(repeat+1); }
@@ -60,7 +60,7 @@ public class Player
             player.start();
             if(listener != null) { listener.playerUpdate(PlayerListener.STARTED, player.getMediaTime()); }
         } 
-        catch (Exception e) { Mobile.log(Mobile.LOG_WARNING, Player.class.getPackage().getName() + "." + Player.class.getSimpleName() + ": " + "failed to play Clip media: " + e.getMessage()); }
+        catch (Exception e) { Mobile.log(Mobile.LOG_WARNING, Player.class.getName() + ": " + "failed to play Clip media: " + e.getMessage()); }
 	}
 
     public static void play(DualTone dTone, int repeat) // I assume the second argument is repeat, there's no documentation for it
@@ -69,7 +69,7 @@ public class Player
 
         if (dTone.getPriority() < priority) 
         { 
-            Mobile.log(Mobile.LOG_INFO, Player.class.getPackage().getName() + "." + Player.class.getSimpleName() + ": " + "new DualTone priority lower than current media.");
+            Mobile.log(Mobile.LOG_INFO, Player.class.getName() + ": " + "new DualTone priority lower than current media.");
             return; 
         }
 
@@ -86,7 +86,7 @@ public class Player
                 // No need to prefetch here, as player.start() will have to happen below.
             }
         }
-        catch (Exception e) { Mobile.log(Mobile.LOG_WARNING, Player.class.getPackage().getName() + "." + Player.class.getSimpleName() + ": " + "failed to prepare DualTone media: " + e.getMessage()); }
+        catch (Exception e) { Mobile.log(Mobile.LOG_WARNING, Player.class.getName() + ": " + "failed to prepare DualTone media: " + e.getMessage()); }
         
 		if (repeat != -1 /* Clip.LOOP_CONTINUOUSLY */) { player.setLoopCount(repeat+1); }
 		else { player.setLoopCount(repeat); }
@@ -100,7 +100,7 @@ public class Player
         } 
         catch (Exception e) 
         { 
-            Mobile.log(Mobile.LOG_WARNING, Player.class.getPackage().getName() + "." + Player.class.getSimpleName() + ": " + "failed to play DualTone media: " + e.getMessage());
+            Mobile.log(Mobile.LOG_WARNING, Player.class.getName() + ": " + "failed to play DualTone media: " + e.getMessage());
         }
 	}
 
@@ -111,7 +111,7 @@ public class Player
 		if (bgPlayer != null) { bgPlayer.close(); }
 
         try { bgPlayer = clip.getPlayer(); }
-        catch (Exception e) { Mobile.log(Mobile.LOG_WARNING, Player.class.getPackage().getName() + "." + Player.class.getSimpleName() + ": " + "failed to prepare Clip media: " + e.getMessage()); }
+        catch (Exception e) { Mobile.log(Mobile.LOG_WARNING, Player.class.getName() + ": " + "failed to prepare Clip media: " + e.getMessage()); }
         
 
 		if (repeat != -1 /* Clip.LOOP_CONTINUOUSLY */) { bgPlayer.setLoopCount(repeat+1); }
@@ -124,7 +124,7 @@ public class Player
             bgPlayer.start();
             if(listener != null) { listener.playerUpdate(PlayerListener.STARTED, bgPlayer.getMediaTime()); }
         } 
-        catch (Exception e) { Mobile.log(Mobile.LOG_WARNING, Player.class.getPackage().getName() + "." + Player.class.getSimpleName() + ": " + "failed to play Clip media on Background: " + e.getMessage()); }
+        catch (Exception e) { Mobile.log(Mobile.LOG_WARNING, Player.class.getName() + ": " + "failed to play Clip media on Background: " + e.getMessage()); }
     }
 
     public static void resume() 

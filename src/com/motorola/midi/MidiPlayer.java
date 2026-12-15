@@ -56,7 +56,7 @@ public class MidiPlayer
 		}
 		catch (Exception e)
 		{
-			Mobile.log(Mobile.LOG_WARNING, MidiPlayer.class.getPackage().getName() + "." + MidiPlayer.class.getSimpleName() + ": " + "Failed to play MIDI:" + e.getMessage());
+			Mobile.log(Mobile.LOG_WARNING, MidiPlayer.class.getName() + ": " + "Failed to play MIDI:" + e.getMessage());
 			e.printStackTrace();
 			throw new java.io.IOException("Error opening MIDI file");
 		}

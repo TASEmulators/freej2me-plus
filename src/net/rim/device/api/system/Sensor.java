@@ -33,23 +33,23 @@ public class Sensor
 
 	public static boolean isSupported(int sensorId)
 	{
-		Mobile.log(Mobile.LOG_WARNING, Sensor.class.getPackage().getName() + "." + Sensor.class.getSimpleName() + ": " + "isSupported not implemented. ID:" + sensorId);
+		Mobile.log(Mobile.LOG_WARNING, Sensor.class.getName() + ": " + "isSupported not implemented. ID:" + sensorId);
 		return false;
 	}
 
 	public static int getState(int sensorId)
 	{
-		Mobile.log(Mobile.LOG_WARNING, Sensor.class.getPackage().getName() + "." + Sensor.class.getSimpleName() + ": " + "getStte not implemented. ID:" + sensorId);
+		Mobile.log(Mobile.LOG_WARNING, Sensor.class.getName() + ": " + "getStte not implemented. ID:" + sensorId);
 		return 0;
 	}
 
 	public static void addListener(Application app, SensorListener listener, int sensors)
 	{
-		Mobile.log(Mobile.LOG_WARNING, Sensor.class.getPackage().getName() + "." + Sensor.class.getSimpleName() + ": " + "addListener not implemented.");
+		Mobile.log(Mobile.LOG_WARNING, Sensor.class.getName() + ": " + "addListener not implemented.");
 	}
 
 	public static void removeListener(Application app, SensorListener listener)
 	{
-		Mobile.log(Mobile.LOG_WARNING, Sensor.class.getPackage().getName() + "." + Sensor.class.getSimpleName() + ": " + "removeListener not implemented.");
+		Mobile.log(Mobile.LOG_WARNING, Sensor.class.getName() + ": " + "removeListener not implemented.");
 	}
 }

@@ -60,7 +60,7 @@ public final class Invocation
 
     public Invocation(String url, String type, String ID, boolean responseRequired, String action) 
     {
-        Mobile.log(Mobile.LOG_DEBUG, Invocation.class.getPackage().getName() + "." + Invocation.class.getSimpleName() + ": " + "New Invocation: url=" + url + " type=" + type + " id=" + ID + " respReq=" + responseRequired + " action=" + action);
+        Mobile.log(Mobile.LOG_DEBUG, Invocation.class.getName() + ": " + "New Invocation: url=" + url + " type=" + type + " id=" + ID + " respReq=" + responseRequired + " action=" + action);
         this.url = url;
         this.type = type;
         this.ID = ID;

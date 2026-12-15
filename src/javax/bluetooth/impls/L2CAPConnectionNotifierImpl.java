@@ -79,7 +79,7 @@ public class L2CAPConnectionNotifierImpl implements L2CAPConnectionNotifier
 			transport.registerService(psm, serviceUuid.toString(), transport.getLocalIp(), boundTcpPort, serviceName);
 		}
 
-		Mobile.log(Mobile.LOG_INFO, L2CAPConnectionNotifierImpl.class.getPackage().getName() + "." + L2CAPConnectionNotifierImpl.class.getSimpleName() + ": " + "Notifier listening on PSM " + psm + " (TCP port " + boundTcpPort + ")");
+		Mobile.log(Mobile.LOG_INFO, L2CAPConnectionNotifierImpl.class.getName() + ": " + "Notifier listening on PSM " + psm + " (TCP port " + boundTcpPort + ")");
 	}
 
 	public static synchronized L2CAPConnectionNotifierImpl openNotifier(String url, int mode) throws IOException

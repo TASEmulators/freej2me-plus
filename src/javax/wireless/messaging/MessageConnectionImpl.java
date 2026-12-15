@@ -28,7 +28,7 @@ public class MessageConnectionImpl implements MessageConnection
 	public MessageConnectionImpl(String address) 
 	{ 
 		this.address = address; 
-		Mobile.log(Mobile.LOG_WARNING, MessageConnection.class.getPackage().getName() + "." + MessageConnection.class.getSimpleName() + ": " + "New SMS Message to: "+ this.address);
+		Mobile.log(Mobile.LOG_WARNING, MessageConnection.class.getName() + ": " + "New SMS Message to: "+ this.address);
 	}
 
 	public void close() 
@@ -51,12 +51,12 @@ public class MessageConnectionImpl implements MessageConnection
 
 	public void send(Message message)
 	{
-		Mobile.log(Mobile.LOG_WARNING, MessageConnection.class.getPackage().getName() + "." + MessageConnection.class.getSimpleName() + ": " + "Message send requested to: "+ this.address);
+		Mobile.log(Mobile.LOG_WARNING, MessageConnection.class.getName() + ": " + "Message send requested to: "+ this.address);
 	}
 
 	public Message receive()
 	{
-		Mobile.log(Mobile.LOG_WARNING, MessageConnection.class.getPackage().getName() + "." + MessageConnection.class.getSimpleName() + ": " + "Message receive requested");
+		Mobile.log(Mobile.LOG_WARNING, MessageConnection.class.getName() + ": " + "Message receive requested");
         return null;
     }
 

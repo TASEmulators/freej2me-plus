@@ -298,11 +298,11 @@ public final class SMAFDecoder
 		// Check the file's CRC for good measure. If that's fine, any and all inaccuracies with the decoding lie in the decoder itself.
 		if(SmafCRC.verifySmafCRC(input))
 		{
-			Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " + " SMAF file passed CRC check! ");
+			Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " + " SMAF file passed CRC check! ");
 		}
 		else
 		{
-			Mobile.log(Mobile.LOG_WARNING, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " + " SMAF file did not pass CRC check. There might be corruption or incorrect data on the decoded file as a result. ");
+			Mobile.log(Mobile.LOG_WARNING, SMAFDecoder.class.getName() + ": " + " SMAF file did not pass CRC check. There might be corruption or incorrect data on the decoded file as a result. ");
 		}
 
 		// Convert the resulting sequence to byte array and send to the player.
@@ -312,11 +312,11 @@ public final class SMAFDecoder
 			MidiSystem.write(sequence, 0, output);
 			SequenceData = new ByteArrayInputStream(output.toByteArray());
 
-			Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " + " SMAF parsing and conversion finished, Sequence data size:" + output.size() + " | number of PCM streams:" + pcmData.size());
+			Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " + " SMAF parsing and conversion finished, Sequence data size:" + output.size() + " | number of PCM streams:" + pcmData.size());
 		}
 		catch (IOException e)
 		{
-			Mobile.log(Mobile.LOG_ERROR, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " + " couldn't write converted SMAF Data:" + e.getMessage());
+			Mobile.log(Mobile.LOG_ERROR, SMAFDecoder.class.getName() + ": " + " couldn't write converted SMAF Data:" + e.getMessage());
 			e.printStackTrace();
 			SequenceData = null;
 			pcmData = null;
@@ -460,7 +460,7 @@ public final class SMAFDecoder
 				// "," or 0x2C is used as a delimiter for identifier data in cases where the OPDA chunk isn't present, but here, it's also used in OPDA as "," is used as a separator
 				data = encodedString.split(",");
 			}
-			catch(UnsupportedEncodingException e) { Mobile.log(Mobile.LOG_WARNING, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " +"Java does not support the requested encoding: " + codeString); }
+			catch(UnsupportedEncodingException e) { Mobile.log(Mobile.LOG_WARNING, SMAFDecoder.class.getName() + ": " +"Java does not support the requested encoding: " + codeString); }
 		}
 
 		while(!((char) input[decodePos] == 'M' && (char) input[decodePos+1] == 'T' && (char) input[decodePos+2] == 'R') &&
@@ -470,22 +470,22 @@ public final class SMAFDecoder
 			decodePos++;
 		}
 
-		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " +"-------------------------- SMAF CONTENT HEADER --------------------------");
-		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " +"fileChunkID: " + fileChunkID);
-		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " +"fileChunkSize: " + fileChunkSize);
-		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " +"contentsInfoChunk: " + cnti);
-		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " +"contentsInfoChunkSize: " + cntichunksize); // This seems to always match with the real CNTI chunk size minus this data, so it's likely always present
-		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " +"contentClass: " + (contentClass == 0x00 ? "YAMAHA" : "OTHER " + contentClass));
-		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " +"contentType: " + (typeString + " " + (contentType & 0xFF)));
-		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " +"contentCodeType: " + codeString);
-		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " +"copyStatus: " + copyStatString);
-		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " +"copyCounts: " + copyCounts);
+		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " +"-------------------------- SMAF CONTENT HEADER --------------------------");
+		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " +"fileChunkID: " + fileChunkID);
+		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " +"fileChunkSize: " + fileChunkSize);
+		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " +"contentsInfoChunk: " + cnti);
+		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " +"contentsInfoChunkSize: " + cntichunksize); // This seems to always match with the real CNTI chunk size minus this data, so it's likely always present
+		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " +"contentClass: " + (contentClass == 0x00 ? "YAMAHA" : "OTHER " + contentClass));
+		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " +"contentType: " + (typeString + " " + (contentType & 0xFF)));
+		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " +"contentCodeType: " + codeString);
+		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " +"copyStatus: " + copyStatString);
+		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " +"copyCounts: " + copyCounts);
 
 		if(contentClass >= 0x00 && contentClass <= 0xFF)
 		{
-			Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " +"Format has 'Option' field!");
-			Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " +"\t additional data: ");
-			for (int i = 0; i < data.length; i++) { Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " +"\t " + data[i]); }
+			Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " +"Format has 'Option' field!");
+			Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " +"\t additional data: ");
+			for (int i = 0; i < data.length; i++) { Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " +"\t " + data[i]); }
 		}
 		// OK, we're at the start of the "MTR" (Score) Track, which means the content info chunk (content header) has been left behind
 	}
@@ -496,9 +496,9 @@ public final class SMAFDecoder
 		int MMMGChunkSize = (input[decodePos++] & 0xFF) << 24 | (input[decodePos++] & 0xFF) << 16 | (input[decodePos++] & 0xFF) << 8 | (input[decodePos++] & 0xFF); // Size of remaining data minus the next 2 bytes
 		String data = "" + (char) input[decodePos++] + (char) input[decodePos++]; // TODO: What are these meant to be?
 
-		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " +"-------------------------- " + MMMG + " HEADER --------------------------");
-		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " +"MMMGChunkSize: " + MMMGChunkSize);
-		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " +"MMMGChunkData: ");
+		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " +"-------------------------- " + MMMG + " HEADER --------------------------");
+		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " +"MMMGChunkSize: " + MMMGChunkSize);
+		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " +"MMMGChunkData: ");
 
 		// MMMG parsing is not complete yet
 		formatType = (byte) 0x04; // SMAF with MMMG chunk uses a different format for notes and events
@@ -513,7 +513,7 @@ public final class SMAFDecoder
 			{
 				sequence = new Sequence(Sequence.PPQ, 500); // TODO: Maybe revise this? We shouldn't rely on a fixed PPQ value, i think. (though there are separate timebases for duration and gateTime, so who knows, maybe it's correct)
 				track = sequence.createTrack();
-			} catch(InvalidMidiDataException ie) { Mobile.log(Mobile.LOG_ERROR, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " + " couldn't create MIDI Sequence to convert:" + ie.getMessage()); }
+			} catch(InvalidMidiDataException ie) { Mobile.log(Mobile.LOG_ERROR, SMAFDecoder.class.getName() + ": " + " couldn't create MIDI Sequence to convert:" + ie.getMessage()); }
 		}
 	}
 
@@ -522,8 +522,8 @@ public final class SMAFDecoder
 		String voic = "" + (char) input[decodePos++] + (char) input[decodePos++] + (char) input[decodePos++] + (char) input[decodePos++]; // "VOIC"
 		int voicChunkSize = (input[decodePos++] & 0xFF) << 24 | (input[decodePos++] & 0xFF) << 16 | (input[decodePos++] & 0xFF) << 8 | (input[decodePos++] & 0xFF);
 
-		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " +"-------------------------- " + voic + " HEADER --------------------------");
-		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " +"VOICChunkSize: " + voicChunkSize);
+		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " +"-------------------------- " + voic + " HEADER --------------------------");
+		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " +"VOICChunkSize: " + voicChunkSize);
 	}
 
 
@@ -556,22 +556,22 @@ public final class SMAFDecoder
 		
 		byte eox = (byte) input[decodePos++];
 
-		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " +"-------------------------- " + exvo + " HEADER --------------------------");
-		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " +"EXVOChunkSize: " + exvoChunkSize);
-		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " +"Status: " + (status == (byte) 0xFF ? "Valid" : "Unknown"));
-		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " +"Status2: " + (status2 == (byte) 0xF0 ? "Valid" : "Unknown"));
-		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " +"Length: " + (len == (byte) 0x16 ? "Valid" : "Unknown"));
-		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " +"Manufacturer: " + (manufacturerID == (byte) 0x43 ? "YAMAHA" : "Unknown"));
-		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " +"Device: " + (deviceID == (byte) 0x05 ? "SMAF Phrase Exclusive" : "Unknown"));
-		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " +"Voice Type: " + (voiceType == (byte) 0x02 ? "VM35 Voice" : "Unknown"));
-		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " +"Bank: 0x" + String.format("%02X", wavBank));
-		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " +"Program: 0x" + String.format("%02X", wavProgram));
-		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " +"samplingFrequency: " + samplingFrequency + "Hz");
-		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " +"LoopPoint: " + loopPoint);
-		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " +"EndPoint: " + endPoint);
-		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " +"Is Rom WAV? " + (isRomWave ? "Yes" : "No"));
-		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " +"wavID: " + exvoWavID);
-		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " +"Ends with EOX? " + (eox == (byte) 0xF7 ? "Yes" : "No"));
+		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " +"-------------------------- " + exvo + " HEADER --------------------------");
+		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " +"EXVOChunkSize: " + exvoChunkSize);
+		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " +"Status: " + (status == (byte) 0xFF ? "Valid" : "Unknown"));
+		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " +"Status2: " + (status2 == (byte) 0xF0 ? "Valid" : "Unknown"));
+		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " +"Length: " + (len == (byte) 0x16 ? "Valid" : "Unknown"));
+		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " +"Manufacturer: " + (manufacturerID == (byte) 0x43 ? "YAMAHA" : "Unknown"));
+		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " +"Device: " + (deviceID == (byte) 0x05 ? "SMAF Phrase Exclusive" : "Unknown"));
+		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " +"Voice Type: " + (voiceType == (byte) 0x02 ? "VM35 Voice" : "Unknown"));
+		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " +"Bank: 0x" + String.format("%02X", wavBank));
+		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " +"Program: 0x" + String.format("%02X", wavProgram));
+		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " +"samplingFrequency: " + samplingFrequency + "Hz");
+		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " +"LoopPoint: " + loopPoint);
+		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " +"EndPoint: " + endPoint);
+		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " +"Is Rom WAV? " + (isRomWave ? "Yes" : "No"));
+		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " +"wavID: " + exvoWavID);
+		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " +"Ends with EOX? " + (eox == (byte) 0xF7 ? "Yes" : "No"));
 
 		if (exvwWaveData != null)
 		{ 
@@ -602,15 +602,15 @@ public final class SMAFDecoder
 
         byte eox = (byte) input[decodePos++];
         
-		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " +"-------------------------- " + exvw + " HEADER --------------------------");
-		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " +"EXVWChunkSize: " + exvwChunkSize);
-		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " +"Status: " + (status == (byte) 0xFF ? "Valid" : "Unknown"));
-		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " +"Type: " + (type == (byte) 0xF1 ? "Long Exclusive" : "Unknown"));
-		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " +"Manufacturer: " + (manufacturerID == (byte) 0x43 ? "YAMAHA" : "Unknown"));
-		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " +"Device: " + (deviceID == (byte) 0x05 ? "SMAF Phrase Exclusive" : "Unknown"));
-		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " +"Sub ID: " + (subID == (byte) 0x00 ? "Valid" : "Unknown"));
-		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " +"Wave ID: " + wavID);
-		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " +"Ends with EOX? " + (eox == (byte) 0xF7 ? "Yes" : "No"));
+		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " +"-------------------------- " + exvw + " HEADER --------------------------");
+		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " +"EXVWChunkSize: " + exvwChunkSize);
+		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " +"Status: " + (status == (byte) 0xFF ? "Valid" : "Unknown"));
+		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " +"Type: " + (type == (byte) 0xF1 ? "Long Exclusive" : "Unknown"));
+		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " +"Manufacturer: " + (manufacturerID == (byte) 0x43 ? "YAMAHA" : "Unknown"));
+		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " +"Device: " + (deviceID == (byte) 0x05 ? "SMAF Phrase Exclusive" : "Unknown"));
+		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " +"Sub ID: " + (subID == (byte) 0x00 ? "Valid" : "Unknown"));
+		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " +"Wave ID: " + wavID);
+		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " +"Ends with EOX? " + (eox == (byte) 0xF7 ? "Yes" : "No"));
 		// Wave data is decoded in the EXVO chunk, which this chunk always precedes
 	}
 
@@ -625,9 +625,9 @@ public final class SMAFDecoder
 			DEVoice[i] = (byte) (input[decodePos++] & 0xFF);
 		}
 
-		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " +"-------------------------- " + devo + " HEADER --------------------------");
-		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " +"DEVOChunkSize: " + devoChunkSize);
-		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " +"data: " + Arrays.toString(DEVoice));
+		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " +"-------------------------- " + devo + " HEADER --------------------------");
+		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " +"DEVOChunkSize: " + devoChunkSize);
+		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " +"data: " + Arrays.toString(DEVoice));
 	}
 
 
@@ -682,25 +682,25 @@ public final class SMAFDecoder
 					channelData[i].channelType = (byte) ((input[decodePos] & 0x0C) >> 2); // 0b00001100
 					i++;
 				}
-				else { Mobile.log(Mobile.LOG_WARNING, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " +"channel limit reached, ignoring further channel data..."); }
+				else { Mobile.log(Mobile.LOG_WARNING, SMAFDecoder.class.getName() + ": " +"channel limit reached, ignoring further channel data..."); }
 				decodePos++;
 			}
 		}
 
-		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " +"-------------------------- '" + mtr +"' SECTION --------------------------");
-		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " +"mtrChunkSize: " + mtrChunkSize);
-		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " +"formatType: " + formatTypes[formatType]);
-		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " +"sequenceType: " + sequenceTypes[sequenceType]);
-		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " +"TimeBase_Duration: " + getTimeBaseDescription(TimeBase_D));
-		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " +"TimeBase_GateTime: " + getTimeBaseDescription(TimeBase_G));
-		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " +"channelStatus: ");
+		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " +"-------------------------- '" + mtr +"' SECTION --------------------------");
+		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " +"mtrChunkSize: " + mtrChunkSize);
+		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " +"formatType: " + formatTypes[formatType]);
+		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " +"sequenceType: " + sequenceTypes[sequenceType]);
+		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " +"TimeBase_Duration: " + getTimeBaseDescription(TimeBase_D));
+		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " +"TimeBase_GateTime: " + getTimeBaseDescription(TimeBase_G));
+		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " +"channelStatus: ");
 		for(int i = 0; i < ((formatType == (byte) 0x00 || formatType == (byte) 0x04) ? 4 : channelData.length); i++) // Format 0x00 and 0x04 have 4 channels, 0x01 and 0x02 have 16
 		{
-			Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " +"\tChannel" + (i+1) + ": ");
-			Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " +"\t\tKeyControlStatus:" + channelData[i].keyControl);
-			if(formatType != (byte) 0x00) { Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " +"\t\tLED:" + (channelData[i].led ? "Enabled" : "Disabled")); }
-			Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " +"\t\tVibration:" + (channelData[i].vibStatus ? "Enabled" : "Disabled"));
-			Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " +"\t\tChannelType:" + channelTypes[channelData[i].channelType]);
+			Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " +"\tChannel" + (i+1) + ": ");
+			Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " +"\t\tKeyControlStatus:" + channelData[i].keyControl);
+			if(formatType != (byte) 0x00) { Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " +"\t\tLED:" + (channelData[i].led ? "Enabled" : "Disabled")); }
+			Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " +"\t\tVibration:" + (channelData[i].vibStatus ? "Enabled" : "Disabled"));
+			Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " +"\t\tChannelType:" + channelTypes[channelData[i].channelType]);
 		}
 
 		// We now have sufficient data to create a proper MIDI sequence.
@@ -710,7 +710,7 @@ public final class SMAFDecoder
 			{
 				sequence = new Sequence(Sequence.PPQ, 500); // TODO: Maybe revise this? We shouldn't rely on a fixed PPQ value, i think. (though there are separate timebases for duration and gateTime, so who knows, maybe it's correct)
 				track = sequence.createTrack();
-			} catch(InvalidMidiDataException ie) { Mobile.log(Mobile.LOG_ERROR, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " + " couldn't create MIDI Sequence to convert:" + ie.getMessage()); }
+			} catch(InvalidMidiDataException ie) { Mobile.log(Mobile.LOG_ERROR, SMAFDecoder.class.getName() + ": " + " couldn't create MIDI Sequence to convert:" + ie.getMessage()); }
 		}
 	}
 
@@ -730,14 +730,14 @@ public final class SMAFDecoder
 		ATRSamplingFreq = (byte) (pcmWaveTypeMSB & 0x0F);
 		ATRBaseBit = (byte) ((pcmWaveTypeLSB >> 4) & 0x0F);
 
-		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " + "-------------------------- '" + atr +"' SECTION --------------------------");
-		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " + "atrChunkSize: " + atrChunkSize);
-		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " + "formatType: " + (ATRFormatType == (byte) 0x00 ? "Handy Phone Standard" : "Reserved"));
-		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " + "PCMSequenceType: " + sequenceTypes[pcmSequenceType]);
-		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " + "channelType: " + (ATRChannelType == (byte) 0x00 ? "Mono" : "Stereo"));
-		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " + "dataFormat: " + ATRPcmDataFormats[ATRDataFormat]);
-		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " + "baseBit: " + pcmBaseBits[ATRBaseBit]);
-		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " + "samplingFrequency: " + pcmSamplingFreqs[ATRSamplingFreq]);
+		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " + "-------------------------- '" + atr +"' SECTION --------------------------");
+		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " + "atrChunkSize: " + atrChunkSize);
+		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " + "formatType: " + (ATRFormatType == (byte) 0x00 ? "Handy Phone Standard" : "Reserved"));
+		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " + "PCMSequenceType: " + sequenceTypes[pcmSequenceType]);
+		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " + "channelType: " + (ATRChannelType == (byte) 0x00 ? "Mono" : "Stereo"));
+		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " + "dataFormat: " + ATRPcmDataFormats[ATRDataFormat]);
+		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " + "baseBit: " + pcmBaseBits[ATRBaseBit]);
+		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " + "samplingFrequency: " + pcmSamplingFreqs[ATRSamplingFreq]);
 
 		// We now have sufficient data to decode the PCM sequences and set up the MIDI sequence based on the 'Atsq' chunk.
 		if(sequence == null)
@@ -746,7 +746,7 @@ public final class SMAFDecoder
 			{
 				sequence = new Sequence(Sequence.PPQ, 500); // TODO: Maybe revise this? We shouldn't rely on a fixed PPQ value, i think. (though there are separate timebases for duration and gateTime, so who knows, maybe it's correct)
 				track = sequence.createTrack();
-			} catch(InvalidMidiDataException ie) { Mobile.log(Mobile.LOG_ERROR, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " + " couldn't create MIDI Sequence to convert:" + ie.getMessage()); }
+			} catch(InvalidMidiDataException ie) { Mobile.log(Mobile.LOG_ERROR, SMAFDecoder.class.getName() + ": " + " couldn't create MIDI Sequence to convert:" + ie.getMessage()); }
 		}
 	}
 
@@ -756,9 +756,9 @@ public final class SMAFDecoder
 		byte chunkNumber = (byte) (input[decodePos++]);
 		int awaChunkSize = (input[decodePos++] & 0xFF) << 24 | (input[decodePos++] & 0xFF) << 16 | (input[decodePos++] & 0xFF) << 8 | (input[decodePos++] & 0xFF);
 
-		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " + "-------------------------- '" + awa +"' SECTION --------------------------");
-		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " + "chunkNumber: " + chunkNumber);
-		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " + "mwaChunkSize: " + awaChunkSize);
+		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " + "-------------------------- '" + awa +"' SECTION --------------------------");
+		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " + "chunkNumber: " + chunkNumber);
+		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " + "mwaChunkSize: " + awaChunkSize);
 
 		byte[] waveData = new byte[awaChunkSize];
 
@@ -773,29 +773,29 @@ public final class SMAFDecoder
 		}
 		else if(ATRDataFormat == (byte) 0x01) // YAMAHA ADPCM
 		{
-			Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " +"PCM data uses YAMAHA ADPCM.");
+			Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " +"PCM data uses YAMAHA ADPCM.");
 
 			if(ATRBaseBit == (byte) 0x02)
 			{
 				// 12 bits is the only thing that could indicate that ADPCM-A must be decoded, but was not found in use yet
-				Mobile.log(Mobile.LOG_WARNING, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " +"PCM data expects 12-bit output (ADPCM-A), which is untested!");
+				Mobile.log(Mobile.LOG_WARNING, SMAFDecoder.class.getName() + ": " +"PCM data expects 12-bit output (ADPCM-A), which is untested!");
 				pcmData.add(new ByteArrayInputStream(WAVYamahaADPCMDecoder.ADPCMADecode(waveData, Integer.parseInt(pcmSamplingFreqs[ATRSamplingFreq]), ATRChannelType+1)));
 			}
 			else { pcmData.add(new ByteArrayInputStream(WAVYamahaADPCMDecoder.ADPCMBDecode(waveData, Integer.parseInt(pcmSamplingFreqs[ATRSamplingFreq]), ATRChannelType+1))); }
 		}
 		else if(ATRDataFormat == (byte) 0x02) // TODO: TwinVQ
 		{
-			Mobile.log(Mobile.LOG_WARNING, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " +"PCM Data is of TwinVQ format! Decoding not supported!");
+			Mobile.log(Mobile.LOG_WARNING, SMAFDecoder.class.getName() + ": " +"PCM Data is of TwinVQ format! Decoding not supported!");
 			pcmData.add(new ByteArrayInputStream(null));
 		}
 		else if(ATRDataFormat == (byte) 0x03) // TODO: MP3
 		{
-			Mobile.log(Mobile.LOG_WARNING, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " +"PCM Data is of MP3 format! Decoding not supported!");
+			Mobile.log(Mobile.LOG_WARNING, SMAFDecoder.class.getName() + ": " +"PCM Data is of MP3 format! Decoding not supported!");
 			pcmData.add(new ByteArrayInputStream(null));
 		}
 		else
 		{
-			Mobile.log(Mobile.LOG_ERROR, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " +"Invalid PCM data format!");
+			Mobile.log(Mobile.LOG_ERROR, SMAFDecoder.class.getName() + ": " +"Invalid PCM data format!");
 			pcmData.add(new ByteArrayInputStream(null));
 		}
 	}
@@ -827,15 +827,15 @@ public final class SMAFDecoder
 
 		if(curPos < mspiChunkSize)
 		{
-			Mobile.log(Mobile.LOG_WARNING, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " +"Seek and Phrase section has Phrase List (Unsupported)");
+			Mobile.log(Mobile.LOG_WARNING, SMAFDecoder.class.getName() + ": " +"Seek and Phrase section has Phrase List (Unsupported)");
 			decodePos += (mspiChunkSize - curPos);
 		}
 
 		if(seekAndPhrase != "")
 		{
-			Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " +"-------------------------- '" + seekAndPhrase +"' SECTION --------------------------");
-			Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " +"Start Point: " + startPoint);
-			Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " +"Stop Point: " + stopPoint);
+			Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " +"-------------------------- '" + seekAndPhrase +"' SECTION --------------------------");
+			Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " +"Start Point: " + startPoint);
+			Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " +"Stop Point: " + stopPoint);
 		}
 	}
 
@@ -847,8 +847,8 @@ public final class SMAFDecoder
 		List<Byte> exclusiveMessage = new ArrayList<Byte>(); // Seems to relate to SysEx messages, maybe we don't need these?
 		int mtsuPos = 0;
 
-		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " +"-------------------------- '" + matsu +"' SECTION --------------------------");
-		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " + matsu + "ChunkSize: " + matsuChunkSize);
+		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " +"-------------------------- '" + matsu +"' SECTION --------------------------");
+		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " + matsu + "ChunkSize: " + matsuChunkSize);
 
 		// FormatType doesn't seem to really matter for us here
 		while(mtsuPos < matsuChunkSize)
@@ -857,7 +857,7 @@ public final class SMAFDecoder
 			mtsuPos++;
 		}
 
-		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " +"Exclusive Message(SysEx) length: " + exclusiveMessage.size());
+		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " +"Exclusive Message(SysEx) length: " + exclusiveMessage.size());
 		// Now we should be entering the Score Track Sequence Data (Mtsq) section, which contains actual notes
 	}
 
@@ -868,8 +868,8 @@ public final class SMAFDecoder
 		int matsqChunkSize = (input[decodePos++] & 0xFF) << 24 | (input[decodePos++] & 0xFF) << 16 | (input[decodePos++] & 0xFF) << 8 | (input[decodePos++] & 0xFF);
 		int curPos = 0;
 
-		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " +"-------------------------- '" + matsq +"' SECTION --------------------------");
-		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " + matsq + "ChunkSize: " + matsqChunkSize);
+		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " +"-------------------------- '" + matsq +"' SECTION --------------------------");
+		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " + matsq + "ChunkSize: " + matsqChunkSize);
 
 		byte[] seqBytes = new byte[matsqChunkSize];
 		// TODO: Decode these properly
@@ -883,11 +883,11 @@ public final class SMAFDecoder
 			}
 
 			try { convertSequenceEvents(seqBytes); }
-			catch(Exception e) { Mobile.log(Mobile.LOG_ERROR, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " + "Couldn't decode sequence events:" + e.getMessage()); e.printStackTrace(); }
+			catch(Exception e) { Mobile.log(Mobile.LOG_ERROR, SMAFDecoder.class.getName() + ": " + "Couldn't decode sequence events:" + e.getMessage()); e.printStackTrace(); }
 		}
 		else if(formatType == (byte) 0x01) // Standard Mobile, Compressed (Huffman table must be applied here, COMPLETELY UNTESTED)
 		{
-			Mobile.log(Mobile.LOG_ERROR, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " + "Huffman decoding is untested. Expect issues. ");
+			Mobile.log(Mobile.LOG_ERROR, SMAFDecoder.class.getName() + ": " + "Huffman decoding is untested. Expect issues. ");
 
 			// Step 1: We start by getting the decoded size (saved prior to the huffman-compressed data)
 			int decodedSize = ((input[decodePos++] & 0xFF) << 24) |
@@ -901,18 +901,18 @@ public final class SMAFDecoder
 				curPos++;
 			}
 
-			Mobile.log(Mobile.LOG_INFO, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " +"orig len:" + seqBytes.length);
-			Mobile.log(Mobile.LOG_INFO, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " +"dec len:" + decodedSize);
+			Mobile.log(Mobile.LOG_INFO, SMAFDecoder.class.getName() + ": " +"orig len:" + seqBytes.length);
+			Mobile.log(Mobile.LOG_INFO, SMAFDecoder.class.getName() + ": " +"dec len:" + decodedSize);
 
 			// Decode the data
 			byte[] decodedData = HuffmanDecoder.huffmanDecode(decodedSize, seqBytes);
 
 			try { convertSequenceEvents(decodedData); }
-			catch(Exception e) { Mobile.log(Mobile.LOG_ERROR, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " + "Couldn't decode sequence events:" + e.getMessage()); e.printStackTrace(); }
+			catch(Exception e) { Mobile.log(Mobile.LOG_ERROR, SMAFDecoder.class.getName() + ": " + "Couldn't decode sequence events:" + e.getMessage()); e.printStackTrace(); }
 		}
 		else
 		{
-			Mobile.log(Mobile.LOG_ERROR, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " + "Unknown format type: " + formatType);
+			Mobile.log(Mobile.LOG_ERROR, SMAFDecoder.class.getName() + ": " + "Unknown format type: " + formatType);
 		}
 	}
 
@@ -921,8 +921,8 @@ public final class SMAFDecoder
 		String mtsp = "" + (char) input[decodePos++] + (char) input[decodePos++] + (char) input[decodePos++] + (char) input[decodePos++];
 		int mtspChunkSize = (input[decodePos++] & 0xFF) << 24 | (input[decodePos++] & 0xFF) << 16 | (input[decodePos++] & 0xFF) << 8 | (input[decodePos++] & 0xFF);
 
-		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " +"-------------------------- '" + mtsp +"' SECTION --------------------------");
-		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " +"mtspChunkSize: " + mtspChunkSize);
+		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " +"-------------------------- '" + mtsp +"' SECTION --------------------------");
+		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " +"mtspChunkSize: " + mtspChunkSize);
 
 		isPCM = true;
 	}
@@ -941,14 +941,14 @@ public final class SMAFDecoder
 		byte samplingFreqLSB = (byte) (input[decodePos++] & 0xFF);
 		short samplingFrequency = (short) (((samplingFreqMSB & 0xFF) << 8) | (samplingFreqLSB & 0xFF)); // I really doubt this will ever go over 48000Hz (hell, even 22050Hz since it's J2ME), so a short should suffice
 
-		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " + "-------------------------- '" + mwa +"' SECTION --------------------------");
-		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " + "chunkNumber: " + (chunkNumber+1));
-		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " + "mwaChunkSize: " + mwaChunkSize);
-		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " + "waveNumber: " + (waveType > (byte) 0x00 && waveType < (byte) 0x3F ? "Wave ID" : "PROHIBITED"));
-		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " + "channelType: " + (channelType == (byte) 0x00 ? "Mono" : "Stereo"));
-		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " + "dataFormat: " + pcmDataFormats[dataFormat]);
-		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " + "baseBit: " + pcmBaseBits[baseBit]);
-		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " + "samplingFrequency: " + samplingFrequency);
+		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " + "-------------------------- '" + mwa +"' SECTION --------------------------");
+		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " + "chunkNumber: " + (chunkNumber+1));
+		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " + "mwaChunkSize: " + mwaChunkSize);
+		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " + "waveNumber: " + (waveType > (byte) 0x00 && waveType < (byte) 0x3F ? "Wave ID" : "PROHIBITED"));
+		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " + "channelType: " + (channelType == (byte) 0x00 ? "Mono" : "Stereo"));
+		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " + "dataFormat: " + pcmDataFormats[dataFormat]);
+		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " + "baseBit: " + pcmBaseBits[baseBit]);
+		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " + "samplingFrequency: " + samplingFrequency);
 
 		// We have no PCM Audio Track Chunk, prepare to parse and, if needed, decode the PCM data directly
 		byte[] waveData = new byte[mwaChunkSize];
@@ -971,12 +971,12 @@ public final class SMAFDecoder
 		}
 		else if(dataFormat == (byte) 0x02) // YAMAHA ADPCM (TODO: SMAF seems to only use ADPCM-B?)
 		{
-			Mobile.log(Mobile.LOG_WARNING, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " +"PCM data uses YAMAHA ADPCM. Decoding for this is not fully tested!");
+			Mobile.log(Mobile.LOG_WARNING, SMAFDecoder.class.getName() + ": " +"PCM data uses YAMAHA ADPCM. Decoding for this is not fully tested!");
 			pcmData.add(new ByteArrayInputStream(WAVYamahaADPCMDecoder.ADPCMBDecode(waveData, samplingFrequency, channelType+1)));
 		}
 		else
 		{
-			Mobile.log(Mobile.LOG_ERROR, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " +"Invalid PCM data format!");
+			Mobile.log(Mobile.LOG_ERROR, SMAFDecoder.class.getName() + ": " +"Invalid PCM data format!");
 			pcmData.add(new ByteArrayInputStream(null));
 		}
 	}
@@ -1042,10 +1042,10 @@ public final class SMAFDecoder
 					{
 						byte endOfSequenceEventCheck = (byte) (data[offset++] & 0xFF);
 
-						if (endOfSequenceEventCheck == 0x00) { Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " + "Reached end of Handy Phone Sequence Chunk."); }
+						if (endOfSequenceEventCheck == 0x00) { Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " + "Reached end of Handy Phone Sequence Chunk."); }
 						else
 						{
-							Mobile.log(Mobile.LOG_WARNING, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " + "Invalid Handy Phone End Of Sequence value: " + endOfSequenceEventCheck);
+							Mobile.log(Mobile.LOG_WARNING, SMAFDecoder.class.getName() + ": " + "Invalid Handy Phone End Of Sequence value: " + endOfSequenceEventCheck);
 							return;
 						}
 					}
@@ -1058,7 +1058,7 @@ public final class SMAFDecoder
 						switch (eventCategory)
 						{
 							case 0x0: // Program Change
-								Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " + "Adding program change value 0x" + String.format("%02X", valueField) + "(" + valueField + ") to channel " + channel);
+								Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " + "Adding program change value 0x" + String.format("%02X", valueField) + "(" + valueField + ") to channel " + channel);
 								event.setMessage(ShortMessage.PROGRAM_CHANGE, channel, valueField, 0);
 								midiEvent = new MidiEvent(event, totalDuration);
 								track.add(midiEvent);
@@ -1069,7 +1069,7 @@ public final class SMAFDecoder
 								int bankNumber = valueField & 0x7F; // Use the lower 7 bits for the bank number
 
 								// Log the bank type and number
-								Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " + "Adding bank change value 0x" + String.format("%02X", bankNumber) + "(" + bankNumber + ") of Type: (" + (bankType == 0 ? "Normal" : "Drum") + ") to channel " + channel);
+								Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " + "Adding bank change value 0x" + String.format("%02X", bankNumber) + "(" + bankNumber + ") of Type: (" + (bankType == 0 ? "Normal" : "Drum") + ") to channel " + channel);
 								event.setMessage(ShortMessage.CONTROL_CHANGE, channel, 0, bankNumber);
 								// Send the bank select message
 								midiEvent = new MidiEvent(event, totalDuration);
@@ -1078,7 +1078,7 @@ public final class SMAFDecoder
 								// If it's a drum bank, we'll need to change to a drum instrument by altering the midi instrument mapping
 								if (bankType == 1)
 								{
-									Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " + "Channel Drum Bank requested. Altering MIDI mapping for channel " + channel + " until a non-drum bank is requested");
+									Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " + "Channel Drum Bank requested. Altering MIDI mapping for channel " + channel + " until a non-drum bank is requested");
 									channelData[channel].usingDrumBank = true;
 								}
 								else
@@ -1098,16 +1098,16 @@ public final class SMAFDecoder
 								}
 								else
 								{
-									Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " + "Reserved octave shift value: 0x" + String.format("%02X", valueField));
+									Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " + "Reserved octave shift value: 0x" + String.format("%02X", valueField));
 									continue;
 								}
 
 								channelData[channel].octaveShift = octaveShift;
-								Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " + "Adding Octave Shift value 0x" + String.format("%02X", valueField) + "(" + channelData[channel].octaveShift + " octave) to channel " + channel);
+								Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " + "Adding Octave Shift value 0x" + String.format("%02X", valueField) + "(" + channelData[channel].octaveShift + " octave) to channel " + channel);
 								break;
 
 							case 0x3: // Modulation (Long Type)
-								Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " + "Adding modulation value 0x" + String.format("%02X", valueField) + "(" + valueField + ") to channel " + channel);
+								Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " + "Adding modulation value 0x" + String.format("%02X", valueField) + "(" + valueField + ") to channel " + channel);
 								event.setMessage(ShortMessage.CONTROL_CHANGE, channel, 1, valueField);
 								midiEvent = new MidiEvent(event, totalDuration);
 								track.add(midiEvent);
@@ -1119,28 +1119,28 @@ public final class SMAFDecoder
 								int pitchBendLSB = pitchBend & 0x7F;
 								int pitchBendMSB = (pitchBend >> 7) & 0x7F;
 
-								Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " + "Adding pitch bend value 0x" + String.format("%02X", valueField) + "(" + valueField + ") to channel " + channel);
+								Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " + "Adding pitch bend value 0x" + String.format("%02X", valueField) + "(" + valueField + ") to channel " + channel);
 								event.setMessage(ShortMessage.PITCH_BEND, channel, pitchBendLSB, pitchBendMSB);
 								midiEvent = new MidiEvent(event, totalDuration);
 								track.add(midiEvent);
 								break;
 
 							case 0x7: // Volume Change
-								Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " + "Adding volume value 0x" + String.format("%02X", valueField) + "(" + valueField + ") to channel " + channel);
+								Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " + "Adding volume value 0x" + String.format("%02X", valueField) + "(" + valueField + ") to channel " + channel);
 								event.setMessage(ShortMessage.CONTROL_CHANGE, channel, 7, valueField);
 								midiEvent = new MidiEvent(event, totalDuration);
 								track.add(midiEvent);
 								break;
 
 							case 0xA: // Panning Change
-								Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " + "Adding panning value 0x" + String.format("%02X", valueField) + "(" + valueField + ") to channel " + channel);
+								Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " + "Adding panning value 0x" + String.format("%02X", valueField) + "(" + valueField + ") to channel " + channel);
 								event.setMessage(ShortMessage.CONTROL_CHANGE, channel, 10, valueField);
 								midiEvent = new MidiEvent(event, totalDuration);
 								track.add(midiEvent);
 								break;
 
 							case 0xB: // Expression Change (Long Type)
-								Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " + "Adding expression value 0x" + String.format("%02X", valueField) + "(" + valueField + ") to channel " + channel);
+								Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " + "Adding expression value 0x" + String.format("%02X", valueField) + "(" + valueField + ") to channel " + channel);
 								event.setMessage(ShortMessage.CONTROL_CHANGE, channel, 11, valueField);
 								midiEvent = new MidiEvent(event, totalDuration);
 								track.add(midiEvent);
@@ -1157,7 +1157,7 @@ public final class SMAFDecoder
 						// NOTE: Short values for mod, pitch, expr always go from 0x1 to 0xE, so this is why we access value-1 in the constant arrays
 						if (b5 == 1 && b4 == 0) // Modulation (Short Type)
 						{
-							Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " + "(short) Adding modulation value 0x" + String.format("%02X", shortModValues[shortEventValue]) + "(" + shortModValues[shortEventValue] + ") to channel " + channel);
+							Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " + "(short) Adding modulation value 0x" + String.format("%02X", shortModValues[shortEventValue]) + "(" + shortModValues[shortEventValue] + ") to channel " + channel);
 							event.setMessage(ShortMessage.CONTROL_CHANGE, channel, 1, shortModValues[shortEventValue]);
 							midiEvent = new MidiEvent(event, totalDuration);
 							track.add(midiEvent);
@@ -1170,7 +1170,7 @@ public final class SMAFDecoder
 							int pitchBendLSB = pitchBend & 0x7F;
 							int pitchBendMSB = (pitchBend >> 7) & 0x7F;
 
-							Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " + "(short) Adding pitch bend value 0x" + String.format("%02X", shortPitchBendValues[shortEventValue]) + "(" + shortPitchBendValues[shortEventValue] + ") to channel " + channel);
+							Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " + "(short) Adding pitch bend value 0x" + String.format("%02X", shortPitchBendValues[shortEventValue]) + "(" + shortPitchBendValues[shortEventValue] + ") to channel " + channel);
 							event.setMessage(ShortMessage.PITCH_BEND, channel, pitchBendLSB, pitchBendMSB);
 							midiEvent = new MidiEvent(event, totalDuration);
 							track.add(midiEvent);
@@ -1178,7 +1178,7 @@ public final class SMAFDecoder
 
 						if (b5 == 0 && b4 == 0) // Expression (Short Type)
 						{
-							Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " + "(short) Adding expression value 0x" + String.format("%02X", shortExpressionValues[shortEventValue]) + "(" + shortExpressionValues[shortEventValue] + ") to channel " + channel);
+							Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " + "(short) Adding expression value 0x" + String.format("%02X", shortExpressionValues[shortEventValue]) + "(" + shortExpressionValues[shortEventValue] + ") to channel " + channel);
 							event.setMessage(ShortMessage.CONTROL_CHANGE, channel, 11, shortExpressionValues[shortEventValue]);
 							midiEvent = new MidiEvent(event, totalDuration);
 							track.add(midiEvent);
@@ -1190,7 +1190,7 @@ public final class SMAFDecoder
 					byte SysEx = (byte) (data[offset++] & 0xFF);
 					if(SysEx == (byte) 0x00)
 					{
-						Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " + "NOP event received");
+						Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " + "NOP event received");
 					}
 					else
 					{
@@ -1201,7 +1201,7 @@ public final class SMAFDecoder
 						}
 						offset++; // Move out of offset containing 0xF7, as the next one is the next status byte
 
-						Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " + "SysEx event received");
+						Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " + "SysEx event received");
 						// TODO: Maybe use this SysEx for something?
 					}
 				}
@@ -1231,7 +1231,7 @@ public final class SMAFDecoder
 					// As per the documentation, gateTime cannot be zero, this indicates either a corrupted file or a parse error
 					if (gateTime <= 0)
 					{
-						Mobile.log(Mobile.LOG_ERROR, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " + "note gateTime value cannot be zero. ");
+						Mobile.log(Mobile.LOG_ERROR, SMAFDecoder.class.getName() + ": " + "note gateTime value cannot be zero. ");
 						return;
 					}
 
@@ -1250,7 +1250,7 @@ public final class SMAFDecoder
 					{
 						try
 						{
-							Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " + "Adding PCM event " + "(" + noteNumber + ")" + " to channel " + channel);
+							Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " + "Adding PCM event " + "(" + noteNumber + ")" + " to channel " + channel);
 							MetaMessage pcmMeta = new MetaMessage();
 							byte[] metaData = new byte[] { (byte) noteNumber, (byte) channelData[channel].velocity };
 							pcmMeta.setMessage(0x7F, metaData, metaData.length);
@@ -1259,13 +1259,13 @@ public final class SMAFDecoder
 						}
 						catch (InvalidMidiDataException e)
 						{
-							Mobile.log(Mobile.LOG_ERROR, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": Failed to build PCM MetaMessage: " + e.getMessage());
+							Mobile.log(Mobile.LOG_ERROR, SMAFDecoder.class.getName() + ": Failed to build PCM MetaMessage: " + e.getMessage());
 						}
 					}
 					else
 					{
 						// Create MIDI note event
-						Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " + "Adding note event " + noteTypes[noteNumber] + (4+octave+channelData[channel].octaveShift) + "(" + noteNumber + "/" + midiNoteNumber + ")" + " to channel " + channel);
+						Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " + "Adding note event " + noteTypes[noteNumber] + (4+octave+channelData[channel].octaveShift) + "(" + noteNumber + "/" + midiNoteNumber + ")" + " to channel " + channel);
 
 						ShortMessage noteOn = new ShortMessage();
 						noteOn.setMessage(ShortMessage.NOTE_ON, channelData[channel].usingDrumBank ? 9 : channel, midiNoteNumber, channelData[channel].velocity);
@@ -1313,23 +1313,23 @@ public final class SMAFDecoder
 					}
 					offset++; // Move out of offset containing 0xF7, as the next one is the next status byte
 
-					Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " + "SysEx Message parsed. Size:" + exclusiveMessage.size());
+					Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " + "SysEx Message parsed. Size:" + exclusiveMessage.size());
 					// TODO: Maybe use this SysEx for something?
 				}
 				else if(status >= 0xF1 && status <= 0xFE) // Reserved Sequence status bytes
 				{
-					Mobile.log(Mobile.LOG_WARNING, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " + "Found a reserved sequence status byte: " + status);
+					Mobile.log(Mobile.LOG_WARNING, SMAFDecoder.class.getName() + ": " + "Found a reserved sequence status byte: " + status);
 				}
 				else if(status == 0xFF) // End of Sequence (EOS) or NOP
 				{
 					if (data[offset] == (byte) 0x2F) // EOS
 					{
-						Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " + "End of Sequence reached. " + status);
+						Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " + "End of Sequence reached. " + status);
 						return;
 					}
 					if (data[offset] == (byte) 0x00) // NOP
 					{
-						Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " + "NOP parsed");
+						Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " + "NOP parsed");
 						offset += 1; // Skip 0xFF and 0x00
 					}
 				}
@@ -1362,7 +1362,7 @@ public final class SMAFDecoder
 							// As per the documentation, gateTime cannot be zero, this indicates either a corrupted file or a parse error
 							if (gateTime <= 0)
 							{
-								Mobile.log(Mobile.LOG_ERROR, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " + "note gateTime value cannot be zero. ");
+								Mobile.log(Mobile.LOG_ERROR, SMAFDecoder.class.getName() + ": " + "note gateTime value cannot be zero. ");
 								return;
 							}
 
@@ -1370,7 +1370,7 @@ public final class SMAFDecoder
 							{
 								try
 								{
-									Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " + "Adding PCM event " + "(" + noteNumber + ")" + " to channel " + channel);
+									Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " + "Adding PCM event " + "(" + noteNumber + ")" + " to channel " + channel);
 									MetaMessage pcmMeta = new MetaMessage();
 									byte[] metaData = new byte[] { (byte) noteNumber, (byte) channelData[channel].velocity };
 									pcmMeta.setMessage(0x7F, metaData, metaData.length);
@@ -1379,12 +1379,12 @@ public final class SMAFDecoder
 								}
 								catch (InvalidMidiDataException e)
 								{
-									Mobile.log(Mobile.LOG_ERROR, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": Failed to build PCM MetaMessage: " + e.getMessage());
+									Mobile.log(Mobile.LOG_ERROR, SMAFDecoder.class.getName() + ": Failed to build PCM MetaMessage: " + e.getMessage());
 								}
 							}
 							else
 							{
-								Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " + "Adding note value " + noteNumber + " to channel " + channel);
+								Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " + "Adding note value " + noteNumber + " to channel " + channel);
 
 								noteOn.setMessage(ShortMessage.NOTE_ON, channel, noteNumber, channelData[channel].velocity);
 								midiEvent = new MidiEvent(noteOn, totalDuration);
@@ -1420,7 +1420,7 @@ public final class SMAFDecoder
 							// As per the documentation, gateTime cannot be zero, this indicates either a corrupted file or a parse error
 							if (gateTime <= 0)
 							{
-								Mobile.log(Mobile.LOG_ERROR, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " + "note gateTime value cannot be zero. ");
+								Mobile.log(Mobile.LOG_ERROR, SMAFDecoder.class.getName() + ": " + "note gateTime value cannot be zero. ");
 								return;
 							}
 
@@ -1428,7 +1428,7 @@ public final class SMAFDecoder
 							{
 								try
 								{
-									Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " + "Adding PCM event "+ "(" + noteNumber + ")" + " to channel " + channel);
+									Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " + "Adding PCM event "+ "(" + noteNumber + ")" + " to channel " + channel);
 									MetaMessage pcmMeta = new MetaMessage();
 									byte[] metaData = new byte[] { (byte) noteNumber, (byte) channelData[channel].velocity };
 									pcmMeta.setMessage(0x7F, metaData, metaData.length);
@@ -1437,12 +1437,12 @@ public final class SMAFDecoder
 								}
 								catch (InvalidMidiDataException e)
 								{
-									Mobile.log(Mobile.LOG_ERROR, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": Failed to build PCM MetaMessage: " + e.getMessage());
+									Mobile.log(Mobile.LOG_ERROR, SMAFDecoder.class.getName() + ": Failed to build PCM MetaMessage: " + e.getMessage());
 								}
 							}
 							else
 							{
-								Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " + "Adding note value " + noteNumber + " with new velocity to channel " + channel);
+								Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " + "Adding note value " + noteNumber + " with new velocity to channel " + channel);
 
 								noteOn.setMessage(ShortMessage.NOTE_ON, channel, noteNumber, channelData[channel].velocity);
 								midiEvent = new MidiEvent(noteOn, totalDuration);
@@ -1455,7 +1455,7 @@ public final class SMAFDecoder
 							break;
 
 						case 0xA0: // Reserved (3 bytes)
-							Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " + "Skipping 3 reserved bytes");
+							Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " + "Skipping 3 reserved bytes");
 							offset += 3; // Skip 3 bytes
 							break;
 
@@ -1463,7 +1463,7 @@ public final class SMAFDecoder
 							channel = (byte) (status & 0x0F);
 							int controlNumber = data[offset++] & 0x7F; // Control Number
 							int controlValue = data[offset++] & 0x7F; // Control Value
-							Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " + "Adding control change number " + controlNumber + " with value " + controlValue + " to channel " + channel);
+							Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " + "Adding control change number " + controlNumber + " with value " + controlValue + " to channel " + channel);
 
 							ShortMessage ctrlChange = new ShortMessage();
 							ctrlChange.setMessage(ShortMessage.CONTROL_CHANGE, channel, controlNumber, controlValue);
@@ -1474,7 +1474,7 @@ public final class SMAFDecoder
 						case 0xC0: // Program Change (0xC0 to 0xCF)
 							channel = (byte) (status & 0x0F);
 							int programNumber = data[offset++] & 0x7F; // Program Number
-							Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " + "Adding program change number " + programNumber + " to channel " + channel);
+							Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " + "Adding program change number " + programNumber + " to channel " + channel);
 
 							ShortMessage prgChange = new ShortMessage();
 							prgChange.setMessage(ShortMessage.PROGRAM_CHANGE, channel, programNumber, 0);
@@ -1483,7 +1483,7 @@ public final class SMAFDecoder
 							break;
 
 						case 0xD0: // Reserved (2 bytes)
-							Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " + "Skipping 2 reserved bytes");
+							Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " + "Skipping 2 reserved bytes");
 							offset += 2; // Skip 2 bytes
 							break;
 
@@ -1491,7 +1491,7 @@ public final class SMAFDecoder
 							channel = (byte) (status & 0x0F);
 							byte pitchBendLSB = (byte) (data[offset++] & 0x7F); // Pitch Bend Change LSB
 							byte pitchBendMSB = (byte) (data[offset++] & 0x7F); // Pitch Bend Change MSB
-							Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " + "Adding pitch bend MSB " + pitchBendMSB + " LSB " + pitchBendLSB + " to channel " + channel);
+							Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " + "Adding pitch bend MSB " + pitchBendMSB + " LSB " + pitchBendLSB + " to channel " + channel);
 
 							ShortMessage pitchBend = new ShortMessage();
 							pitchBend.setMessage(ShortMessage.PITCH_BEND, channel, pitchBendLSB, pitchBendMSB);
@@ -1501,7 +1501,7 @@ public final class SMAFDecoder
 
 						default:
 							// Unknown status
-							Mobile.log(Mobile.LOG_WARNING, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " + "Unknown status byte: " + status);
+							Mobile.log(Mobile.LOG_WARNING, SMAFDecoder.class.getName() + ": " + "Unknown status byte: " + status);
 							break;
 					}
 				}
@@ -1539,12 +1539,12 @@ public final class SMAFDecoder
 						byte nextByte = (byte) (data[offset++] & 0xFF);
 						if (nextByte == 0x00)
 						{
-							Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " + "End of Sequence reached. " + nextByte);
+							Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " + "End of Sequence reached. " + nextByte);
 							return;
 						}
 						else
 						{
-							Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " + "Unknown message event:" + nextByte);
+							Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " + "Unknown message event:" + nextByte);
 						}
 					}
 					else
@@ -1557,7 +1557,7 @@ public final class SMAFDecoder
 	
 						if (eventType >= (byte) 0x01 && eventType <= (byte) 0x0E) // Short Expression event
 						{
-							Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " + "(short) Adding expression value 0x" + String.format("%02X", shortExpressionValues[eventType]) + "(" + shortExpressionValues[eventType] + ") to channel " + channel);
+							Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " + "(short) Adding expression value 0x" + String.format("%02X", shortExpressionValues[eventType]) + "(" + shortExpressionValues[eventType] + ") to channel " + channel);
 							event.setMessage(ShortMessage.CONTROL_CHANGE, channel, 11, shortExpressionValues[eventType]);
 							midiEvent = new MidiEvent(event, totalDuration);
 							track.add(midiEvent);
@@ -1569,7 +1569,7 @@ public final class SMAFDecoder
 							int pitchBendLSB = pitchBend & 0x7F;
 							int pitchBendMSB = (pitchBend >> 7) & 0x7F;
 	
-							Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " + "(short) Adding pitch bend value 0x" + String.format("%02X", shortPitchBendValues[eventType-0x10]) + "(" + shortPitchBendValues[eventType-0x10] + ") to channel " + channel);
+							Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " + "(short) Adding pitch bend value 0x" + String.format("%02X", shortPitchBendValues[eventType-0x10]) + "(" + shortPitchBendValues[eventType-0x10] + ") to channel " + channel);
 	
 							event.setMessage(ShortMessage.PITCH_BEND, channel, pitchBendLSB, pitchBendMSB);
 							midiEvent = new MidiEvent(event, totalDuration);
@@ -1577,7 +1577,7 @@ public final class SMAFDecoder
 						}
 						else if (eventType >= (byte) 0x21 && eventType <= (byte) 0x2E) // Short Modulation event
 						{
-							Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " + "(short) Adding modulation value 0x" + String.format("%02X", shortModValues[eventType-0x20]) + "(" + shortModValues[eventType-0x20] + ") to channel " + channel);
+							Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " + "(short) Adding modulation value 0x" + String.format("%02X", shortModValues[eventType-0x20]) + "(" + shortModValues[eventType-0x20] + ") to channel " + channel);
 							event.setMessage(ShortMessage.CONTROL_CHANGE, channel, 1, shortModValues[eventType-0x20]);
 							midiEvent = new MidiEvent(event, totalDuration);
 							track.add(midiEvent);
@@ -1586,7 +1586,7 @@ public final class SMAFDecoder
 						{
 							byte eventValue = (byte) (data[offset++] & 0x7F);
 							
-							Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " + "Adding program change number " + eventValue + " to channel " + channel);
+							Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " + "Adding program change number " + eventValue + " to channel " + channel);
 							event.setMessage(ShortMessage.PROGRAM_CHANGE, channel, eventValue, 0);
 							midiEvent = new MidiEvent(event, totalDuration);
 							track.add(midiEvent);
@@ -1600,7 +1600,7 @@ public final class SMAFDecoder
 							int bankNumber = eventValue & 0x7F; // Use the lower 7 bits for the bank number
 	
 							// Log the bank type and number
-							Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " + "Adding bank change value 0x" + String.format("%02X", bankNumber) + "(" + bankNumber + ") of Type: (" + (bankType == 0 ? "Normal" : "Drum") + ") to channel " + channel);
+							Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " + "Adding bank change value 0x" + String.format("%02X", bankNumber) + "(" + bankNumber + ") of Type: (" + (bankType == 0 ? "Normal" : "Drum") + ") to channel " + channel);
 							event.setMessage(ShortMessage.CONTROL_CHANGE, channel, 0, bankNumber);
 							// Send the bank select message
 							midiEvent = new MidiEvent(event, totalDuration);
@@ -1611,7 +1611,7 @@ public final class SMAFDecoder
 							// If it's a drum bank, we'll need to change to a drum instrument by altering the midi instrument mapping
 							if (bankType == 1)
 							{
-								Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " + "Channel Drum Bank requested. Altering MIDI mapping for channel " + channel + " until a non-drum bank is requested");
+								Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " + "Channel Drum Bank requested. Altering MIDI mapping for channel " + channel + " until a non-drum bank is requested");
 								channelData[channel].usingDrumBank = true;
 							}
 							else
@@ -1632,18 +1632,18 @@ public final class SMAFDecoder
 							}
 							else
 							{
-								Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " + "Reserved octave shift value: 0x" + String.format("%02X", eventValue));
+								Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " + "Reserved octave shift value: 0x" + String.format("%02X", eventValue));
 								continue;
 							}
 	
 							channelData[channel].octaveShift = octaveShift;
-							Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " + "Adding Octave Shift value 0x" + String.format("%02X", eventValue) + "(" + channelData[channel].octaveShift + " octave) to channel " + channel);
+							Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " + "Adding Octave Shift value 0x" + String.format("%02X", eventValue) + "(" + channelData[channel].octaveShift + " octave) to channel " + channel);
 						}
 						else if (eventType == (byte) 0x33) // Modulation event
 						{
 							byte eventValue = (byte) (data[offset++] & 0xFF);
 	
-							Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " + "Adding modulation value 0x" + String.format("%02X", eventValue) + "(" + eventValue + ") to channel " + channel);
+							Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " + "Adding modulation value 0x" + String.format("%02X", eventValue) + "(" + eventValue + ") to channel " + channel);
 							event.setMessage(ShortMessage.CONTROL_CHANGE, channel, 1, eventValue);
 							midiEvent = new MidiEvent(event, totalDuration);
 							track.add(midiEvent);
@@ -1656,7 +1656,7 @@ public final class SMAFDecoder
 							int pitchBendLSB = pitchBend & 0x7F;
 							int pitchBendMSB = (pitchBend >> 7) & 0x7F;
 	
-							Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " + "Adding pitch bend value 0x" + String.format("%02X", eventValue) + "(" + eventValue + ") to channel " + channel);
+							Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " + "Adding pitch bend value 0x" + String.format("%02X", eventValue) + "(" + eventValue + ") to channel " + channel);
 							event.setMessage(ShortMessage.PITCH_BEND, channel, pitchBendLSB, pitchBendMSB);
 							midiEvent = new MidiEvent(event, totalDuration);
 							track.add(midiEvent);
@@ -1665,7 +1665,7 @@ public final class SMAFDecoder
 						{
 							int eventValue = data[offset++] & 0x7F;
 												
-							Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " + "Setting pitch bend range to " + String.format("%02X", eventValue) + "(" + eventValue + ") to channel " + channel);
+							Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " + "Setting pitch bend range to " + String.format("%02X", eventValue) + "(" + eventValue + ") to channel " + channel);
 												
 							ShortMessage rpnMsb = new ShortMessage();
 							rpnMsb.setMessage(ShortMessage.CONTROL_CHANGE, channel, 101, 0);
@@ -1683,7 +1683,7 @@ public final class SMAFDecoder
 						{
 							byte eventValue = (byte) (data[offset++] & 0xFF);
 	
-							Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " + "Adding decay value 0x" + String.format("%02X", eventValue) + "(" + eventValue + ") to channel " + channel);
+							Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " + "Adding decay value 0x" + String.format("%02X", eventValue) + "(" + eventValue + ") to channel " + channel);
 							event.setMessage(ShortMessage.CONTROL_CHANGE, channel, 11, eventValue);
 							midiEvent = new MidiEvent(event, totalDuration);
 							track.add(midiEvent);
@@ -1692,7 +1692,7 @@ public final class SMAFDecoder
 						{
 							byte eventValue = (byte) (data[offset++] & 0xFF);
 	
-							Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " + "Adding volume value 0x" + String.format("%02X", eventValue) + "(" + eventValue + ") to channel " + channel);
+							Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " + "Adding volume value 0x" + String.format("%02X", eventValue) + "(" + eventValue + ") to channel " + channel);
 							event.setMessage(ShortMessage.CONTROL_CHANGE, channel, 7, eventValue);
 							midiEvent = new MidiEvent(event, totalDuration);
 							track.add(midiEvent);
@@ -1702,7 +1702,7 @@ public final class SMAFDecoder
 						{
 							byte eventValue = (byte) (data[offset++] & 0xFF);
 	
-							Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " + "Adding panning value 0x" + String.format("%02X", eventValue) + "(" + eventValue + ") to channel " + channel);
+							Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " + "Adding panning value 0x" + String.format("%02X", eventValue) + "(" + eventValue + ") to channel " + channel);
 							event.setMessage(ShortMessage.CONTROL_CHANGE, channel, 10, eventValue);
 							midiEvent = new MidiEvent(event, totalDuration);
 							track.add(midiEvent);
@@ -1711,7 +1711,7 @@ public final class SMAFDecoder
 						{
 							byte eventValue = (byte) (data[offset++] & 0xFF);
 	
-							Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " + "Adding expression value 0x" + String.format("%02X", eventValue) + "(" + eventValue + ") to channel " + channel);
+							Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " + "Adding expression value 0x" + String.format("%02X", eventValue) + "(" + eventValue + ") to channel " + channel);
 							event.setMessage(ShortMessage.CONTROL_CHANGE, channel, 11, eventValue);
 							midiEvent = new MidiEvent(event, totalDuration);
 							track.add(midiEvent);
@@ -1719,7 +1719,7 @@ public final class SMAFDecoder
 						else
 						{
 							byte eventValue = (byte) (data[offset++] & 0xFF); // Assume it's a long type
-							Mobile.log(Mobile.LOG_WARNING, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " + "unknown control event received:" + String.format("%02X", eventType) + " val:" + eventValue + " channel:" + channel);
+							Mobile.log(Mobile.LOG_WARNING, SMAFDecoder.class.getName() + ": " + "unknown control event received:" + String.format("%02X", eventType) + " val:" + eventValue + " channel:" + channel);
 						}
 					}
 				}
@@ -1729,11 +1729,11 @@ public final class SMAFDecoder
 
 					if(SysEx == (byte) 0x00)
 					{
-						Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " + "NOP event received");
+						Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " + "NOP event received");
 					}
 					else if (SysEx == (byte) 0x2F) // EOS
 					{
-						Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " + "End of Sequence reached. " + status);
+						Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " + "End of Sequence reached. " + status);
 						return;
 					}
 					else if(SysEx == (byte) 0xF0) // SysEx
@@ -1747,12 +1747,12 @@ public final class SMAFDecoder
 						}
 						offset++; // Move out of offset containing 0xF7 or the last byte according to size (in case there's no 0xF7), as the next one is the next status byte
 
-						Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " + "SysEx event received");
+						Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " + "SysEx event received");
 						// TODO: Maybe use this SysEx for something?
 					}
 					else
 					{
-						Mobile.log(Mobile.LOG_WARNING, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " + "Unknown event received:" + String.format("%02X", data[offset+1]));
+						Mobile.log(Mobile.LOG_WARNING, SMAFDecoder.class.getName() + ": " + "Unknown event received:" + String.format("%02X", data[offset+1]));
 					}
 				}
 				else // Note event
@@ -1778,7 +1778,7 @@ public final class SMAFDecoder
 					// As per the documentation, gateTime cannot be zero, this indicates either a corrupted file or a parse error
 					if (gateTime <= 0)
 					{
-						Mobile.log(Mobile.LOG_ERROR, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " + "note gateTime value cannot be zero. ");
+						Mobile.log(Mobile.LOG_ERROR, SMAFDecoder.class.getName() + ": " + "note gateTime value cannot be zero. ");
 						return;
 					}
 
@@ -1798,7 +1798,7 @@ public final class SMAFDecoder
 					{
 						try
 						{
-							Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " + "Adding PCM event " + "(" + noteValue + ")" + " to channel " + channel);
+							Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " + "Adding PCM event " + "(" + noteValue + ")" + " to channel " + channel);
 							MetaMessage pcmMeta = new MetaMessage();
 							byte[] metaData = new byte[] { (byte) exvoWavIDs.indexOf(noteValue), (byte) channelData[channel].velocity };
 							pcmMeta.setMessage(0x7F, metaData, metaData.length);
@@ -1807,12 +1807,12 @@ public final class SMAFDecoder
 						}
 						catch (InvalidMidiDataException e)
 						{
-							Mobile.log(Mobile.LOG_ERROR, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": Failed to build PCM MetaMessage: " + e.getMessage());
+							Mobile.log(Mobile.LOG_ERROR, SMAFDecoder.class.getName() + ": Failed to build PCM MetaMessage: " + e.getMessage());
 						}
 					}
 					else
 					{
-						Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " + "Adding note event " + noteTypes[noteValue] + (4+octave+channelData[channel].octaveShift) + "(" + noteNumber + "/" + midiNoteNumber + ")" + " to channel " + channel);
+						Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " + "Adding note event " + noteTypes[noteValue] + (4+octave+channelData[channel].octaveShift) + "(" + noteNumber + "/" + midiNoteNumber + ")" + " to channel " + channel);
 
 						ShortMessage noteOn = new ShortMessage();
 						noteOn.setMessage(ShortMessage.NOTE_ON, channelData[channel].usingDrumBank ? 9 : channel, midiNoteNumber, channelData[channel].velocity); // This will always use the default velocity
@@ -1828,7 +1828,7 @@ public final class SMAFDecoder
 			}
 		}
 
-		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getPackage().getName() + "." + SMAFDecoder.class.getSimpleName() + ": " +"Sequence data end reached. Returning.");
+		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " +"Sequence data end reached. Returning.");
 	}
 
 	private static String getContentCodeType(int codeType)

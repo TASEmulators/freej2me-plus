@@ -108,7 +108,7 @@ public class AudioPresenter implements MediaPresenter
 
 	public Audio3D getAudio3D()
 	{
-		Mobile.log(Mobile.LOG_WARNING, AudioPresenter.class.getPackage().getName() + "." + AudioPresenter.class.getSimpleName() + ": " + "getAudio3D (not implemented)");
+		Mobile.log(Mobile.LOG_WARNING, AudioPresenter.class.getName() + ": " + "getAudio3D (not implemented)");
 		return new Audio3D();
 	}
 
@@ -185,7 +185,7 @@ public class AudioPresenter implements MediaPresenter
 
 	public void setData(MediaData data)
 	{
-		Mobile.log(Mobile.LOG_WARNING, AudioPresenter.class.getPackage().getName() + "." + AudioPresenter.class.getSimpleName() + ": " + "setData called (not implemented)");
+		Mobile.log(Mobile.LOG_WARNING, AudioPresenter.class.getName() + ": " + "setData called (not implemented)");
 		this.mediaData = data;
 	}
 
@@ -201,30 +201,30 @@ public class AudioPresenter implements MediaPresenter
 			case PRIORITY:
 				if(Mobile.DoJaVersion < 20) { throw new IllegalArgumentException("PRIORITY attribute doesn't exist on DoJa < 2.0"); }
 				if(value < MIN_PRIORITY || value > MAX_PRIORITY) { throw new IllegalArgumentException("Invalid priority value: " + value); }
-				Mobile.log(Mobile.LOG_WARNING, AudioPresenter.class.getPackage().getName() + "." + AudioPresenter.class.getSimpleName() + ": " + "setPriority (unused):" + value);
+				Mobile.log(Mobile.LOG_WARNING, AudioPresenter.class.getName() + ": " + "setPriority (unused):" + value);
 				this.priority = value;
 				break;
 			case SYNC_MODE:
 				if(value != ATTR_SYNC_OFF && value != ATTR_SYNC_ON) { throw new IllegalArgumentException("Invalid sync mode value: " + value); }
-				Mobile.log(Mobile.LOG_WARNING, AudioPresenter.class.getPackage().getName() + "." + AudioPresenter.class.getSimpleName() + ": " + "setSyncMode (not implemented):" + (value == 1));
+				Mobile.log(Mobile.LOG_WARNING, AudioPresenter.class.getName() + ": " + "setSyncMode (not implemented):" + (value == 1));
 				break;
 			case TRANSPOSE_KEY:
-				Mobile.log(Mobile.LOG_WARNING, AudioPresenter.class.getPackage().getName() + "." + AudioPresenter.class.getSimpleName() + ": " + "transposeKey (not implemented):" + value);
+				Mobile.log(Mobile.LOG_WARNING, AudioPresenter.class.getName() + ": " + "transposeKey (not implemented):" + value);
 				//setTransposeKey(value); // TODO
 				break;
 			case CHANGE_TEMPO:
-				Mobile.log(Mobile.LOG_DEBUG, AudioPresenter.class.getPackage().getName() + "." + AudioPresenter.class.getSimpleName() + ": " + "changeTempo:" + value);
+				Mobile.log(Mobile.LOG_DEBUG, AudioPresenter.class.getName() + ": " + "changeTempo:" + value);
 				tempo = value;
 				if(mediaSound != null && !mediaSound.isDisposed()) { ((PlatformPlayer.tempoControl)mediaSound.getPlayer().getControl("TempoControl")).setRate(tempo*1000); }
 				break;
 			case SET_VOLUME:
 				if(Mobile.DoJaVersion < 30) { throw new IllegalArgumentException("SET_VOLUME attribute doesn't exist on DoJa < 3.0"); }
-				Mobile.log(Mobile.LOG_DEBUG, AudioPresenter.class.getPackage().getName() + "." + AudioPresenter.class.getSimpleName() + ": " + "setVolume:" + value);
+				Mobile.log(Mobile.LOG_DEBUG, AudioPresenter.class.getName() + ": " + "setVolume:" + value);
 				volume = value;
 				if(mediaSound != null && !mediaSound.isDisposed()) { ((PlatformPlayer.volumeControl)mediaSound.getPlayer().getControl("VolumeControl")).setLevel(volume); }
 				break;
 			case LOOP_COUNT:
-				Mobile.log(Mobile.LOG_DEBUG, AudioPresenter.class.getPackage().getName() + "." + AudioPresenter.class.getSimpleName() + ": " + "setLoopCount:" + value);
+				Mobile.log(Mobile.LOG_DEBUG, AudioPresenter.class.getName() + ": " + "setLoopCount:" + value);
 				loopCount = value;
 				break;
 			default:
@@ -236,6 +236,6 @@ public class AudioPresenter implements MediaPresenter
 
 	public void setSyncEvent(int channel, int key)
 	{
-		Mobile.log(Mobile.LOG_WARNING, AudioPresenter.class.getPackage().getName() + "." + AudioPresenter.class.getSimpleName() + ": " + "setSyncEvent not implemented. channel: " + channel + " key:" + key);
+		Mobile.log(Mobile.LOG_WARNING, AudioPresenter.class.getName() + ": " + "setSyncEvent not implemented. channel: " + channel + " key:" + key);
 	}
 }

@@ -67,12 +67,12 @@ public class Graphics2 extends com.nttdocomo.ui.Graphics
 
 	public void drawImage(com.nttdocomo.ui.Image image, com.nttdocomo.opt.ui.j3d.AffineTrans at) 
 	{
-		Mobile.log(Mobile.LOG_WARNING, Graphics2.class.getPackage().getName() + "." + Graphics2.class.getSimpleName() + ": " + "drawImage A");
+		Mobile.log(Mobile.LOG_WARNING, Graphics2.class.getName() + ": " + "drawImage A");
 	}
 
 	public void drawImage(com.nttdocomo.ui.Image image, com.nttdocomo.opt.ui.j3d.AffineTrans at, int sx, int sy, int width, int height) 
 	{
-		Mobile.log(Mobile.LOG_WARNING, Graphics2.class.getPackage().getName() + "." + Graphics2.class.getSimpleName() + ": " + "drawImage B");
+		Mobile.log(Mobile.LOG_WARNING, Graphics2.class.getName() + ": " + "drawImage B");
 	}
 
 	// For fixed-width fonts, this is equivalent to calling Graphics#drawString after extracting digit characters from "(an infinite blank string) + (a string representation of value)" from the right

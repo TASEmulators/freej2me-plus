@@ -202,7 +202,7 @@ public class Libretro
 								}
 								else
 								{
-									Mobile.log(Mobile.LOG_ERROR, Libretro.class.getPackage().getName() + "." + Libretro.class.getSimpleName() + ": " + "Couldn't load jar...");
+									Mobile.log(Mobile.LOG_ERROR, Libretro.class.getName() + ": " + "Couldn't load jar...");
 									System.exit(0);
 								}
 							break;
@@ -429,7 +429,7 @@ public class Libretro
 								}
 								catch (Exception e)
 								{
-									Mobile.log(Mobile.LOG_ERROR, Libretro.class.getPackage().getName() + "." + Libretro.class.getSimpleName() + ": " + "Error sending frame: "+e.getMessage());
+									Mobile.log(Mobile.LOG_ERROR, Libretro.class.getName() + ": " + "Error sending frame: "+e.getMessage());
 									System.exit(0);
 								}
 								// We are now ready to start monitoring for pauses, the first frame was requested and sent
@@ -474,7 +474,7 @@ public class Libretro
 		File file = new File(loc);
 		if(!file.isFile())
 		{
-			Mobile.log(Mobile.LOG_ERROR, Libretro.class.getPackage().getName() + "." + Libretro.class.getSimpleName() + ": " + "File '" + loc + "' not found...");
+			Mobile.log(Mobile.LOG_ERROR, Libretro.class.getName() + ": " + "File '" + loc + "' not found...");
 			System.exit(0);
 		}
 

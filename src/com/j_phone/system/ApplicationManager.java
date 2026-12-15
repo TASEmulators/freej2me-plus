@@ -32,14 +32,14 @@ public class ApplicationManager
 
 	public void setPausedTransitMenu(int n)
 	{
-		Mobile.log(Mobile.LOG_INFO, ApplicationManager.class.getPackage().getName() + "." + ApplicationManager.class.getSimpleName() + ": " + "Set Paused Transit Menu" + n + ".");
+		Mobile.log(Mobile.LOG_INFO, ApplicationManager.class.getName() + ": " + "Set Paused Transit Menu" + n + ".");
 	}
 
 	// Ys - The Oath in Felghana uses this. Apparently just forces an RMS write
 	// to disk, which we don't need.
 	public void flushRMS()
 	{
-		Mobile.log(Mobile.LOG_INFO, ApplicationManager.class.getPackage().getName() + "." + ApplicationManager.class.getSimpleName() + ": " + "Flush RMS.");
+		Mobile.log(Mobile.LOG_INFO, ApplicationManager.class.getName() + ": " + "Flush RMS.");
 	}
 
 }

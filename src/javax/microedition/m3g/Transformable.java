@@ -198,7 +198,7 @@ public abstract class Transformable extends Object3D
 	@Override
 	void updateProperty(int property, float[] value)
 	{
-		Mobile.log(Mobile.LOG_DEBUG, Graphics3D.class.getPackage().getName() + "." + Graphics3D.class.getSimpleName() + ": " + "AnimTrack updating Transformable property");
+		Mobile.log(Mobile.LOG_DEBUG, Graphics3D.class.getName() + ": " + "AnimTrack updating Transformable property");
 		switch (property)
 		{
 			case AnimationTrack.ORIENTATION:

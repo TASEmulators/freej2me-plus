@@ -103,7 +103,7 @@ public class DiscoveryAgent
 				}
 				catch (Exception e)
 				{
-					Mobile.log(Mobile.LOG_ERROR, DiscoveryAgent.class.getPackage().getName() + "." + DiscoveryAgent.class.getSimpleName() + ": " + "Inquiry error: " + e.getMessage());
+					Mobile.log(Mobile.LOG_ERROR, DiscoveryAgent.class.getName() + ": " + "Inquiry error: " + e.getMessage());
 					listener.inquiryCompleted(DiscoveryListener.INQUIRY_ERROR);
 				}
 				finally
@@ -176,7 +176,7 @@ public class DiscoveryAgent
 				catch (InterruptedException e) { status = DiscoveryListener.SERVICE_SEARCH_TERMINATED; }
 				catch (Exception e)
 				{
-					Mobile.log(Mobile.LOG_ERROR, DiscoveryAgent.class.getPackage().getName() + "." + DiscoveryAgent.class.getSimpleName() + ": " + "Service search error: " + e.getMessage());
+					Mobile.log(Mobile.LOG_ERROR, DiscoveryAgent.class.getName() + ": " + "Service search error: " + e.getMessage());
 					status = DiscoveryListener.SERVICE_SEARCH_DEVICE_NOT_REACHABLE;
 				}
 				finally
@@ -231,7 +231,7 @@ public class DiscoveryAgent
 		}
 		catch (Exception e)
 		{
-			Mobile.log(Mobile.LOG_ERROR, DiscoveryAgent.class.getPackage().getName() + "." + DiscoveryAgent.class.getSimpleName() + ": " + "selectService error: " + e.getMessage());
+			Mobile.log(Mobile.LOG_ERROR, DiscoveryAgent.class.getName() + ": " + "selectService error: " + e.getMessage());
 		}
 		return null;
 	}

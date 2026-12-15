@@ -57,7 +57,7 @@ public abstract class Object3D implements Cloneable
 		catch (CloneNotSupportedException e)
 		{
 			// Object3D implements Cloneable, so this should never even happen
-			Mobile.log(Mobile.LOG_ERROR, Graphics3D.class.getPackage().getName() + "." + Graphics3D.class.getSimpleName() + ": " + "Object3D not cloneable? " + e.getMessage());
+			Mobile.log(Mobile.LOG_ERROR, Graphics3D.class.getName() + ": " + "Object3D not cloneable? " + e.getMessage());
 			throw new RuntimeException(e.getMessage());
 		}
 	}

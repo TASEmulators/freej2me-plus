@@ -1367,7 +1367,7 @@ final class LayerIIIDecoder implements FrameDecoder
 	               }
 					}
 					else {
-						Mobile.log(Mobile.LOG_ERROR, LayerIIIDecoder.class.getPackage().getName() + "." + LayerIIIDecoder.class.getSimpleName() + ": " + "Error in stereo processing\n");
+						Mobile.log(Mobile.LOG_ERROR, LayerIIIDecoder.class.getName() + ": " + "Error in stereo processing\n");
 					}
 	            i++;
 				}

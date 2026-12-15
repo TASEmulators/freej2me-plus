@@ -113,10 +113,10 @@ public abstract class StarApplication
 
 	public final void terminate()
 	{
-		Mobile.log(Mobile.LOG_INFO, StarApplication.class.getPackage().getName() + "." + StarApplication.class.getSimpleName() + ": " + "I-Appli sent termination request");
+		Mobile.log(Mobile.LOG_INFO, StarApplication.class.getName() + ": " + "I-Appli sent termination request");
         for (StackTraceElement element : Thread.currentThread().getStackTrace()) 
         {
-            Mobile.log(Mobile.LOG_DEBUG, StarApplication.class.getPackage().getName() + "." + StarApplication.class.getSimpleName() + ": " + element);
+            Mobile.log(Mobile.LOG_DEBUG, StarApplication.class.getName() + ": " + element);
         }
         Mobile.getPlatform().drawAppTerminated();
 	}

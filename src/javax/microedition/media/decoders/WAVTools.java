@@ -158,40 +158,40 @@ public final class WAVTools
 			}
 		}
 
-		Mobile.log(Mobile.LOG_DEBUG, WAVTools.class.getPackage().getName() + "." + WAVTools.class.getSimpleName() + ": " + (audioFormat == 0x11 ? "IMA ADPCM" : "PCM") + " WAV HEADER_START");
+		Mobile.log(Mobile.LOG_DEBUG, WAVTools.class.getName() + ": " + (audioFormat == 0x11 ? "IMA ADPCM" : "PCM") + " WAV HEADER_START");
 
-		Mobile.log(Mobile.LOG_DEBUG, WAVTools.class.getPackage().getName() + "." + WAVTools.class.getSimpleName() + ": " + riff);
-		Mobile.log(Mobile.LOG_DEBUG, WAVTools.class.getPackage().getName() + "." + WAVTools.class.getSimpleName() + ": " + "FileSize:" + dataSize);
-		Mobile.log(Mobile.LOG_DEBUG, WAVTools.class.getPackage().getName() + "." + WAVTools.class.getSimpleName() + ": " + "Format: " + format);
+		Mobile.log(Mobile.LOG_DEBUG, WAVTools.class.getName() + ": " + riff);
+		Mobile.log(Mobile.LOG_DEBUG, WAVTools.class.getName() + ": " + "FileSize:" + dataSize);
+		Mobile.log(Mobile.LOG_DEBUG, WAVTools.class.getName() + ": " + "Format: " + format);
 
-		Mobile.log(Mobile.LOG_DEBUG, WAVTools.class.getPackage().getName() + "." + WAVTools.class.getSimpleName() + ": " + "---'" + fmt + "' header---");
-		Mobile.log(Mobile.LOG_DEBUG, WAVTools.class.getPackage().getName() + "." + WAVTools.class.getSimpleName() + ": " + "Header ChunkSize:" + Integer.toString(chunkSize));
-		Mobile.log(Mobile.LOG_DEBUG, WAVTools.class.getPackage().getName() + "." + WAVTools.class.getSimpleName() + ": " + "AudioFormat: " + Integer.toString(audioFormat));
-		Mobile.log(Mobile.LOG_DEBUG, WAVTools.class.getPackage().getName() + "." + WAVTools.class.getSimpleName() + ": " + "AudioChannels:" + Integer.toString(audioChannels));
-		Mobile.log(Mobile.LOG_DEBUG, WAVTools.class.getPackage().getName() + "." + WAVTools.class.getSimpleName() + ": " + "SampleRate:" + Integer.toString(sampleRate));
-		Mobile.log(Mobile.LOG_DEBUG, WAVTools.class.getPackage().getName() + "." + WAVTools.class.getSimpleName() + ": " + "BytesPerSec:" + Integer.toString(bytesPerSec));
-		Mobile.log(Mobile.LOG_DEBUG, WAVTools.class.getPackage().getName() + "." + WAVTools.class.getSimpleName() + ": " + "FrameSize:" + Integer.toString(frameSize));
-		Mobile.log(Mobile.LOG_DEBUG, WAVTools.class.getPackage().getName() + "." + WAVTools.class.getSimpleName() + ": " + "BitsPerSample:" + Integer.toString(bitsPerSample));
+		Mobile.log(Mobile.LOG_DEBUG, WAVTools.class.getName() + ": " + "---'" + fmt + "' header---");
+		Mobile.log(Mobile.LOG_DEBUG, WAVTools.class.getName() + ": " + "Header ChunkSize:" + Integer.toString(chunkSize));
+		Mobile.log(Mobile.LOG_DEBUG, WAVTools.class.getName() + ": " + "AudioFormat: " + Integer.toString(audioFormat));
+		Mobile.log(Mobile.LOG_DEBUG, WAVTools.class.getName() + ": " + "AudioChannels:" + Integer.toString(audioChannels));
+		Mobile.log(Mobile.LOG_DEBUG, WAVTools.class.getName() + ": " + "SampleRate:" + Integer.toString(sampleRate));
+		Mobile.log(Mobile.LOG_DEBUG, WAVTools.class.getName() + ": " + "BytesPerSec:" + Integer.toString(bytesPerSec));
+		Mobile.log(Mobile.LOG_DEBUG, WAVTools.class.getName() + ": " + "FrameSize:" + Integer.toString(frameSize));
+		Mobile.log(Mobile.LOG_DEBUG, WAVTools.class.getName() + ": " + "BitsPerSample:" + Integer.toString(bitsPerSample));
 
 		if(audioFormat == 0x11)
 		{
-			Mobile.log(Mobile.LOG_DEBUG, WAVTools.class.getPackage().getName() + "." + WAVTools.class.getSimpleName() + ": " + "ByteExtraData:" + Integer.toString(ByteExtraData));
-			Mobile.log(Mobile.LOG_DEBUG, WAVTools.class.getPackage().getName() + "." + WAVTools.class.getSimpleName() + ": " + "ExtraData:" + Integer.toString(ExtraData));
-			Mobile.log(Mobile.LOG_DEBUG, WAVTools.class.getPackage().getName() + "." + WAVTools.class.getSimpleName() + ": " + "---'" + factHeader +"' header---");
-			Mobile.log(Mobile.LOG_DEBUG, WAVTools.class.getPackage().getName() + "." + WAVTools.class.getSimpleName() + ": " + "SubChunk2Size:" + Integer.toString(SubChunk2Size));
-			Mobile.log(Mobile.LOG_DEBUG, WAVTools.class.getPackage().getName() + "." + WAVTools.class.getSimpleName() + ": " + "numOfSamples:" + Integer.toString(numOfSamples));
+			Mobile.log(Mobile.LOG_DEBUG, WAVTools.class.getName() + ": " + "ByteExtraData:" + Integer.toString(ByteExtraData));
+			Mobile.log(Mobile.LOG_DEBUG, WAVTools.class.getName() + ": " + "ExtraData:" + Integer.toString(ExtraData));
+			Mobile.log(Mobile.LOG_DEBUG, WAVTools.class.getName() + ": " + "---'" + factHeader +"' header---");
+			Mobile.log(Mobile.LOG_DEBUG, WAVTools.class.getName() + ": " + "SubChunk2Size:" + Integer.toString(SubChunk2Size));
+			Mobile.log(Mobile.LOG_DEBUG, WAVTools.class.getName() + ": " + "numOfSamples:" + Integer.toString(numOfSamples));
 		}
 
 		if(junkHeader != null)
 		{
-			Mobile.log(Mobile.LOG_DEBUG, WAVTools.class.getPackage().getName() + "." + WAVTools.class.getSimpleName() + ": " + "---'" + junkHeader + "' header---");
-			Mobile.log(Mobile.LOG_DEBUG, WAVTools.class.getPackage().getName() + "." + WAVTools.class.getSimpleName() + ": " + "JunkSize:" + junkSize);
+			Mobile.log(Mobile.LOG_DEBUG, WAVTools.class.getName() + ": " + "---'" + junkHeader + "' header---");
+			Mobile.log(Mobile.LOG_DEBUG, WAVTools.class.getName() + ": " + "JunkSize:" + junkSize);
 		}
 
-		Mobile.log(Mobile.LOG_DEBUG, WAVTools.class.getPackage().getName() + "." + WAVTools.class.getSimpleName() + ": " + "---'" + dataHeader +"' header---");
-		Mobile.log(Mobile.LOG_DEBUG, WAVTools.class.getPackage().getName() + "." + WAVTools.class.getSimpleName() + ": " + "SampleDataLength:" + Integer.toString(dataLen));
+		Mobile.log(Mobile.LOG_DEBUG, WAVTools.class.getName() + ": " + "---'" + dataHeader +"' header---");
+		Mobile.log(Mobile.LOG_DEBUG, WAVTools.class.getName() + ": " + "SampleDataLength:" + Integer.toString(dataLen));
 
-		Mobile.log(Mobile.LOG_DEBUG, WAVTools.class.getPackage().getName() + "." + WAVTools.class.getSimpleName() + ": " + "WAV HEADER_END");
+		Mobile.log(Mobile.LOG_DEBUG, WAVTools.class.getName() + ": " + "WAV HEADER_END");
 
 		/*
 		 * We need the audio format to check if it's ADPCM or PCM, and the file's

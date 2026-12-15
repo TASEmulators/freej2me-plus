@@ -31,6 +31,6 @@ public class RemoteControl
             if (data[i] == null) { throw new NullPointerException("Data at index " + i + " is null."); }
         }
         
-        Mobile.log(Mobile.LOG_INFO, RemoteControl.class.getPackage().getName() + "." + RemoteControl.class.getSimpleName() + ": " + "RemoteControlData send requested!");
+        Mobile.log(Mobile.LOG_INFO, RemoteControl.class.getName() + ": " + "RemoteControlData send requested!");
     }
 }

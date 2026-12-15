@@ -1819,7 +1819,7 @@ public final class FJGUI
 		String filename = filePicker.getFile();
 		if (filename == null)
 		{
-			Mobile.log(Mobile.LOG_DEBUG, FJGUI.class.getPackage().getName() + "." + FJGUI.class.getSimpleName() + ": Loading canceled: " + cancelLogMessage);
+			Mobile.log(Mobile.LOG_DEBUG, FJGUI.class.getName() + ": Loading canceled: " + cancelLogMessage);
 			return null;
 		}
 
@@ -1833,11 +1833,11 @@ public final class FJGUI
 			{
 				if (lowerName.endsWith(ext)) { return selectedFile; }
 			}
-			Mobile.log(Mobile.LOG_DEBUG, FJGUI.class.getPackage().getName() + "." + FJGUI.class.getSimpleName() + ": Invalid file type selected: " + filename);
+			Mobile.log(Mobile.LOG_DEBUG, FJGUI.class.getName() + ": Invalid file type selected: " + filename);
 		}
 		catch (Exception e)
 		{
-			Mobile.log(Mobile.LOG_DEBUG, FJGUI.class.getPackage().getName() + "." + FJGUI.class.getSimpleName() + ": Load error: " + e.getMessage());
+			Mobile.log(Mobile.LOG_DEBUG, FJGUI.class.getName() + ": Load error: " + e.getMessage());
 		}
 
 		return null;

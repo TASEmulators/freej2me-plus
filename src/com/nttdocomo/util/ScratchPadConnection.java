@@ -72,9 +72,9 @@ public class ScratchPadConnection implements javax.microedition.io.StreamConnect
 				openedScratchPads[spIndex] = RecordStore.openRecordStore("ScratchPad-"+spIndex, true);
 				openedScratchPads[spIndex].setScratchPadIndex(spIndex);
 			}
-			Mobile.log(Mobile.LOG_DEBUG, ScratchPadConnection.class.getPackage().getName() + "." + ScratchPadConnection.class.getSimpleName() + ": " + "New ScratchPad Connection: "+ this.name);
+			Mobile.log(Mobile.LOG_DEBUG, ScratchPadConnection.class.getName() + ": " + "New ScratchPad Connection: "+ this.name);
 		}
-		catch(Exception e) { Mobile.log(Mobile.LOG_DEBUG, ScratchPadConnection.class.getPackage().getName() + "." + ScratchPadConnection.class.getSimpleName() + ": " + "Failed to create ScratchPad Connection: "+ this.name + ". " + e.getMessage()); }
+		catch(Exception e) { Mobile.log(Mobile.LOG_DEBUG, ScratchPadConnection.class.getName() + ": " + "Failed to create ScratchPad Connection: "+ this.name + ". " + e.getMessage()); }
 	}
 
 	public ScratchPadConnection(String name, int mode)
@@ -89,9 +89,9 @@ public class ScratchPadConnection implements javax.microedition.io.StreamConnect
 				openedScratchPads[spIndex] = RecordStore.openRecordStore("ScratchPad-"+spIndex, true);
 				openedScratchPads[spIndex].setScratchPadIndex(spIndex);
 			}
-			Mobile.log(Mobile.LOG_DEBUG, ScratchPadConnection.class.getPackage().getName() + "." + ScratchPadConnection.class.getSimpleName() + ": " + "New ScratchPad Connection: "+ this.name + ". mode " + this.mode);
+			Mobile.log(Mobile.LOG_DEBUG, ScratchPadConnection.class.getName() + ": " + "New ScratchPad Connection: "+ this.name + ". mode " + this.mode);
 		}
-		catch(Exception e) { Mobile.log(Mobile.LOG_DEBUG, ScratchPadConnection.class.getPackage().getName() + "." + ScratchPadConnection.class.getSimpleName() + ": " + "Failed to create ScratchPad Connection: "+ this.name + ". " + e.getMessage()); }
+		catch(Exception e) { Mobile.log(Mobile.LOG_DEBUG, ScratchPadConnection.class.getName() + ": " + "Failed to create ScratchPad Connection: "+ this.name + ". " + e.getMessage()); }
 	}
 
 	public ScratchPadConnection(String name, int mode, boolean timeouts)
@@ -107,9 +107,9 @@ public class ScratchPadConnection implements javax.microedition.io.StreamConnect
 				openedScratchPads[spIndex] = RecordStore.openRecordStore("ScratchPad-"+spIndex, true);
 				openedScratchPads[spIndex].setScratchPadIndex(spIndex);
 			}
-			Mobile.log(Mobile.LOG_DEBUG, ScratchPadConnection.class.getPackage().getName() + "." + ScratchPadConnection.class.getSimpleName() + ": " + "New ScratchPad Connection: "+ this.name + ". mode " + this.mode + ". timeout:" + (this.timeouts ? "true" : "false"));
+			Mobile.log(Mobile.LOG_DEBUG, ScratchPadConnection.class.getName() + ": " + "New ScratchPad Connection: "+ this.name + ". mode " + this.mode + ". timeout:" + (this.timeouts ? "true" : "false"));
 		}
-		catch(Exception e) { Mobile.log(Mobile.LOG_DEBUG, ScratchPadConnection.class.getPackage().getName() + "." + ScratchPadConnection.class.getSimpleName() + ": " + "Failed to create ScratchPad Connection: "+ this.name + ". " + e.getMessage()); }
+		catch(Exception e) { Mobile.log(Mobile.LOG_DEBUG, ScratchPadConnection.class.getName() + ": " + "Failed to create ScratchPad Connection: "+ this.name + ". " + e.getMessage()); }
 	}
 
 	public void close()
@@ -133,7 +133,7 @@ public class ScratchPadConnection implements javax.microedition.io.StreamConnect
 				byte[] spData = loadScratchPadBinary();
 				if(spData != null) { openedScratchPads[spIndex].addRecord(spData, 0, spData.length); }
 			}
-			catch(Exception e) { Mobile.log(Mobile.LOG_DEBUG, ScratchPadConnection.class.getPackage().getName() + "." + ScratchPadConnection.class.getSimpleName() + ": " + " Failed to add scratchpad data to record: " + e.getMessage()); }
+			catch(Exception e) { Mobile.log(Mobile.LOG_DEBUG, ScratchPadConnection.class.getName() + ": " + " Failed to add scratchpad data to record: " + e.getMessage()); }
 		}
 
 		try
@@ -168,7 +168,7 @@ public class ScratchPadConnection implements javax.microedition.io.StreamConnect
 
 			return new ByteArrayInputStream(returnData);
 		}
-		catch(Exception e) { Mobile.log(Mobile.LOG_ERROR, ScratchPadConnection.class.getPackage().getName() + "." + ScratchPadConnection.class.getSimpleName() + ": " + " Failed to open ScratchPad Input stream: " + e.getMessage()); e.printStackTrace(); }
+		catch(Exception e) { Mobile.log(Mobile.LOG_ERROR, ScratchPadConnection.class.getName() + ": " + " Failed to open ScratchPad Input stream: " + e.getMessage()); e.printStackTrace(); }
 		return null;
 	}
 
@@ -188,7 +188,7 @@ public class ScratchPadConnection implements javax.microedition.io.StreamConnect
 				byte[] spData = loadScratchPadBinary();
 				if(spData != null) { openedScratchPads[spIndex].addRecord(spData, 0, spData.length); }
 			}
-			catch(Exception e) { Mobile.log(Mobile.LOG_DEBUG, ScratchPadConnection.class.getPackage().getName() + "." + ScratchPadConnection.class.getSimpleName() + ": " + " Failed to add scratchpad data to record: " + e.getMessage()); }
+			catch(Exception e) { Mobile.log(Mobile.LOG_DEBUG, ScratchPadConnection.class.getName() + ": " + " Failed to add scratchpad data to record: " + e.getMessage()); }
 		}
 
 		try
@@ -212,7 +212,7 @@ public class ScratchPadConnection implements javax.microedition.io.StreamConnect
 
 			return new ScratchPadOutputStream(scratchPadData, pos, length, spIndex);
 		}
-		catch(Exception e) { Mobile.log(Mobile.LOG_ERROR, ScratchPadConnection.class.getPackage().getName() + "." + ScratchPadConnection.class.getSimpleName() + ": " + " Failed to open ScratchPad Output stream: " + e.getMessage()); }
+		catch(Exception e) { Mobile.log(Mobile.LOG_ERROR, ScratchPadConnection.class.getName() + ": " + " Failed to open ScratchPad Output stream: " + e.getMessage()); }
 		return null;
 	}
 
@@ -288,8 +288,8 @@ public class ScratchPadConnection implements javax.microedition.io.StreamConnect
 		}
 		catch(IndexOutOfBoundsException ie) // This is possibly a non-iDKDoJa format
 		{
-			Mobile.log(Mobile.LOG_WARNING, ScratchPadConnection.class.getPackage().getName() + "." + ScratchPadConnection.class.getSimpleName() + ": " + " Scratchpad data out of bounds:" + ie.getMessage());
-			Mobile.log(Mobile.LOG_WARNING, ScratchPadConnection.class.getPackage().getName() + "." + ScratchPadConnection.class.getSimpleName() + ": " + "Copying without the 64 byte header offset.");
+			Mobile.log(Mobile.LOG_WARNING, ScratchPadConnection.class.getName() + ": " + " Scratchpad data out of bounds:" + ie.getMessage());
+			Mobile.log(Mobile.LOG_WARNING, ScratchPadConnection.class.getName() + ": " + "Copying without the 64 byte header offset.");
 			try
 			{
 				InputStream stream = new FileInputStream(spFile);
@@ -310,18 +310,18 @@ public class ScratchPadConnection implements javax.microedition.io.StreamConnect
 				int spDataStart = prevSizes;
 				int spDataEnd = spDataStart + Integer.parseInt(Mobile.scratchPadSizes[spIndex]);
 				buffer.write(data, spDataStart, spDataEnd-spDataStart);
-				Mobile.log(Mobile.LOG_WARNING, ScratchPadConnection.class.getPackage().getName() + "." + ScratchPadConnection.class.getSimpleName() + ": " + "Copying without the 64 byte header offset succeeded!");
+				Mobile.log(Mobile.LOG_WARNING, ScratchPadConnection.class.getName() + ": " + "Copying without the 64 byte header offset succeeded!");
 				return buffer.toByteArray();
 			}
 			catch(Exception e)
 			{
-				Mobile.log(Mobile.LOG_ERROR, ScratchPadConnection.class.getPackage().getName() + "." + ScratchPadConnection.class.getSimpleName() + ": " + " Failed to copy scratchpad data without header offset" + e.getMessage());
+				Mobile.log(Mobile.LOG_ERROR, ScratchPadConnection.class.getName() + ": " + " Failed to copy scratchpad data without header offset" + e.getMessage());
 				return null;
 			}
 		}
 		catch (Exception e)
 		{
-			Mobile.log(Mobile.LOG_ERROR, ScratchPadConnection.class.getPackage().getName() + "." + ScratchPadConnection.class.getSimpleName() + ": " + " Failed to copy scratchpad data:" + e.getMessage() + e.toString());
+			Mobile.log(Mobile.LOG_ERROR, ScratchPadConnection.class.getName() + ": " + " Failed to copy scratchpad data:" + e.getMessage() + e.toString());
 			return null;
 		}
 	}
@@ -329,7 +329,7 @@ public class ScratchPadConnection implements javax.microedition.io.StreamConnect
 	public static void writeScratchPad(int index, byte[] data)
 	{
 		try { openedScratchPads[index].setRecord(1, data, 0, data.length);  }
-		catch(Exception e) { Mobile.log(Mobile.LOG_ERROR, ScratchPadConnection.class.getPackage().getName() + "." + ScratchPadConnection.class.getSimpleName() + ": " + " Failed to write and close scratchpad output:" + e.getMessage()); }
+		catch(Exception e) { Mobile.log(Mobile.LOG_ERROR, ScratchPadConnection.class.getName() + ": " + " Failed to write and close scratchpad output:" + e.getMessage()); }
 	}
 
 }

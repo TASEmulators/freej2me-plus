@@ -26,7 +26,7 @@ public class Image extends javax.microedition.lcdui.Image
 
     public static Image createImageFromFile(String filename, boolean ScaleToFullScreen) throws IOException
     {
-        Mobile.log(Mobile.LOG_WARNING, Image.class.getPackage().getName() + "." + Image.class.getSimpleName() + ": " + "createImageFromFile(String, boolean) untested");
+        Mobile.log(Mobile.LOG_WARNING, Image.class.getName() + ": " + "createImageFromFile(String, boolean) untested");
         Image img = (Image) createImage(filename);
         if(ScaleToFullScreen) { img.setCanvas(scaleImage(img.getCanvas(), Mobile.getDisplay().getCurrent().getHeight(), Mobile.getDisplay().getCurrent().getHeight())); }
         return img;
@@ -34,7 +34,7 @@ public class Image extends javax.microedition.lcdui.Image
 
     public static Image createImageFromFile(String filename, int ScaleToWidth, int ScaleToHeight) throws IOException
     {
-        Mobile.log(Mobile.LOG_WARNING, Image.class.getPackage().getName() + "." + Image.class.getSimpleName() + ": " + "createImageFromFile(String, int, int) untested");
+        Mobile.log(Mobile.LOG_WARNING, Image.class.getName() + ": " + "createImageFromFile(String, int, int) untested");
         Image img = (Image) createImage(filename);
         img.setCanvas(scaleImage(img.getCanvas(), ScaleToWidth, ScaleToHeight));
         return img;
@@ -42,7 +42,7 @@ public class Image extends javax.microedition.lcdui.Image
 
     public static int getPixelColor(javax.microedition.lcdui.Image image, int x, int y)
     {
-        Mobile.log(Mobile.LOG_WARNING, Image.class.getPackage().getName() + "." + Image.class.getSimpleName() + ": " + "getPixelColor(Image, int, int) untested");
+        Mobile.log(Mobile.LOG_WARNING, Image.class.getName() + ": " + "getPixelColor(Image, int, int) untested");
         return image.getPixel(x, y);
     }
 
@@ -54,7 +54,7 @@ public class Image extends javax.microedition.lcdui.Image
 
     public static void writeBmpToFile(javax.microedition.lcdui.Image image, String filename) throws IOException
     {
-        Mobile.log(Mobile.LOG_WARNING, Image.class.getPackage().getName() + "." + Image.class.getSimpleName() + ": " + "writeBmpToFile(Image, String) untested");
+        Mobile.log(Mobile.LOG_WARNING, Image.class.getName() + ": " + "writeBmpToFile(Image, String) untested");
         Image.dumpImage(image.getCanvas(), filename, "");
     }
 

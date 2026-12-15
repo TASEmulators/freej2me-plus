@@ -90,7 +90,7 @@ public final class PNGUtility
 		try { return keyOut(image, transparentSamples); }
 		catch (Exception e)
 		{
-			Mobile.log(Mobile.LOG_WARNING, PNGUtility.class.getPackage().getName() + "." + PNGUtility.class.getSimpleName() + ": " + "Failed to apply PNG tRNS color key: " + e.getMessage());
+			Mobile.log(Mobile.LOG_WARNING, PNGUtility.class.getName() + ": " + "Failed to apply PNG tRNS color key: " + e.getMessage());
 			return image;
 		}
 	}

@@ -59,7 +59,7 @@ class HttpConnectionImpl implements HttpConnection, com.nttdocomo.io.HttpConnect
 
 	public void setRequestProperty(String key, String value) { requestProperty.put(key, value); }
 
-	public void connect() throws java.io.IOException { Mobile.log(Mobile.LOG_WARNING, HttpConnectionImpl.class.getPackage().getName() + "." + HttpConnectionImpl.class.getSimpleName() + ": " + "Http Connection requested: "+ this.url); }
+	public void connect() throws java.io.IOException { Mobile.log(Mobile.LOG_WARNING, HttpConnectionImpl.class.getName() + ": " + "Http Connection requested: "+ this.url); }
 
 	public int getResponseCode() { return 200; }
 
@@ -81,7 +81,7 @@ class HttpConnectionImpl implements HttpConnection, com.nttdocomo.io.HttpConnect
 
 	public String getHeaderFieldKey(int n) { return null; }
 
-	public void close() { Mobile.log(Mobile.LOG_WARNING, HttpConnectionImpl.class.getPackage().getName() + "." + HttpConnectionImpl.class.getSimpleName() + ": " + "'closing' http connection"); }
+	public void close() { Mobile.log(Mobile.LOG_WARNING, HttpConnectionImpl.class.getName() + ": " + "'closing' http connection"); }
 
 	public String getType() { return null; }
 

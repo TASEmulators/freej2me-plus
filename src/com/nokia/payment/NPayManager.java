@@ -28,7 +28,7 @@ public class NPayManager
 	public NPayManager(MIDlet midlet) throws NPayException 
 	{ 
 		if(midlet == null) { throw new NPayException("NPayManager received null MIDlet"); }
-		Mobile.log(Mobile.LOG_INFO, NPayManager.class.getPackage().getName() + "." + NPayManager.class.getSimpleName() + ": " + "NPayManager init."); 
+		Mobile.log(Mobile.LOG_INFO, NPayManager.class.getName() + ": " + "NPayManager init."); 
 	}
 
 	public void getProductData(String[] productIdList) throws NPayException

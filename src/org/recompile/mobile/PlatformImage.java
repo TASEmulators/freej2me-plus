@@ -112,7 +112,7 @@ public class PlatformImage
 		InputStream stream = null;
 		if(!Mobile.isDoJa)
 		{
-			Mobile.log(Mobile.LOG_DEBUG, PlatformImage.class.getPackage().getName() + "." + PlatformImage.class.getSimpleName() + ": " + "Image From Resource Name");
+			Mobile.log(Mobile.LOG_DEBUG, PlatformImage.class.getName() + ": " + "Image From Resource Name");
 			stream = Mobile.getPlatform().loader.getMIDletResourceAsStream(name);
 		}
 		else // DoJa often tries to load images from scratchpad when calling its image creation methods
@@ -122,11 +122,11 @@ public class PlatformImage
 
 				try
 				{
-					Mobile.log(Mobile.LOG_DEBUG, PlatformImage.class.getPackage().getName() + "." + PlatformImage.class.getSimpleName() + ": " + "DoJa Image From Scratchpad");
+					Mobile.log(Mobile.LOG_DEBUG, PlatformImage.class.getName() + ": " + "DoJa Image From Scratchpad");
 					ScratchPadConnection spConn = (ScratchPadConnection) Connector.open(name);
 					stream = ((ScratchPadConnection)spConn).openInputStream();
 				}
-				catch(Exception e) { Mobile.log(Mobile.LOG_DEBUG, PlatformImage.class.getPackage().getName() + "." + PlatformImage.class.getSimpleName() + ": " + "Failed to load DoJa Image From Scratchpad:" + e.getMessage()); }
+				catch(Exception e) { Mobile.log(Mobile.LOG_DEBUG, PlatformImage.class.getName() + ": " + "Failed to load DoJa Image From Scratchpad:" + e.getMessage()); }
 			}
 			else { stream = Mobile.getPlatform().loader.getMIDletResourceAsStream(name); }
 		}
@@ -163,7 +163,7 @@ public class PlatformImage
 	public PlatformImage(InputStream stream) throws IOException
 	{
 		// Create Image from InputStream
-		Mobile.log(Mobile.LOG_DEBUG, PlatformImage.class.getPackage().getName() + "." + PlatformImage.class.getSimpleName() + ": " + "Image From Stream");
+		Mobile.log(Mobile.LOG_DEBUG, PlatformImage.class.getName() + ": " + "Image From Stream");
 		BufferedImage image;
 
 		final byte[] rawData;
@@ -413,7 +413,7 @@ public class PlatformImage
 			ImageIO.write(image, "png", dumpFile);
 			System.out.println("Image saved successfully: " + dumpPath);
 		}
-		catch (IOException e) { Mobile.log(Mobile.LOG_ERROR, PlatformImage.class.getPackage().getName() + "." + PlatformImage.class.getSimpleName() + ": " + "Failed to save image file: " + e.getMessage()); }
+		catch (IOException e) { Mobile.log(Mobile.LOG_ERROR, PlatformImage.class.getName() + ": " + "Failed to save image file: " + e.getMessage()); }
 	}
 
 	private static String generateMD5Hash(BufferedImage image)
@@ -434,7 +434,7 @@ public class PlatformImage
 		}
 		catch (Exception e)
 		{
-			Mobile.log(Mobile.LOG_ERROR, PlatformImage.class.getPackage().getName() + "." + PlatformImage.class.getSimpleName() + ": " + "Could not generate MD5 Hash for data: " + e.getMessage());
+			Mobile.log(Mobile.LOG_ERROR, PlatformImage.class.getName() + ": " + "Could not generate MD5 Hash for data: " + e.getMessage());
 			return null;
 		}
 	}

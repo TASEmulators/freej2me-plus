@@ -22,41 +22,41 @@ public class System
 {
 	public static String getSystemState(String s)
 	{ 
-		Mobile.log(Mobile.LOG_WARNING, System.class.getPackage().getName() + "." + System.class.getSimpleName() + ": " + "getSystemStatenot implemented: " + s);
+		Mobile.log(Mobile.LOG_WARNING, System.class.getName() + ": " + "getSystemStatenot implemented: " + s);
 		return "";
 	}
 
 	public static void setExitURI(String s)
 	{ 
-		Mobile.log(Mobile.LOG_WARNING, System.class.getPackage().getName() + "." + System.class.getSimpleName() + ": " + "setExitURI not implemented: " + s);
+		Mobile.log(Mobile.LOG_WARNING, System.class.getName() + ": " + "setExitURI not implemented: " + s);
 		return;
 	}
 
 	public static void addSystemListener(SystemEventListener listener)
 	{ 
-		Mobile.log(Mobile.LOG_WARNING, System.class.getPackage().getName() + "." + System.class.getSimpleName() + ": " + "addSystemListener not implemented. ");
+		Mobile.log(Mobile.LOG_WARNING, System.class.getName() + ": " + "addSystemListener not implemented. ");
 	}
 
 	public static String[] getPropertiesList()
 	{
-		Mobile.log(Mobile.LOG_WARNING, System.class.getPackage().getName() + "." + System.class.getSimpleName() + ": " + "getPropertiesList not implemented. ");
+		Mobile.log(Mobile.LOG_WARNING, System.class.getName() + ": " + "getPropertiesList not implemented. ");
 		return null;
 	}
 
 	public static void setSystemSetting(String property, String value)
 	{ 
-		Mobile.log(Mobile.LOG_WARNING, System.class.getPackage().getName() + "." + System.class.getSimpleName() + ": " + "setSystemSetting not implemented: " + property + " " + value);
+		Mobile.log(Mobile.LOG_WARNING, System.class.getName() + ": " + "setSystemSetting not implemented: " + property + " " + value);
 	}
 
 	public static String getProtectedProperty(String property)
 	{ 
-		Mobile.log(Mobile.LOG_WARNING, System.class.getPackage().getName() + "." + System.class.getSimpleName() + ": " + "getProtectedProperty not implemented: " + property);
+		Mobile.log(Mobile.LOG_WARNING, System.class.getName() + ": " + "getProtectedProperty not implemented: " + property);
 		return "";
 	}
 
 	public static void promptMasterVolume()
 	{ 
-		Mobile.log(Mobile.LOG_WARNING, System.class.getPackage().getName() + "." + System.class.getSimpleName() + ": " + "promptMasterVolume not implemented. ");
+		Mobile.log(Mobile.LOG_WARNING, System.class.getName() + ": " + "promptMasterVolume not implemented. ");
 	}
 
 	public static void getTactileFeedback()

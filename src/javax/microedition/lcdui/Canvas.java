@@ -91,7 +91,7 @@ public abstract class Canvas extends Displayable
 
 	protected Canvas()
 	{
-		Mobile.log(Mobile.LOG_INFO, Canvas.class.getPackage().getName() + "." + Canvas.class.getSimpleName() + ": " + "Create Canvas:"+width+", "+height);
+		Mobile.log(Mobile.LOG_INFO, Canvas.class.getName() + ": " + "Create Canvas:"+width+", "+height);
 
 		barHeight = Font.getDefaultFont().getHeight();
 	}
@@ -99,7 +99,7 @@ public abstract class Canvas extends Displayable
 	// Constructor called by GameCanvas
 	protected Canvas(boolean suppressKeys)
 	{
-		Mobile.log(Mobile.LOG_INFO, Canvas.class.getPackage().getName() + "." + Canvas.class.getSimpleName() + ": " + "Create Canvas:"+width+", "+height+" suppressKeys:"+suppressKeys);
+		Mobile.log(Mobile.LOG_INFO, Canvas.class.getName() + ": " + "Create Canvas:"+width+", "+height+" suppressKeys:"+suppressKeys);
 
 		barHeight = Font.getDefaultFont().getHeight();
 
@@ -320,13 +320,13 @@ public abstract class Canvas extends Displayable
 		}
 		catch(NullPointerException npe)
 		{
-			Mobile.log(Mobile.LOG_ERROR, Canvas.class.getPackage().getName() + "." + Canvas.class.getSimpleName() + ": " + "Null Pointer Exception in draw event: " + npe.getMessage());
+			Mobile.log(Mobile.LOG_ERROR, Canvas.class.getName() + ": " + "Null Pointer Exception in draw event: " + npe.getMessage());
 			npe.printStackTrace();
 			//throw new NullPointerException("Null Pointer Exception in draw event");
 		}
 		catch (Exception e)
 		{
-			Mobile.log(Mobile.LOG_ERROR, Canvas.class.getPackage().getName() + "." + Canvas.class.getSimpleName() + ": " + "Serious Exception hit in repaint(): " + e.getMessage());
+			Mobile.log(Mobile.LOG_ERROR, Canvas.class.getName() + ": " + "Serious Exception hit in repaint(): " + e.getMessage());
 			e.printStackTrace();
 		}
 		finally

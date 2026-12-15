@@ -127,7 +127,7 @@ public class LayerManager
 
 	public void removeLayer(com.siemens.mp.misc.NativeMem NativeMemoryTable, Layer l)
 	{ 
-		Mobile.log(Mobile.LOG_WARNING, LayerManager.class.getPackage().getName() + "." + LayerManager.class.getSimpleName() + ": " + "Siemens: color_game.LayerManager: removeLayer()"); 
+		Mobile.log(Mobile.LOG_WARNING, LayerManager.class.getName() + ": " + "Siemens: color_game.LayerManager: removeLayer()"); 
 		this.remove(l);
 	}
 }

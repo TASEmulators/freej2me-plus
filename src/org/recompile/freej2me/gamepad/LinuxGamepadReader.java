@@ -86,7 +86,7 @@ public class LinuxGamepadReader extends GamepadReader
 		File joystickFile = new File(devicePath);
 		if (!joystickFile.exists())
 		{
-			Mobile.log(Mobile.LOG_ERROR, GamepadReader.class.getPackage().getName() + "." + GamepadReader.class.getSimpleName() + ": " + "[Gamepad] Device not found: " + devicePath);
+			Mobile.log(Mobile.LOG_ERROR, GamepadReader.class.getName() + ": " + "[Gamepad] Device not found: " + devicePath);
 			return;
 		}
 
@@ -98,15 +98,15 @@ public class LinuxGamepadReader extends GamepadReader
 			channel = ((FileInputStream)in).getChannel();
 			ByteBuffer buffer = ByteBuffer.allocate(8);
 			buffer.order(ByteOrder.LITTLE_ENDIAN);
-			Mobile.log(Mobile.LOG_INFO, GamepadReader.class.getPackage().getName() + "." + GamepadReader.class.getSimpleName() + ": " + "[Gamepad] Connected: " + deviceName + " (" + devicePath + ")");
+			Mobile.log(Mobile.LOG_INFO, GamepadReader.class.getName() + ": " + "[Gamepad] Connected: " + deviceName + " (" + devicePath + ")");
 
 			while (running)
 			{
 				if(handleInput(channel, buffer) == -1) { break; }
 			}
 		}
-		catch (ClosedByInterruptException ce) { Mobile.log(Mobile.LOG_INFO, GamepadReader.class.getPackage().getName() + "." + GamepadReader.class.getSimpleName() + ": " + "[Gamepad] Input stream closed for refresh."); }
-		catch (Exception e) { Mobile.log(Mobile.LOG_ERROR, GamepadReader.class.getPackage().getName() + "." + GamepadReader.class.getSimpleName() + ": " + "[Gamepad] Input stream disconnected: " + e.getMessage()); }
+		catch (ClosedByInterruptException ce) { Mobile.log(Mobile.LOG_INFO, GamepadReader.class.getName() + ": " + "[Gamepad] Input stream closed for refresh."); }
+		catch (Exception e) { Mobile.log(Mobile.LOG_ERROR, GamepadReader.class.getName() + ": " + "[Gamepad] Input stream disconnected: " + e.getMessage()); }
 		finally
 		{
 			if (channel != null)
@@ -121,7 +121,7 @@ public class LinuxGamepadReader extends GamepadReader
 				in = null;
 			}
 			stop();
-			Mobile.log(Mobile.LOG_INFO, GamepadReader.class.getPackage().getName() + "." + GamepadReader.class.getSimpleName() + ": " + "[Gamepad] Input reader stopped for " + devicePath);
+			Mobile.log(Mobile.LOG_INFO, GamepadReader.class.getName() + ": " + "[Gamepad] Input reader stopped for " + devicePath);
 		}
 	}
 }

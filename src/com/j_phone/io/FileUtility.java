@@ -38,13 +38,13 @@ public final class FileUtility
 
 	public void play(String paramString) throws IOException 
     {
-		Mobile.log(Mobile.LOG_WARNING, FileUtility.class.getPackage().getName() + "." + FileUtility.class.getSimpleName() + ": " +"(Not implemented) FileUtility.play " + paramString);
+		Mobile.log(Mobile.LOG_WARNING, FileUtility.class.getName() + ": " +"(Not implemented) FileUtility.play " + paramString);
 		play(Mobile.getMIDletResourceAsByteArray(paramString), 1);
 	}
 
 	public void play(byte[] paramArrayOfByte, int paramInt) throws IOException 
     {
-		Mobile.log(Mobile.LOG_WARNING, FileUtility.class.getPackage().getName() + "." + FileUtility.class.getSimpleName() + ": " +"(Not implemented) FileUtility.play bytes " + paramInt);
+		Mobile.log(Mobile.LOG_WARNING, FileUtility.class.getName() + ": " +"(Not implemented) FileUtility.play bytes " + paramInt);
 	}
 
     public MediaPlayer getMediaPlayer(String paramString) throws IOException 
@@ -66,13 +66,13 @@ public final class FileUtility
 
 	public int getFreeSpace(String paramString) throws IOException 
     {
-		Mobile.log(Mobile.LOG_WARNING, FileUtility.class.getPackage().getName() + "." + FileUtility.class.getSimpleName() + ": " +"(Not implemented) FileUtility.getFreeSpace " + paramString);
+		Mobile.log(Mobile.LOG_WARNING, FileUtility.class.getName() + ": " +"(Not implemented) FileUtility.getFreeSpace " + paramString);
 		return 0;
 	}
 
 	public int precheckStorable(String paramString, int paramInt) 
     {
-		Mobile.log(Mobile.LOG_WARNING, FileUtility.class.getPackage().getName() + "." + FileUtility.class.getSimpleName() + ": " +"(Not implemented) FileUtility.precheckStorable " + paramString + " " + paramInt);
+		Mobile.log(Mobile.LOG_WARNING, FileUtility.class.getName() + ": " +"(Not implemented) FileUtility.precheckStorable " + paramString + " " + paramInt);
 		return 0;
 	}
 }

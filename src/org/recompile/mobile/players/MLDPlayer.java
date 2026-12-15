@@ -93,7 +93,7 @@ public class MLDPlayer extends SMAFPlayer
 				MLDDecoder.MLDSequenceMarker.LoopMarker loopMarker = MLDDecoder.MLDSequenceMarker.parseLoopMarker(marker);
 				if(loopMarker == null)
 				{
-					Mobile.log(Mobile.LOG_WARNING, MLDPlayer.class.getPackage().getName() + "." + MLDPlayer.class.getSimpleName() + ": " + "Invalid embedded MLD loop marker: " + marker);
+					Mobile.log(Mobile.LOG_WARNING, MLDPlayer.class.getName() + ": " + "Invalid embedded MLD loop marker: " + marker);
 					continue;
 				}
 				return loopMarker;

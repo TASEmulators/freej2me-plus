@@ -29,7 +29,7 @@ public abstract class MIDlet
 
 	protected MIDlet()
 	{
-		Mobile.log(Mobile.LOG_INFO, MIDlet.class.getPackage().getName() + "." + MIDlet.class.getSimpleName() + ": " + "Create MIDlet");
+		Mobile.log(Mobile.LOG_INFO, MIDlet.class.getName() + ": " + "Create MIDlet");
 		Mobile.setDisplay(new Display());
 		Mobile.midlet = this;
 	}
@@ -37,7 +37,7 @@ public abstract class MIDlet
 	public final int checkPermission(String permission)
 	{
 		// 0 - denied; 1 - allowed; -1 unknown
-		Mobile.log(Mobile.LOG_INFO, MIDlet.class.getPackage().getName() + "." + MIDlet.class.getSimpleName() + ": " + "checkPermission: "+permission);
+		Mobile.log(Mobile.LOG_INFO, MIDlet.class.getName() + ": " + "checkPermission: "+permission);
 		return -1;
 	}
 
@@ -45,7 +45,7 @@ public abstract class MIDlet
 
 	public String getAppProperty(String key)
 	{
-		Mobile.log(Mobile.LOG_INFO, MIDlet.class.getPackage().getName() + "." + MIDlet.class.getSimpleName() + ": " + "getAppProperty: "+ key);
+		Mobile.log(Mobile.LOG_INFO, MIDlet.class.getName() + ": " + "getAppProperty: "+ key);
 		return properties.get(key);
 	}
 
@@ -56,10 +56,10 @@ public abstract class MIDlet
 
 	public final void notifyDestroyed()
 	{
-		Mobile.log(Mobile.LOG_INFO, MIDlet.class.getPackage().getName() + "." + MIDlet.class.getSimpleName() + ": " + "MIDlet sent Destroyed Notification");
+		Mobile.log(Mobile.LOG_INFO, MIDlet.class.getName() + ": " + "MIDlet sent Destroyed Notification");
 		for (StackTraceElement element : Thread.currentThread().getStackTrace())
         {
-            Mobile.log(Mobile.LOG_DEBUG, MIDlet.class.getPackage().getName() + "." + MIDlet.class.getSimpleName() + ": " + element);
+            Mobile.log(Mobile.LOG_DEBUG, MIDlet.class.getName() + ": " + element);
         }
 		Mobile.getPlatform().drawAppTerminated();
 
@@ -76,7 +76,7 @@ public abstract class MIDlet
 	public void callStartApp()
 	{
 		try { startApp();  }
-		catch(MIDletStateChangeException e) { Mobile.log(Mobile.LOG_WARNING, MIDlet.class.getPackage().getName() + "." + MIDlet.class.getSimpleName() + ": " + "Failed to resume MIDlet"); }
+		catch(MIDletStateChangeException e) { Mobile.log(Mobile.LOG_WARNING, MIDlet.class.getName() + ": " + "Failed to resume MIDlet"); }
 	}
 
 	public final boolean platformRequest(String URL) { return false; }

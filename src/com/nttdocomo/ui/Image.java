@@ -48,7 +48,7 @@ public abstract class Image extends PlatformImage
 
 	public static Image createImage(Image source) 
 	{
-		Mobile.log(Mobile.LOG_DEBUG, Image.class.getPackage().getName() + "." + Image.class.getSimpleName() + ": " + "Create DoJa Image from Image ");
+		Mobile.log(Mobile.LOG_DEBUG, Image.class.getName() + ": " + "Create DoJa Image from Image ");
 		if (source == null) { throw new NullPointerException(); }
 
 		return new ImageImpl(source);
@@ -56,7 +56,7 @@ public abstract class Image extends PlatformImage
 
 	public static Image createImage(int width, int height) 
 	{
-		Mobile.log(Mobile.LOG_DEBUG, Image.class.getPackage().getName() + "." + Image.class.getSimpleName() + ": " + "Create DoJa Image w,h " + width + ", " + height);
+		Mobile.log(Mobile.LOG_DEBUG, Image.class.getName() + ": " + "Create DoJa Image w,h " + width + ", " + height);
 		if (width <= 0 || height <= 0) {throw new IllegalArgumentException();}
 		
 		return new ImageImpl(width, height);
@@ -64,7 +64,7 @@ public abstract class Image extends PlatformImage
 
 	public static Image createImage(int width, int height, int[] data, int off) 
 	{
-		Mobile.log(Mobile.LOG_DEBUG, Image.class.getPackage().getName() + "." + Image.class.getSimpleName() + ": " + "Create DoJa Image w,h,int[len],off " + width + ", " + height + ", " + data.length + ", " + off);
+		Mobile.log(Mobile.LOG_DEBUG, Image.class.getName() + ": " + "Create DoJa Image w,h,int[len],off " + width + ", " + height + ", " + data.length + ", " + off);
 		if (data == null) { throw new NullPointerException("data cannot be null"); }
 		if (width <= 0 || height <= 0) { throw new IllegalArgumentException("width and height must be greater than zero"); }
 		if (off < 0 || off + width * height > data.length) { throw new ArrayIndexOutOfBoundsException("Invalid offset or data length"); }
@@ -74,7 +74,7 @@ public abstract class Image extends PlatformImage
 
 	public static Image createImage(byte[] data, int offset, int length) 
 	{
-		Mobile.log(Mobile.LOG_DEBUG, Image.class.getPackage().getName() + "." + Image.class.getSimpleName() + ": " + "Create DoJa Image byte[len],off,len " + data.length + ", " + offset + ", " + length);
+		Mobile.log(Mobile.LOG_DEBUG, Image.class.getName() + ": " + "Create DoJa Image byte[len],off,len " + data.length + ", " + offset + ", " + length);
 		if (data == null) { throw new NullPointerException("data cannot be null"); }
 		if (offset < 0 || offset + length > data.length) { throw new ArrayIndexOutOfBoundsException("Invalid offset or data length"); }
 

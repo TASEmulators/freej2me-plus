@@ -198,7 +198,7 @@ public class TiledLayer extends Layer
 
 	private void createStaticSet(Image baseImage, int noOfFrames, int tileWidth, int tileHeight, boolean maintainIndices)
 	{
-		Mobile.log(Mobile.LOG_DEBUG, TiledLayer.class.getPackage().getName() + "." + TiledLayer.class.getSimpleName() + ": " + "Created StaticTileSet!");
+		Mobile.log(Mobile.LOG_DEBUG, TiledLayer.class.getName() + ": " + "Created StaticTileSet!");
 		this.tileWidth = tileWidth;
 		this.tileHeight = tileHeight;
 

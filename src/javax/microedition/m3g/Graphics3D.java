@@ -417,7 +417,7 @@ public class Graphics3D
 		 */
 		if (this.target == null)
 		{
-			Mobile.log(Mobile.LOG_WARNING, Graphics3D.class.getPackage().getName() + "." + Graphics3D.class.getSimpleName() + ": " + "clear() called without a render target, ignoring.");
+			Mobile.log(Mobile.LOG_WARNING, Graphics3D.class.getName() + ": " + "clear() called without a render target, ignoring.");
 			return;
 		}
 
@@ -557,7 +557,7 @@ public class Graphics3D
 		 */
 		if (this.target == null)
 		{
-			Mobile.log(Mobile.LOG_WARNING, Graphics3D.class.getPackage().getName() + "." + Graphics3D.class.getSimpleName() + ": " + "render(world) called without a render target, ignoring.");
+			Mobile.log(Mobile.LOG_WARNING, Graphics3D.class.getName() + ": " + "render(world) called without a render target, ignoring.");
 			return;
 		}
 
@@ -593,7 +593,7 @@ public class Graphics3D
 		 */
 		if (this.target == null || this.currCam == null)
 		{
-			Mobile.log(Mobile.LOG_WARNING, Graphics3D.class.getPackage().getName() + "." + Graphics3D.class.getSimpleName() + ": " + "render(node) called without a camera or render target, ignoring.");
+			Mobile.log(Mobile.LOG_WARNING, Graphics3D.class.getName() + ": " + "render(node) called without a camera or render target, ignoring.");
 			return;
 		}
 
@@ -664,7 +664,7 @@ public class Graphics3D
 		 */
 		if (this.target == null || this.currCam == null)
 		{
-			Mobile.log(Mobile.LOG_WARNING, Graphics3D.class.getPackage().getName() + "." + Graphics3D.class.getSimpleName() + ": " + "render(submesh) called without a camera or render target, ignoring.");
+			Mobile.log(Mobile.LOG_WARNING, Graphics3D.class.getName() + ": " + "render(submesh) called without a camera or render target, ignoring.");
 			return;
 		}
 
@@ -810,7 +810,7 @@ public class Graphics3D
 			}
 			catch (ArithmeticException ae)
 			{
-				Mobile.log(Mobile.LOG_WARNING, Graphics3D.class.getPackage().getName() + "." + Graphics3D.class.getSimpleName() + ": " + "Normal matrix not invertible. Using identity...");
+				Mobile.log(Mobile.LOG_WARNING, Graphics3D.class.getName() + ": " + "Normal matrix not invertible. Using identity...");
 				normalMatrix.setIdentity();
 			}
 

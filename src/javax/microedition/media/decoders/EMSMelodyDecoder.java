@@ -141,17 +141,17 @@ public final class EMSMelodyDecoder
             nextString.setLength(0);
         }
 
-        Mobile.log(Mobile.LOG_DEBUG, EMSMelodyDecoder.class.getPackage().getName() + "." + EMSMelodyDecoder.class.getSimpleName() + ": " + "----------------EMS Header----------------");
-        Mobile.log(Mobile.LOG_DEBUG, EMSMelodyDecoder.class.getPackage().getName() + "." + EMSMelodyDecoder.class.getSimpleName() + ":     " + headerStart);
-        Mobile.log(Mobile.LOG_DEBUG, EMSMelodyDecoder.class.getPackage().getName() + "." + EMSMelodyDecoder.class.getSimpleName() + ":     " + version);
-        Mobile.log(Mobile.LOG_DEBUG, EMSMelodyDecoder.class.getPackage().getName() + "." + EMSMelodyDecoder.class.getSimpleName() + ":     " + format);
+        Mobile.log(Mobile.LOG_DEBUG, EMSMelodyDecoder.class.getName() + ": " + "----------------EMS Header----------------");
+        Mobile.log(Mobile.LOG_DEBUG, EMSMelodyDecoder.class.getName() + ":     " + headerStart);
+        Mobile.log(Mobile.LOG_DEBUG, EMSMelodyDecoder.class.getName() + ":     " + version);
+        Mobile.log(Mobile.LOG_DEBUG, EMSMelodyDecoder.class.getName() + ":     " + format);
         
-        if(name != null)      { Mobile.log(Mobile.LOG_DEBUG, EMSMelodyDecoder.class.getPackage().getName() + "." + EMSMelodyDecoder.class.getSimpleName() + ":     " + name); }
-        if(composer != null)  { Mobile.log(Mobile.LOG_DEBUG, EMSMelodyDecoder.class.getPackage().getName() + "." + EMSMelodyDecoder.class.getSimpleName() + ":     " + composer); }
-        Mobile.log(Mobile.LOG_DEBUG, EMSMelodyDecoder.class.getPackage().getName() + "." + EMSMelodyDecoder.class.getSimpleName() + ":     BEAT:" + tempo);
-        Mobile.log(Mobile.LOG_DEBUG, EMSMelodyDecoder.class.getPackage().getName() + "." + EMSMelodyDecoder.class.getSimpleName() + ":     " + styleString[style]);
-        Mobile.log(Mobile.LOG_DEBUG, EMSMelodyDecoder.class.getPackage().getName() + "." + EMSMelodyDecoder.class.getSimpleName() + ":     VOLUME:" + ((volume - 7) / 8));
-        if(copyright != null) { Mobile.log(Mobile.LOG_DEBUG, EMSMelodyDecoder.class.getPackage().getName() + "." + EMSMelodyDecoder.class.getSimpleName() + ":     " + copyright); }
+        if(name != null)      { Mobile.log(Mobile.LOG_DEBUG, EMSMelodyDecoder.class.getName() + ":     " + name); }
+        if(composer != null)  { Mobile.log(Mobile.LOG_DEBUG, EMSMelodyDecoder.class.getName() + ":     " + composer); }
+        Mobile.log(Mobile.LOG_DEBUG, EMSMelodyDecoder.class.getName() + ":     BEAT:" + tempo);
+        Mobile.log(Mobile.LOG_DEBUG, EMSMelodyDecoder.class.getName() + ":     " + styleString[style]);
+        Mobile.log(Mobile.LOG_DEBUG, EMSMelodyDecoder.class.getName() + ":     VOLUME:" + ((volume - 7) / 8));
+        if(copyright != null) { Mobile.log(Mobile.LOG_DEBUG, EMSMelodyDecoder.class.getName() + ":     " + copyright); }
         
         return decodeMelodyData(headerStart.equalsIgnoreCase("BEGIN:EMELODY"));
     }
@@ -164,7 +164,7 @@ public final class EMSMelodyDecoder
             track = sequence.createTrack();
             StringBuilder nextString = new StringBuilder();
 
-            Mobile.log(Mobile.LOG_DEBUG, EMSMelodyDecoder.class.getPackage().getName() + "." + EMSMelodyDecoder.class.getSimpleName() + ": " + "-----------------EMS Decoding-----------------");
+            Mobile.log(Mobile.LOG_DEBUG, EMSMelodyDecoder.class.getName() + ": " + "-----------------EMS Decoding-----------------");
 
             // Set up tempo, volume and instrument beforehand
             int microsecondsPerQuarterNote = 60000000 / tempo;
@@ -211,7 +211,7 @@ public final class EMSMelodyDecoder
             String melodyEndString = nextString.toString().replaceAll("[\\r\\n ]", "");
 
             // This should always match END:MELODY
-            Mobile.log(Mobile.LOG_DEBUG, EMSMelodyDecoder.class.getPackage().getName() + "." + EMSMelodyDecoder.class.getSimpleName() + ": " + "REACHED " + melodyEndString);
+            Mobile.log(Mobile.LOG_DEBUG, EMSMelodyDecoder.class.getName() + ": " + "REACHED " + melodyEndString);
 
             // Everything's finished, send the converted stream to the player
             ByteArrayOutputStream output = new ByteArrayOutputStream();
@@ -219,7 +219,7 @@ public final class EMSMelodyDecoder
 
             return new ByteArrayInputStream(output.toByteArray());
         }
-        catch (Exception e) { Mobile.log(Mobile.LOG_ERROR, EMSMelodyDecoder.class.getPackage().getName() + "." + EMSMelodyDecoder.class.getSimpleName() + ": " + "Failed to decode EMS Melody:" + e.getMessage()); e.printStackTrace(); }
+        catch (Exception e) { Mobile.log(Mobile.LOG_ERROR, EMSMelodyDecoder.class.getName() + ": " + "Failed to decode EMS Melody:" + e.getMessage()); e.printStackTrace(); }
         return null;
     }
 
@@ -239,7 +239,7 @@ public final class EMSMelodyDecoder
                 // Higher octave modifier
                 if(currentChar == '+') 
                 { 
-                    Mobile.log(Mobile.LOG_DEBUG, EMSMelodyDecoder.class.getPackage().getName() + "." + EMSMelodyDecoder.class.getSimpleName() + ": " + "Highre octave modifier parsed");
+                    Mobile.log(Mobile.LOG_DEBUG, EMSMelodyDecoder.class.getName() + ": " + "Highre octave modifier parsed");
                     octave += 1; 
                     continue; 
                 }
@@ -247,7 +247,7 @@ public final class EMSMelodyDecoder
                 // Sharp note -> Increase next Midi note value by 1
                 if(currentChar == '#') 
                 { 
-                    Mobile.log(Mobile.LOG_DEBUG, EMSMelodyDecoder.class.getPackage().getName() + "." + EMSMelodyDecoder.class.getSimpleName() + ": " + "Sharp note modifier parsed");
+                    Mobile.log(Mobile.LOG_DEBUG, EMSMelodyDecoder.class.getName() + ": " + "Sharp note modifier parsed");
                     noteModifier = 1; 
                     continue; 
                 }
@@ -285,7 +285,7 @@ public final class EMSMelodyDecoder
                             restDuration = noteDuration;
                     }
                     
-                    Mobile.log(Mobile.LOG_DEBUG, EMSMelodyDecoder.class.getPackage().getName() + "." + EMSMelodyDecoder.class.getSimpleName() + ": " + "Adding note:" + (noteModifier > 0 ? "#" : (noteModifier < 0 ? "&" : "")) + currentChar + octave + " with duration " + noteDuration + " and velocity " + volume + " from time " + curTick + " to " + (curTick+noteDuration));
+                    Mobile.log(Mobile.LOG_DEBUG, EMSMelodyDecoder.class.getName() + ": " + "Adding note:" + (noteModifier > 0 ? "#" : (noteModifier < 0 ? "&" : "")) + currentChar + octave + " with duration " + noteDuration + " and velocity " + volume + " from time " + curTick + " to " + (curTick+noteDuration));
                     noteValue += noteModifier;
 
                     ShortMessage noteOn = new ShortMessage();
@@ -318,13 +318,13 @@ public final class EMSMelodyDecoder
                 if (i + 1 < melodyString.length() && melodyString.charAt(i + 1) == '+') // V+ increases volume by a step
                 {
                     volume = Math.min(volume + 8, 127);
-                    Mobile.log(Mobile.LOG_DEBUG, EMSMelodyDecoder.class.getPackage().getName() + "." + EMSMelodyDecoder.class.getSimpleName() + ": " + "Volume changed to:" + volume);
+                    Mobile.log(Mobile.LOG_DEBUG, EMSMelodyDecoder.class.getName() + ": " + "Volume changed to:" + volume);
                     i++;
                 } 
                 else if (i + 1 < melodyString.length() && melodyString.charAt(i + 1) == '-') 
                 {
                     volume = Math.max(volume - 8, 0);
-                    Mobile.log(Mobile.LOG_DEBUG, EMSMelodyDecoder.class.getPackage().getName() + "." + EMSMelodyDecoder.class.getSimpleName() + ": " + "Volume changed to:" + volume);
+                    Mobile.log(Mobile.LOG_DEBUG, EMSMelodyDecoder.class.getName() + ": " + "Volume changed to:" + volume);
                     i++;
                 }
                 continue;
@@ -362,7 +362,7 @@ public final class EMSMelodyDecoder
                     }
                 }
 
-                Mobile.log(Mobile.LOG_DEBUG, EMSMelodyDecoder.class.getPackage().getName() + "." + EMSMelodyDecoder.class.getSimpleName() + ": " + "Adding rest event from time " + curTick + " to " + (curTick+noteDuration));
+                Mobile.log(Mobile.LOG_DEBUG, EMSMelodyDecoder.class.getName() + ": " + "Adding rest event from time " + curTick + " to " + (curTick+noteDuration));
 
                 ShortMessage noteOn = new ShortMessage();
                 ShortMessage noteOff = new ShortMessage();
@@ -384,7 +384,7 @@ public final class EMSMelodyDecoder
             // Flat note -> Decrease next Midi note value by 1
             if(currentChar == '&') 
             { 
-                Mobile.log(Mobile.LOG_DEBUG, EMSMelodyDecoder.class.getPackage().getName() + "." + EMSMelodyDecoder.class.getSimpleName() + ": " + "Flat note modifier parsed");
+                Mobile.log(Mobile.LOG_DEBUG, EMSMelodyDecoder.class.getName() + ": " + "Flat note modifier parsed");
                 noteModifier = -1; 
                 continue; 
             }
@@ -392,7 +392,7 @@ public final class EMSMelodyDecoder
             // Sharp note -> Increase next Midi note value by 1
             if(currentChar == '#') 
             { 
-                Mobile.log(Mobile.LOG_DEBUG, EMSMelodyDecoder.class.getPackage().getName() + "." + EMSMelodyDecoder.class.getSimpleName() + ": " + "Sharp note modifier parsed");
+                Mobile.log(Mobile.LOG_DEBUG, EMSMelodyDecoder.class.getName() + ": " + "Sharp note modifier parsed");
                 noteModifier = +1; 
                 continue; 
             }
@@ -401,49 +401,49 @@ public final class EMSMelodyDecoder
             if (currentChar == '*') 
             {
                 octave = Character.getNumericValue(melodyString.charAt(++i));
-                Mobile.log(Mobile.LOG_DEBUG, EMSMelodyDecoder.class.getPackage().getName() + "." + EMSMelodyDecoder.class.getSimpleName() + ": " + "Octave changed to:" + octave);
+                Mobile.log(Mobile.LOG_DEBUG, EMSMelodyDecoder.class.getName() + ": " + "Octave changed to:" + octave);
                 continue;
             }
 
             // TODO: Handle those other events like vibration, led and backlight, for now, we just skip them
             if (melodyString.startsWith("ledon", i)) 
             {
-                Mobile.log(Mobile.LOG_WARNING, EMSMelodyDecoder.class.getPackage().getName() + "." + EMSMelodyDecoder.class.getSimpleName() + ": " + "LED On event not implemented");
+                Mobile.log(Mobile.LOG_WARNING, EMSMelodyDecoder.class.getName() + ": " + "LED On event not implemented");
                 ledPositions.put(curTick, Integer.MAX_VALUE);
                 i += 4;
                 continue;
             }
             if (melodyString.startsWith("ledoff", i)) 
             {
-                Mobile.log(Mobile.LOG_WARNING, EMSMelodyDecoder.class.getPackage().getName() + "." + EMSMelodyDecoder.class.getSimpleName() + ": " + "LED Off event not implemented");
+                Mobile.log(Mobile.LOG_WARNING, EMSMelodyDecoder.class.getName() + ": " + "LED Off event not implemented");
                 ledPositions.put(curTick, 0);
                 i += 5;
                 continue;
             }
             if (melodyString.startsWith("vibeon", i)) 
             {
-                Mobile.log(Mobile.LOG_WARNING, EMSMelodyDecoder.class.getPackage().getName() + "." + EMSMelodyDecoder.class.getSimpleName() + ": " + "Vibration On event not implemented");
+                Mobile.log(Mobile.LOG_WARNING, EMSMelodyDecoder.class.getName() + ": " + "Vibration On event not implemented");
                 vibePositions.put(curTick, Integer.MAX_VALUE);
                 i += 5;
                 continue;
             }
             if (melodyString.startsWith("vibeoff", i)) 
             {
-                Mobile.log(Mobile.LOG_WARNING, EMSMelodyDecoder.class.getPackage().getName() + "." + EMSMelodyDecoder.class.getSimpleName() + ": " + "Vibration Off event not implemented");
+                Mobile.log(Mobile.LOG_WARNING, EMSMelodyDecoder.class.getName() + ": " + "Vibration Off event not implemented");
                 vibePositions.put(curTick, 0);
                 i += 6;
                 continue;
             }
             if (melodyString.startsWith("backon", i)) 
             {
-                Mobile.log(Mobile.LOG_WARNING, EMSMelodyDecoder.class.getPackage().getName() + "." + EMSMelodyDecoder.class.getSimpleName() + ": " + "Backlight On event not implemented");
+                Mobile.log(Mobile.LOG_WARNING, EMSMelodyDecoder.class.getName() + ": " + "Backlight On event not implemented");
                 backlightPositions.put(curTick, Integer.MAX_VALUE);
                 i += 5;
                 continue;
             }
             if (melodyString.startsWith("backoff", i)) 
             {
-                Mobile.log(Mobile.LOG_WARNING, EMSMelodyDecoder.class.getPackage().getName() + "." + EMSMelodyDecoder.class.getSimpleName() + ": " + "Backlight Off event not implemented");
+                Mobile.log(Mobile.LOG_WARNING, EMSMelodyDecoder.class.getName() + ": " + "Backlight Off event not implemented");
                 backlightPositions.put(curTick, 0);
                 i += 6;
                 continue;
@@ -499,7 +499,7 @@ public final class EMSMelodyDecoder
                         restDuration = noteDuration;
                 }
                 
-                Mobile.log(Mobile.LOG_DEBUG, EMSMelodyDecoder.class.getPackage().getName() + "." + EMSMelodyDecoder.class.getSimpleName() + ": " + "Adding note:" + (noteModifier > 0 ? "#" : (noteModifier < 0 ? "&" : "")) + currentChar + octave + " with duration " + noteDuration + " and velocity " + volume + " from time " + curTick + " to " + (curTick+noteDuration));
+                Mobile.log(Mobile.LOG_DEBUG, EMSMelodyDecoder.class.getName() + ": " + "Adding note:" + (noteModifier > 0 ? "#" : (noteModifier < 0 ? "&" : "")) + currentChar + octave + " with duration " + noteDuration + " and velocity " + volume + " from time " + curTick + " to " + (curTick+noteDuration));
                 noteValue += noteModifier;
 
                 ShortMessage noteOn = new ShortMessage();
@@ -525,7 +525,7 @@ public final class EMSMelodyDecoder
             {   
                 int numRepeats = Character.getNumericValue(melodyString.charAt(++i));
                 int curTickIncrement = 0;
-                Mobile.log(Mobile.LOG_DEBUG, EMSMelodyDecoder.class.getPackage().getName() + "." + EMSMelodyDecoder.class.getSimpleName() + ": " + (numRepeats == 0 ? "Infinite (unsupported, capped to 255)" : numRepeats-1) + " block repeats requested!");
+                Mobile.log(Mobile.LOG_DEBUG, EMSMelodyDecoder.class.getName() + ": " + (numRepeats == 0 ? "Infinite (unsupported, capped to 255)" : numRepeats-1) + " block repeats requested!");
                 
                 if(numRepeats == 0) { numRepeats = 255; } // 0 means infinite looping of a block, but that's not feasible in MIDI i think
                 for(int rep = 1; rep < numRepeats; rep++) 
@@ -543,7 +543,7 @@ public final class EMSMelodyDecoder
             }
 
             // If nothing above matched the current character, skip it
-            Mobile.log(Mobile.LOG_WARNING, EMSMelodyDecoder.class.getPackage().getName() + "." + EMSMelodyDecoder.class.getSimpleName() + ": " + "Unknown char:" + currentChar);
+            Mobile.log(Mobile.LOG_WARNING, EMSMelodyDecoder.class.getName() + ": " + "Unknown char:" + currentChar);
         }
     }
 

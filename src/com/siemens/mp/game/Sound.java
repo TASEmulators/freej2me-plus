@@ -27,7 +27,7 @@ public class Sound
 	public static void playTone(int frequency, int time) 
 	{ 
 		try { Manager.playTone(convertFreqToNote(frequency) , time, 100); }
-		catch (Exception e) { Mobile.log(Mobile.LOG_ERROR, Sound.class.getPackage().getName() + "." + Sound.class.getSimpleName() + ": " + "Failed to play tone."); }
+		catch (Exception e) { Mobile.log(Mobile.LOG_ERROR, Sound.class.getName() + ": " + "Failed to play tone."); }
 	}
 
 	private static int convertFreqToNote(int frequency) { return (int) (Math.round(Math.log((double) frequency / 8.176) * SEMITONE_CONST)); }

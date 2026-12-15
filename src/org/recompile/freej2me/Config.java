@@ -129,8 +129,7 @@ public class Config
 		}
 		catch (Exception e)
 		{
-			Mobile.log(Mobile.LOG_ERROR, Config.class.getPackage().getName() +
-				"." + Config.class.getSimpleName() + ": " +
+			Mobile.log(Mobile.LOG_ERROR, Config.class.getName() + ": " +
 				"Problem Creating Config Path (" + configPath + ") :" + e.getMessage());
 		}
 
@@ -204,7 +203,7 @@ public class Config
 		}
 		catch (Exception e)
 		{
-			Mobile.log(Mobile.LOG_ERROR, Config.class.getPackage().getName() + "." + Config.class.getSimpleName() + ": " + "Problem Opening Config (" + configFile + ") :" + e.getMessage());
+			Mobile.log(Mobile.LOG_ERROR, Config.class.getName() + ": " + "Problem Opening Config (" + configFile + ") :" + e.getMessage());
 		}
 
 		readConfig(cFile, settings);
@@ -330,8 +329,7 @@ public class Config
 		}
 		catch (Exception e)
 		{
-			Mobile.log(Mobile.LOG_ERROR, Config.class.getPackage().getName() +
-				"." + Config.class.getSimpleName() + ": " +
+			Mobile.log(Mobile.LOG_ERROR, Config.class.getName() + ": " +
 				"Problem Reading Config (" + configFile + ") : " + e.getMessage());
 		}
 		finally
@@ -365,8 +363,7 @@ public class Config
 		}
 		catch (Exception e)
 		{
-			Mobile.log(Mobile.LOG_ERROR, Config.class.getPackage().getName() +
-				"." + Config.class.getSimpleName() + ": " + "Problem saving (" +
+			Mobile.log(Mobile.LOG_ERROR, Config.class.getName() + ": " + "Problem saving (" +
 				file.getPath() + ") config: " + e.getMessage());
 		}
 		finally
@@ -392,8 +389,7 @@ public class Config
 	// Per-app settings
 	public void updateSetting(String key, String value)
 	{
-		Mobile.log(Mobile.LOG_DEBUG, Config.class.getPackage().getName() + "." +
-			Config.class.getSimpleName() + ": " + "Config: "+ key + " : " + value);
+		Mobile.log(Mobile.LOG_DEBUG, Config.class.getName() + ": " + "Config: "+ key + " : " + value);
 
 		settings.put(key, value);
 		saveConfig();
@@ -403,8 +399,7 @@ public class Config
 	// System settings
 	public void updateSysSetting(String key, String value)
 	{
-		Mobile.log(Mobile.LOG_DEBUG, Config.class.getPackage().getName() + "." +
-			Config.class.getSimpleName() + ": " + "SysConfig: "+ key + " : " + value);
+		Mobile.log(Mobile.LOG_DEBUG, Config.class.getName() + ": " + "SysConfig: "+ key + " : " + value);
 
 		sysSettings.put(key, value);
 		saveSystemConfig();
@@ -413,8 +408,7 @@ public class Config
 
 	public void updateAWTInputs()
 	{
-		Mobile.log(Mobile.LOG_DEBUG, Config.class.getPackage().getName() + "." +
-			Config.class.getSimpleName() + ": " + "Updating inputs on System file");
+		Mobile.log(Mobile.LOG_DEBUG, Config.class.getName() + ": " + "Updating inputs on System file");
 
 		for (int i = 0; i < KEY_NAMES.length; i++)
 		{
@@ -447,7 +441,7 @@ public class Config
 		// Have we failed to create the path, AND migrate a legacy one? That's a problem...
 		if (!newDir.exists() && !newDir.mkdirs())
 		{
-			Mobile.log(Mobile.LOG_ERROR, Config.class.getPackage().getName() + "." + Config.class.getSimpleName() +
+			Mobile.log(Mobile.LOG_ERROR, Config.class.getPackage().getName() + 
 				": Problem Creating Config Path: " + newDir.getAbsolutePath());
 		}
 

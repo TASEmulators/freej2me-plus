@@ -123,7 +123,7 @@ public class PhoneSystem
     {
         if (!isValidAttribute(attr, value)) { throw new IllegalArgumentException("Invalid attribute or value."); }
 
-        Mobile.log(Mobile.LOG_DEBUG, PhoneSystem.class.getPackage().getName() + "." + PhoneSystem.class.getSimpleName() + ": " + "I-Appli set attr " + attr + " value to:" + value);
+        Mobile.log(Mobile.LOG_DEBUG, PhoneSystem.class.getName() + ": " + "I-Appli set attr " + attr + " value to:" + value);
 
         if(attr != DEV_VENDOR && attr != DEV_VENDOR2) { attributes[attr] = value; }
     }
@@ -257,6 +257,6 @@ class DoJaSoundPlayer implements Runnable
                     break;
             }
         }
-        catch (Exception e) { Mobile.log(Mobile.LOG_DEBUG, PhoneSystem.class.getPackage().getName() + "." + PhoneSystem.class.getSimpleName() + ": " + "Failed to play sound " + e.getMessage()); }
+        catch (Exception e) { Mobile.log(Mobile.LOG_DEBUG, PhoneSystem.class.getName() + ": " + "Failed to play sound " + e.getMessage()); }
     }
 }

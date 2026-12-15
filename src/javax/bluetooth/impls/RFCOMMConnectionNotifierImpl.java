@@ -93,7 +93,7 @@ public class RFCOMMConnectionNotifierImpl implements StreamConnectionNotifier
 		}
 		this.serverSocket = sock;
 
-		Mobile.log(Mobile.LOG_INFO, L2CAPConnectionNotifierImpl.class.getPackage().getName() + "." + L2CAPConnectionNotifierImpl.class.getSimpleName() + ": " + "Notifier on channel " + channel + " UUID " + uuid + " (TCP port " + serverSocket.getLocalPort() + ")");
+		Mobile.log(Mobile.LOG_INFO, L2CAPConnectionNotifierImpl.class.getName() + ": " + "Notifier on channel " + channel + " UUID " + uuid + " (TCP port " + serverSocket.getLocalPort() + ")");
 	}
 
 	public StreamConnection acceptAndOpen() throws IOException

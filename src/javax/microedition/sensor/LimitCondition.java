@@ -25,7 +25,7 @@ public final class LimitCondition implements Condition
 
     LimitCondition(double limit, String operator) 
     {
-        Mobile.log(Mobile.LOG_WARNING, LimitCondition.class.getPackage().getName() + "." + LimitCondition.class.getSimpleName() + ": " + "Created new LimitCondition.");
+        Mobile.log(Mobile.LOG_WARNING, LimitCondition.class.getName() + ": " + "Created new LimitCondition.");
         this.limit = limit;
         this.operator = operator;
     }

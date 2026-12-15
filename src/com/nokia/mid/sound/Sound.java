@@ -118,7 +118,7 @@ public class Sound
 					player.prefetch();
 					if(!players.contains(this)) { players.add(this); }
 				}
-				catch (MidiUnavailableException e) { Mobile.log(Mobile.LOG_ERROR, Sound.class.getPackage().getName() + "." + Sound.class.getSimpleName() + ": " + " couldn't create Tone player:" + e.getMessage()); }
+				catch (MidiUnavailableException e) { Mobile.log(Mobile.LOG_ERROR, Sound.class.getName() + ": " + " couldn't create Tone player:" + e.getMessage()); }
 			}
 			else if (type == FORMAT_WAV)
 			{
@@ -128,12 +128,12 @@ public class Sound
 				else if(data[0] == 'R' && data[1] == 'I' && data[2] == 'F' && data[3] == 'F') { format = "audio/wav"; }
 				else // One of the versions of PAC-MAN for Nokia S40v1 actually does this, seems like it's always OTT in those cases
 				{
-					Mobile.log(Mobile.LOG_WARNING, Sound.class.getPackage().getName() + "." + Sound.class.getSimpleName() + ": " + " couldn't find what format this is. Passing as FORMAT_TONE.");
+					Mobile.log(Mobile.LOG_WARNING, Sound.class.getName() + ": " + " couldn't find what format this is. Passing as FORMAT_TONE.");
 					try
 					{
 						data = NokiaOTTDecoder.convertToMidi(data);
 					}
-					catch(MidiUnavailableException e) { Mobile.log(Mobile.LOG_ERROR, Sound.class.getPackage().getName() + "." + Sound.class.getSimpleName() + ": " + " Failed to convert unknown data to MIDI. Maybe isn't OTT:" + e.getMessage()); }
+					catch(MidiUnavailableException e) { Mobile.log(Mobile.LOG_ERROR, Sound.class.getName() + ": " + " Failed to convert unknown data to MIDI. Maybe isn't OTT:" + e.getMessage()); }
 					format = "audio/x-tone-seq";
 				}
 
@@ -151,14 +151,14 @@ public class Sound
 	{
 		if(duration <= 0 || convertFreqToNote(freq) > 127 || convertFreqToNote(freq) < 0) { throw new IllegalArgumentException("Cannot init tone with invalid parameters"); }
 
-		Mobile.log(Mobile.LOG_DEBUG, Sound.class.getPackage().getName() + "." + Sound.class.getSimpleName() + ": " + "Nokia Sound: Single Note:" + freq + " for:" + duration);
+		Mobile.log(Mobile.LOG_DEBUG, Sound.class.getName() + ": " + "Nokia Sound: Single Note:" + freq + " for:" + duration);
 
 		try
 		{
 			release();
 			Manager.playTone(convertFreqToNote(freq), (int) duration, TONE_MAX_VOLUME);
 		}
-		catch (Exception e) { Mobile.log(Mobile.LOG_ERROR, Sound.class.getPackage().getName() + "." + Sound.class.getSimpleName() + ": " + "Nokia Sound: Could not play tone:" + e.getMessage()); }
+		catch (Exception e) { Mobile.log(Mobile.LOG_ERROR, Sound.class.getName() + ": " + "Nokia Sound: Could not play tone:" + e.getMessage()); }
 	}
 
 	public void play(int loop)

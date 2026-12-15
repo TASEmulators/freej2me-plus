@@ -182,7 +182,7 @@ public class NetplayDialog extends JDialog
 		try { LocalDevice.getLocalDevice(); }
 		catch (Exception e)
 		{
-			Mobile.log(Mobile.LOG_ERROR, NetplayDialog.class.getPackage().getName() + "." + NetplayDialog.class.getSimpleName() + ": " + "[Netplay] Failed to start Bluetooth transport: " + e.getMessage());
+			Mobile.log(Mobile.LOG_ERROR, NetplayDialog.class.getName() + ": " + "[Netplay] Failed to start Bluetooth transport: " + e.getMessage());
 		}
 		updatelocalInfoLabel();
 		repopulatePeerList();

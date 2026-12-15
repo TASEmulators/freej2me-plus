@@ -1363,7 +1363,7 @@ public class Mobile
 				// TODO: Support other encodings
 			}
 		}
-		catch(Exception e) { log(Mobile.LOG_INFO, Mobile.class.getPackage().getName() + "." + Mobile.class.getSimpleName() + ": " + "Failed to restart FreeJ2ME: " + e.getMessage()); e.printStackTrace(); }
+		catch(Exception e) { log(Mobile.LOG_INFO, Mobile.class.getName() + ": " + "Failed to restart FreeJ2ME: " + e.getMessage()); e.printStackTrace(); }
 	}
 
 	private static String getMainClassFromJar(String classPath)

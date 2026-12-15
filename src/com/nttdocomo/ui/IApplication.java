@@ -68,12 +68,12 @@ public abstract class IApplication
 	
 	protected IApplication()
 	{
-		Mobile.log(Mobile.LOG_INFO, IApplication.class.getPackage().getName() + "." + IApplication.class.getSimpleName() + ": " + "Create DoJa IApplication");
+		Mobile.log(Mobile.LOG_INFO, IApplication.class.getName() + ": " + "Create DoJa IApplication");
 		IApplication.instance = this;
 		if(properties.containsKey("SPsize")) { Mobile.scratchPadSizes = properties.get("SPsize").split(","); }
 		if(properties.containsKey("AppParam")) { appParam = properties.get("AppParam").split("\\s+"); }
 
-		Mobile.log(Mobile.LOG_INFO, IApplication.class.getPackage().getName() + "." + IApplication.class.getSimpleName() + ": " + "arguments:" + Arrays.toString(appParam));
+		Mobile.log(Mobile.LOG_INFO, IApplication.class.getName() + ": " + "arguments:" + Arrays.toString(appParam));
 	}
 
 	public final String[] getArgs()  
@@ -95,7 +95,7 @@ public abstract class IApplication
 
 	public String getParameter(String name)
 	{
-		Mobile.log(Mobile.LOG_INFO, IApplication.class.getPackage().getName() + "." + IApplication.class.getSimpleName() + ": " + "getParameter:" + name);
+		Mobile.log(Mobile.LOG_INFO, IApplication.class.getName() + ": " + "getParameter:" + name);
 		
 		return null;
 	}
@@ -109,16 +109,16 @@ public abstract class IApplication
 
 	public final void terminate() 
 	{ 
-		Mobile.log(Mobile.LOG_INFO, IApplication.class.getPackage().getName() + "." + IApplication.class.getSimpleName() + ": " + "I-Appli sent termination request");
+		Mobile.log(Mobile.LOG_INFO, IApplication.class.getName() + ": " + "I-Appli sent termination request");
 		for (StackTraceElement element : Thread.currentThread().getStackTrace()) 
 		{
-			Mobile.log(Mobile.LOG_DEBUG, IApplication.class.getPackage().getName() + "." + IApplication.class.getSimpleName() + ": " + element);
+			Mobile.log(Mobile.LOG_DEBUG, IApplication.class.getName() + ": " + element);
 		}
 		Mobile.getPlatform().drawAppTerminated();
 	}
 
 	public final void launch(int target, String[] arguments) 
 	{ 
-		Mobile.log(Mobile.LOG_WARNING, IApplication.class.getPackage().getName() + "." + IApplication.class.getSimpleName() + ": " + "launch(int, String[]) not implemented");
+		Mobile.log(Mobile.LOG_WARNING, IApplication.class.getName() + ": " + "launch(int, String[]) not implemented");
 	}
 }

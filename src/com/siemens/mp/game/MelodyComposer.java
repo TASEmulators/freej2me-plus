@@ -163,7 +163,7 @@ public class MelodyComposer
 			}
 			else if (notes[i] == TONE_REPEAT_MARK) 
 			{
-				Mobile.log(Mobile.LOG_DEBUG, MelodyComposer.class.getPackage().getName() + "." + MelodyComposer.class.getSimpleName() + ": " + "TONE_REPEAT_MARK!");
+				Mobile.log(Mobile.LOG_DEBUG, MelodyComposer.class.getName() + ": " + "TONE_REPEAT_MARK!");
 				for(int rep = 0; rep < notes[i+1]; rep++) // Repeat N times from the beginning until the last mark
 				{
 					for(int repindex= lastMark; repindex < i; repindex += 2) 
@@ -200,7 +200,7 @@ public class MelodyComposer
 	
 	public void appendNote(int note, int length) 
 	{
-		Mobile.log(Mobile.LOG_DEBUG, MelodyComposer.class.getPackage().getName() + "." + MelodyComposer.class.getSimpleName() + ": " + "Adding note-length:" + note + " - " + length);
+		Mobile.log(Mobile.LOG_DEBUG, MelodyComposer.class.getName() + ": " + "Adding note-length:" + note + " - " + length);
 		if (note == TONE_PAUSE || note == NO_TONE) // Assume TONE_PAUSE and NO_TONE are the same for now, couldn't find an example of NO_TONE being used yet to confirm. 
 		{
 			final int pauseTicks = convertLengthToTicks(length);
@@ -209,7 +209,7 @@ public class MelodyComposer
 		}
 		if(note == TONE_REPEAT) 
 			{
-				Mobile.log(Mobile.LOG_INFO, MelodyComposer.class.getPackage().getName() + "." + MelodyComposer.class.getSimpleName() + ": " + "TONE_REPEAT!");
+				Mobile.log(Mobile.LOG_INFO, MelodyComposer.class.getName() + ": " + "TONE_REPEAT!");
 				for(int rep = 0; rep < length; rep++) // Repeat N times from the beginning until the current position
 				{
 					for(int repindex= 0; repindex <= tmpNoteArrayIdx; repindex += 2) // <= because we aren't operating directly on the received array like in MelodyComposer()
@@ -229,7 +229,7 @@ public class MelodyComposer
 			}
 			else if (note == TONE_REPEAT_MARK) 
 			{
-				Mobile.log(Mobile.LOG_DEBUG, MelodyComposer.class.getPackage().getName() + "." + MelodyComposer.class.getSimpleName() + ": " + "TONE_REPEAT_MARK!");
+				Mobile.log(Mobile.LOG_DEBUG, MelodyComposer.class.getName() + ": " + "TONE_REPEAT_MARK!");
 				for(int rep = 0; rep < length; rep++) // Repeat N times from the beginning until the last mark
 				{
 					for(int repindex = lastMark; repindex <= tmpNoteArrayIdx; repindex += 2) 
@@ -268,7 +268,7 @@ public class MelodyComposer
 			} 
 			catch (InvalidMidiDataException e) 
 			{
-				Mobile.log(Mobile.LOG_ERROR, MelodyComposer.class.getPackage().getName() + "." + MelodyComposer.class.getSimpleName() + ": " + " couldn't add Melody note" + note  + ":" + e.getMessage());
+				Mobile.log(Mobile.LOG_ERROR, MelodyComposer.class.getName() + ": " + " couldn't add Melody note" + note  + ":" + e.getMessage());
 			}
 		}
 	}
@@ -320,7 +320,7 @@ public class MelodyComposer
 	/* Here, we can basically create a new melody from scratch with default BPM */
 	public void resetMelody()
 	{ 
-		Mobile.log(Mobile.LOG_DEBUG, MelodyComposer.class.getPackage().getName() + "." + MelodyComposer.class.getSimpleName() + ": " + "Reset Melody!");
+		Mobile.log(Mobile.LOG_DEBUG, MelodyComposer.class.getName() + ": " + "Reset Melody!");
 		setBPM(BPM);
 		curTick = 0;
 		lastMark = 0;
@@ -358,7 +358,7 @@ public class MelodyComposer
 			}, 3);
 			tmpTrack.add(new MidiEvent(metaMessage, curTick)); // Add BPM change event at the current tick pos
 		} 
-		catch (Exception e) { Mobile.log(Mobile.LOG_ERROR, MelodyComposer.class.getPackage().getName() + "." + MelodyComposer.class.getSimpleName() + ": " + " couldn't create new Melody with BPM:" + e.getMessage()); }
+		catch (Exception e) { Mobile.log(Mobile.LOG_ERROR, MelodyComposer.class.getName() + ": " + " couldn't create new Melody with BPM:" + e.getMessage()); }
 	}
 
 	private byte[] convertMelody(Sequence melodySequence) 
@@ -369,6 +369,6 @@ public class MelodyComposer
 			MidiSystem.write(melodySequence, 0, output);
 			return output.toByteArray();
 		}
-		catch (IOException e) { Mobile.log(Mobile.LOG_ERROR, MelodyComposer.class.getPackage().getName() + "." + MelodyComposer.class.getSimpleName() + ": " + " couldn't write Melody:" + e.getMessage()); return null;}
+		catch (IOException e) { Mobile.log(Mobile.LOG_ERROR, MelodyComposer.class.getName() + ": " + " couldn't write Melody:" + e.getMessage()); return null;}
 	}
 }

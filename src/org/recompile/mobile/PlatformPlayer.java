@@ -128,27 +128,27 @@ public class PlatformPlayer implements Player
 
 					if(data.length >= 4 && data[0] == 'M' && data[1] == 'T' && data[2] == 'h' && data[3] == 'd')
 					{
-						Mobile.log(Mobile.LOG_DEBUG, PlatformPlayer.class.getPackage().getName() + "." + PlatformPlayer.class.getSimpleName() + ": " + "Format is MIDI!");
+						Mobile.log(Mobile.LOG_DEBUG, PlatformPlayer.class.getName() + ": " + "Format is MIDI!");
 						contentType = "audio/midi";
 						player = new MIDIPlayer(new ByteArrayInputStream(data));
 					}
 					else if (data.length >= 15 && data[8] == 'Q' && data[9] == 'L' && data[10] == 'C' && data[11] == 'M' && data[12] == 'f' && data[13] == 'm' && data[14] == 't')
 					{
 						// This is for Qualcomm's QCP format, it has to be checked before wav, because Qualcomm's PureVoice also has RIFF as its first bytes
-						Mobile.log(Mobile.LOG_ERROR, PlatformPlayer.class.getPackage().getName() + "." + PlatformPlayer.class.getSimpleName() + ": " + "Format is Qualcomm PureVoice! (not supported yet)");
+						Mobile.log(Mobile.LOG_ERROR, PlatformPlayer.class.getName() + ": " + "Format is Qualcomm PureVoice! (not supported yet)");
 						contentType = "audio/qcp (stub)";
 						player = new BasicPlayer();
 						disableControls = true;
 					}
 					else if(data.length >= 4 && data[0] == 'R' && data[1] == 'I' && data[2] == 'F' && data[3] == 'F')
 					{
-						Mobile.log(Mobile.LOG_DEBUG, PlatformPlayer.class.getPackage().getName() + "." + PlatformPlayer.class.getSimpleName() + ": " + "Format is WAV!");
+						Mobile.log(Mobile.LOG_DEBUG, PlatformPlayer.class.getName() + ": " + "Format is WAV!");
 						contentType = "audio/wav";
 						player = new WAVPlayer(new ByteArrayInputStream(data));
 					}
 					else if(data.length >= 3 && data[0] == 'I' && data[1] == 'D' && data[2] == '3' || ((data[0] == (byte) 0xFF) && (data[1] & 0xE0) == 0xE0)) // Check for MPEG files WITH and WITHOUT the ID3 tag
 					{
-						Mobile.log(Mobile.LOG_DEBUG, PlatformPlayer.class.getPackage().getName() + "." + PlatformPlayer.class.getSimpleName() + ": " + "Format is MPEG!");
+						Mobile.log(Mobile.LOG_DEBUG, PlatformPlayer.class.getName() + ": " + "Format is MPEG!");
 						contentType = "audio/mpeg";
 						player = new MP3Player(new ByteArrayInputStream(data));
 					}
@@ -156,7 +156,7 @@ public class PlatformPlayer implements Player
 							(data.length >= 6 && data[2] == 'M' && data[3] == 'M' && data[4] == 'M' && data[5] == 'D') // SMAF files go so insanely off-spec it isn't even funny
 					)
 					{
-						Mobile.log(Mobile.LOG_DEBUG, PlatformPlayer.class.getPackage().getName() + "." + PlatformPlayer.class.getSimpleName() + ": " + "Format is SMAF/MMF! (not fully supported yet)");
+						Mobile.log(Mobile.LOG_DEBUG, PlatformPlayer.class.getName() + ": " + "Format is SMAF/MMF! (not fully supported yet)");
 						contentType = "audio/mmf";
 						SMAFDecoder.decodeSMAF(data);
 						if(SMAFDecoder.SequenceData != null || SMAFDecoder.pcmData != null)
@@ -183,12 +183,12 @@ public class PlatformPlayer implements Player
 					{
 						if(data.length >= 4 && data[0] == 'm' && data[1] == 'e' && data[2] == 'l' && data[3] == 'o')
 						{
-							Mobile.log(Mobile.LOG_WARNING, PlatformPlayer.class.getPackage().getName() + "." + PlatformPlayer.class.getSimpleName() + ": " + "Format is MLD/MFi! (not fully supported yet)");
+							Mobile.log(Mobile.LOG_WARNING, PlatformPlayer.class.getName() + ": " + "Format is MLD/MFi! (not fully supported yet)");
 							contentType = "audio/x-mld";
 						}
 						else if (data.length >= 4 && data[0] == 'c' && data[1] == 'm' && data[2] == 'i' && data[3] == 'd')
 						{
-							Mobile.log(Mobile.LOG_WARNING, PlatformPlayer.class.getPackage().getName() + "." + PlatformPlayer.class.getSimpleName() + ": " + "Format is CMF! (not fully supported yet)");
+							Mobile.log(Mobile.LOG_WARNING, PlatformPlayer.class.getName() + ": " + "Format is CMF! (not fully supported yet)");
 							contentType = "audio/x-cmf";
 						}
 						MLDDecoder.decodeMLD(data);
@@ -211,32 +211,32 @@ public class PlatformPlayer implements Player
 					}
 					else if(data.length >= 4 && data[0] == 'B' && data[1] == 'E' && data[2] == 'G' && data[3] == 'I' && data[4] == 'N' && data[5] == ':' && data[6] == 'I' && data[7] == 'M')
 					{
-						Mobile.log(Mobile.LOG_WARNING, PlatformPlayer.class.getPackage().getName() + "." + PlatformPlayer.class.getSimpleName() + ": " + "Format is EMS iMelody! (not fully supported yet)");
+						Mobile.log(Mobile.LOG_WARNING, PlatformPlayer.class.getName() + ": " + "Format is EMS iMelody! (not fully supported yet)");
 						contentType = "audio/x-imy";
 						player = new MIDIPlayer(EMSMelodyDecoder.decodeMelody(data));
 					}
 					else if(data.length >= 4 && data[0] == 'B' && data[1] == 'E' && data[2] == 'G' && data[3] == 'I' && data[4] == 'N' && data[5] == ':' && data[6] == 'E' && data[7] == 'M')
 					{
-						Mobile.log(Mobile.LOG_WARNING, PlatformPlayer.class.getPackage().getName() + "." + PlatformPlayer.class.getSimpleName() + ": " + "Format is EMS eMelody! (not fully supported yet)");
+						Mobile.log(Mobile.LOG_WARNING, PlatformPlayer.class.getName() + ": " + "Format is EMS eMelody! (not fully supported yet)");
 						contentType = "audio/x-emy";
 						player = new MIDIPlayer(EMSMelodyDecoder.decodeMelody(data));
 					}
 					else if(data.length >= 6 && data[0] == '#' && data[1] == '!' && data[2] == 'A' && data[3] == 'M' && data[4] == 'R' && data[5] == '\n')
 					{
-						Mobile.log(Mobile.LOG_DEBUG, PlatformPlayer.class.getPackage().getName() + "." + PlatformPlayer.class.getSimpleName() + ": " + "Format is AMR-NB!");
+						Mobile.log(Mobile.LOG_DEBUG, PlatformPlayer.class.getName() + ": " + "Format is AMR-NB!");
 						contentType = "audio/amr";
 						player = new WAVPlayer(AMRNBDecoder.decode(data));
 					}
 					else if(data.length >= 9 && data[0] == '#' && data[1] == '!' && data[2] == 'A' && data[3] == 'M' && data[4] == 'R' && data[5] == '-' && data[6] == 'W' && data[7] == 'B' && data[8] == '\n')
 					{
-						Mobile.log(Mobile.LOG_ERROR, PlatformPlayer.class.getPackage().getName() + "." + PlatformPlayer.class.getSimpleName() + ": " + "Format is AMR-WB! (not supported yet)");
+						Mobile.log(Mobile.LOG_ERROR, PlatformPlayer.class.getName() + ": " + "Format is AMR-WB! (not supported yet)");
 						contentType = "audio/amr-wb (stub)";
 						player = new BasicPlayer();
 						disableControls = true;
 					}
 					else /* If none of the formats match, we don't know what this is */
 					{
-						Mobile.log(Mobile.LOG_ERROR, PlatformPlayer.class.getPackage().getName() + "." + PlatformPlayer.class.getSimpleName() + ": " + "None of the known formats match the received stream, it won't play!");
+						Mobile.log(Mobile.LOG_ERROR, PlatformPlayer.class.getName() + ": " + "None of the known formats match the received stream, it won't play!");
 						player = new BasicPlayer();
 						contentType = "unknown";
 						disableControls = true;
@@ -244,7 +244,7 @@ public class PlatformPlayer implements Player
 				}
 				catch (IOException e)
 				{
-					Mobile.log(Mobile.LOG_ERROR, PlatformPlayer.class.getPackage().getName() + "." + PlatformPlayer.class.getSimpleName() + ": " + "Couldn't parse input stream: " + e.getMessage());
+					Mobile.log(Mobile.LOG_ERROR, PlatformPlayer.class.getName() + ": " + "Couldn't parse input stream: " + e.getMessage());
 				}
 			}
 		}
@@ -268,14 +268,14 @@ public class PlatformPlayer implements Player
 		// Controls being disabled also doubles as a flag indicating no real player was created
 		if(!disableControls) { Mobile.addPlayerReference(this); }
 
-		Mobile.log(Mobile.LOG_DEBUG, PlatformPlayer.class.getPackage().getName() + "." + PlatformPlayer.class.getSimpleName() + ": " + "media type: " + contentType);
+		Mobile.log(Mobile.LOG_DEBUG, PlatformPlayer.class.getName() + ": " + "media type: " + contentType);
 	}
 
 	public PlatformPlayer(String locator)
 	{
 		if(locator.equals(Manager.TONE_DEVICE_LOCATOR) || locator.equals(Manager.MIDI_DEVICE_LOCATOR))
 		{
-			Mobile.log(Mobile.LOG_WARNING, PlatformPlayer.class.getPackage().getName() + "." + PlatformPlayer.class.getSimpleName() + ": " + " Creating MIDI Player for locator: "+locator);
+			Mobile.log(Mobile.LOG_WARNING, PlatformPlayer.class.getName() + ": " + " Creating MIDI Player for locator: "+locator);
 			player = new MIDIPlayer();
 			listeners = new Vector<PlayerListener>();
 			siemensListeners = new Vector<com.siemens.mp.media.PlayerListener>();
@@ -286,7 +286,7 @@ public class PlatformPlayer implements Player
 		}
 		else
 		{
-			Mobile.log(Mobile.LOG_WARNING, PlatformPlayer.class.getPackage().getName() + "." + PlatformPlayer.class.getSimpleName() + ": " + "No player for locator: "+locator);
+			Mobile.log(Mobile.LOG_WARNING, PlatformPlayer.class.getName() + ": " + "No player for locator: "+locator);
 			player = new BasicPlayer();
 			listeners = new Vector<PlayerListener>();
 			siemensListeners = new Vector<com.siemens.mp.media.PlayerListener>();
@@ -324,7 +324,7 @@ public class PlatformPlayer implements Player
 			necListener = null;
 			phraseListener = null;
 		}
-		catch (Exception e) { Mobile.log(Mobile.LOG_ERROR, PlatformPlayer.class.getPackage().getName() + "." + PlatformPlayer.class.getSimpleName() + ": " + "Could not close player: " + e.getMessage()); e.printStackTrace(); }
+		catch (Exception e) { Mobile.log(Mobile.LOG_ERROR, PlatformPlayer.class.getName() + ": " + "Could not close player: " + e.getMessage()); e.printStackTrace(); }
 	}
 
 	public int getState() { return state; }
@@ -644,7 +644,7 @@ public class PlatformPlayer implements Player
 					sequencePlayers[i].deallocate();
 					sequencePlayers[i].close();
 					sequencePlayers[i] = midplayer;
-					Mobile.log(Mobile.LOG_WARNING, PlatformPlayer.class.getPackage().getName() + "." + PlatformPlayer.class.getSimpleName() + ": " + "Overriding a previously allocated midi player. Either the jar requires more than " + sequencePlayers.length + " midi at the same time, or it's not closing media properly.");
+					Mobile.log(Mobile.LOG_WARNING, PlatformPlayer.class.getName() + ": " + "Overriding a previously allocated midi player. Either the jar requires more than " + sequencePlayers.length + " midi at the same time, or it's not closing media properly.");
 					return;
 				}
 			}
@@ -667,7 +667,7 @@ public class PlatformPlayer implements Player
 					sequencePlayers[i].deallocate();
 					sequencePlayers[i].close();
 					sequencePlayers[i] = smafPlayer;
-					Mobile.log(Mobile.LOG_WARNING, PlatformPlayer.class.getPackage().getName() + "." + PlatformPlayer.class.getSimpleName() + ": " + "Overriding a previously allocated midi player. Either the jar requires more than " + sequencePlayers.length + " midi at the same time, or it's not closing media properly.");
+					Mobile.log(Mobile.LOG_WARNING, PlatformPlayer.class.getName() + ": " + "Overriding a previously allocated midi player. Either the jar requires more than " + sequencePlayers.length + " midi at the same time, or it's not closing media properly.");
 					return;
 				}
 			}
@@ -680,13 +680,13 @@ public class PlatformPlayer implements Player
 
 	public TimeBase getTimeBase()
 	{
-		Mobile.log(Mobile.LOG_WARNING, PlatformPlayer.class.getPackage().getName() + "." + PlatformPlayer.class.getSimpleName() + ": " + "getTimeBase() not implemented.");
+		Mobile.log(Mobile.LOG_WARNING, PlatformPlayer.class.getName() + ": " + "getTimeBase() not implemented.");
 		return null;
 	}
 
 	public void setTimeBase(TimeBase master)
 	{
-		Mobile.log(Mobile.LOG_WARNING, PlatformPlayer.class.getPackage().getName() + "." + PlatformPlayer.class.getSimpleName() + ": " + "setTimeBase(TimeBase) not implemented.");
+		Mobile.log(Mobile.LOG_WARNING, PlatformPlayer.class.getName() + ": " + "setTimeBase(TimeBase) not implemented.");
 	}
 
 	// For Memory Viewer
@@ -726,9 +726,9 @@ public class PlatformPlayer implements Player
 
 		public int[] getBankList(boolean custom)
 		{
-			Mobile.log(Mobile.LOG_DEBUG, PlatformPlayer.class.getPackage().getName() + "." + PlatformPlayer.class.getSimpleName() + ": " + "midiControl: getBankList() untested");
+			Mobile.log(Mobile.LOG_DEBUG, PlatformPlayer.class.getName() + ": " + "midiControl: getBankList() untested");
 
-			if(custom) { Mobile.log(Mobile.LOG_WARNING, PlatformPlayer.class.getPackage().getName() + "." + PlatformPlayer.class.getSimpleName() + ": " + "midiControl: getBankList() with custom bank not implemented, returning all banks."); }
+			if(custom) { Mobile.log(Mobile.LOG_WARNING, PlatformPlayer.class.getName() + ": " + "midiControl: getBankList() with custom bank not implemented, returning all banks."); }
 
 			// Use a list to collect bank numbers
 			ArrayList<Integer> bankList = new ArrayList<Integer>();
@@ -739,7 +739,7 @@ public class PlatformPlayer implements Player
 
 				// Use the current sequence as a source for the patches and its available banks
 				for (int i = 0; i < patches.length; i++) { bankList.add(patches[i].getBank()); }
-			} catch (Exception e) { Mobile.log(Mobile.LOG_ERROR, PlatformPlayer.class.getPackage().getName() + "." + PlatformPlayer.class.getSimpleName() + ": " + "Error retrieving bank list: " + e.getMessage()); }
+			} catch (Exception e) { Mobile.log(Mobile.LOG_ERROR, PlatformPlayer.class.getName() + ": " + "Error retrieving bank list: " + e.getMessage()); }
 
 			// Return the array of banks
 			int[] bankArray = new int[bankList.size()];
@@ -750,20 +750,20 @@ public class PlatformPlayer implements Player
 
 		public int getChannelVolume(int channel)
 		{
-			Mobile.log(Mobile.LOG_DEBUG, PlatformPlayer.class.getPackage().getName() + "." + PlatformPlayer.class.getSimpleName() + ": " + "midiControl: getChannelVolume() untested");
+			Mobile.log(Mobile.LOG_DEBUG, PlatformPlayer.class.getName() + ": " + "midiControl: getChannelVolume() untested");
 			return channelVolume[channel];
 		}
 
 		public java.lang.String getKeyName(int bank, int prog, int key)
 		{
-			Mobile.log(Mobile.LOG_DEBUG, PlatformPlayer.class.getPackage().getName() + "." + PlatformPlayer.class.getSimpleName() + ": " + "midiControl: getKeyName() not implemented ");
+			Mobile.log(Mobile.LOG_DEBUG, PlatformPlayer.class.getName() + ": " + "midiControl: getKeyName() not implemented ");
 			// And probably will never be, i don't think Java has any concept of this, all the way to Key-Mapped Banks
 			return "";
 		}
 
 		public int[] getProgram(int channel)
 		{
-			Mobile.log(Mobile.LOG_DEBUG, PlatformPlayer.class.getPackage().getName() + "." + PlatformPlayer.class.getSimpleName() + ": " + "midiControl: getProgram() untested");
+			Mobile.log(Mobile.LOG_DEBUG, PlatformPlayer.class.getName() + ": " + "midiControl: getProgram() untested");
 
 			final int[] program = new int[2];
 
@@ -795,7 +795,7 @@ public class PlatformPlayer implements Player
 			}
 			catch (Exception e)
 			{
-				Mobile.log(Mobile.LOG_ERROR, PlatformPlayer.class.getPackage().getName() + "." + PlatformPlayer.class.getSimpleName() + ": " + "Error retrieving program for channel: " + e.getMessage());
+				Mobile.log(Mobile.LOG_ERROR, PlatformPlayer.class.getName() + ": " + "Error retrieving program for channel: " + e.getMessage());
 				return null;
 			}
 
@@ -804,7 +804,7 @@ public class PlatformPlayer implements Player
 
 		public int[] getProgramList(int bank) {
 
-			Mobile.log(Mobile.LOG_DEBUG, PlatformPlayer.class.getPackage().getName() + "." + PlatformPlayer.class.getSimpleName() + ": " + "midiControl: getProgramList()");
+			Mobile.log(Mobile.LOG_DEBUG, PlatformPlayer.class.getName() + ": " + "midiControl: getProgramList()");
 
 			ArrayList<Integer> programList = new ArrayList<Integer>();
 
@@ -817,7 +817,7 @@ public class PlatformPlayer implements Player
 				{
 					if (patch.getBank() == bank) { programList.add(patch.getProgram()); } // Add the program number for the matching bank
 				}
-			} catch (Exception e) { Mobile.log(Mobile.LOG_ERROR, PlatformPlayer.class.getPackage().getName() + "." + PlatformPlayer.class.getSimpleName() + ": " + "Error retrieving program list: " + e.getMessage()); }
+			} catch (Exception e) { Mobile.log(Mobile.LOG_ERROR, PlatformPlayer.class.getName() + ": " + "Error retrieving program list: " + e.getMessage()); }
 
 			// Return the array of programs
 			int[] programArray = new int[programList.size()];
@@ -828,7 +828,7 @@ public class PlatformPlayer implements Player
 
 		public String getProgramName(int bank, int prog)
 		{
-			Mobile.log(Mobile.LOG_DEBUG, PlatformPlayer.class.getPackage().getName() + "." + PlatformPlayer.class.getSimpleName() + ": " + "midiControl: getProgramName()");
+			Mobile.log(Mobile.LOG_DEBUG, PlatformPlayer.class.getName() + ": " + "midiControl: getProgramName()");
 
 			// Java doesn't even have a concept of having names for programs, only instruments. So let's return the instrument's name instead.
 			try
@@ -842,19 +842,19 @@ public class PlatformPlayer implements Player
 					// If a matching bank and program number is found on the instrument's patch, return the name of the patch's instrument
 					if (patch.getBank() == bank && patch.getProgram() == prog) { return instrument.getName(); }
 				}
-			} catch (Exception e) { Mobile.log(Mobile.LOG_ERROR, PlatformPlayer.class.getPackage().getName() + "." + PlatformPlayer.class.getSimpleName() + ": " + "Error retrieving program name: " + e.getMessage()); }
+			} catch (Exception e) { Mobile.log(Mobile.LOG_ERROR, PlatformPlayer.class.getName() + ": " + "Error retrieving program name: " + e.getMessage()); }
 
 			return ""; // Return an empty string if no match is found
 		}
 
 		public boolean isBankQuerySupported()
 		{
-			Mobile.log(Mobile.LOG_WARNING, PlatformPlayer.class.getPackage().getName() + "." + PlatformPlayer.class.getSimpleName() + ": " + "isBankQuerySupported() requested, returning unsupported.");
+			Mobile.log(Mobile.LOG_WARNING, PlatformPlayer.class.getName() + ": " + "isBankQuerySupported() requested, returning unsupported.");
 			return false;
 		}
 
 		public int longMidiEvent(byte[] data, int offset, int length) {
-			Mobile.log(Mobile.LOG_DEBUG, PlatformPlayer.class.getPackage().getName() + "." + PlatformPlayer.class.getSimpleName() + ": " + "midiControl: longMidiEvent() untested");
+			Mobile.log(Mobile.LOG_DEBUG, PlatformPlayer.class.getName() + ": " + "midiControl: longMidiEvent() untested");
 
 			// Validate input parameters
 			if (data == null || offset < 0 || length < 0 || offset + length > data.length) { throw new IllegalArgumentException("MidiControl: Invalid arguments for longMidiEvent()"); }
@@ -890,14 +890,14 @@ public class PlatformPlayer implements Player
 			}
 			catch (Exception e)
 			{
-				Mobile.log(Mobile.LOG_ERROR, PlatformPlayer.class.getPackage().getName() + "." + PlatformPlayer.class.getSimpleName() + ": " + "Error sending long MIDI event: " + e.getMessage());
+				Mobile.log(Mobile.LOG_ERROR, PlatformPlayer.class.getName() + ": " + "Error sending long MIDI event: " + e.getMessage());
 				return -1; // Return -1 if an error occurred
 			}
 		}
 
 		public void setChannelVolume(int channel, int volume)
 		{
-			Mobile.log(Mobile.LOG_WARNING, PlatformPlayer.class.getPackage().getName() + "." + PlatformPlayer.class.getSimpleName() + ": " + "midiControl: setChannelVolume() untested");
+			Mobile.log(Mobile.LOG_WARNING, PlatformPlayer.class.getName() + ": " + "midiControl: setChannelVolume() untested");
 
 			try
 			{
@@ -908,12 +908,12 @@ public class PlatformPlayer implements Player
 				channelVolume[channel] = volume; // For tracking purposes, whenever getChannelVolume is called.
 				midiChannels[channel].controlChange(7, volume);
 			}
-			catch (Exception e) { Mobile.log(Mobile.LOG_ERROR, PlatformPlayer.class.getPackage().getName() + "." + PlatformPlayer.class.getSimpleName() + ": " + "Midi setChannelVolume failed: " + e.getMessage());}
+			catch (Exception e) { Mobile.log(Mobile.LOG_ERROR, PlatformPlayer.class.getName() + ": " + "Midi setChannelVolume failed: " + e.getMessage());}
 		}
 
 		public void setProgram(int channel, int bank, int program)
 		{
-			Mobile.log(Mobile.LOG_DEBUG, PlatformPlayer.class.getPackage().getName() + "." + PlatformPlayer.class.getSimpleName() + ": " + "midiControl: setProgram() untested");
+			Mobile.log(Mobile.LOG_DEBUG, PlatformPlayer.class.getName() + ": " + "midiControl: setProgram() untested");
 
 			// Validate input parameters
 			if (channel < 0 || channel > 15) { throw new IllegalArgumentException("Channel must be between 0 and 15."); }
@@ -930,7 +930,7 @@ public class PlatformPlayer implements Player
 
 		public void shortMidiEvent(int type, int data1, int data2)
 		{
-			Mobile.log(Mobile.LOG_DEBUG, PlatformPlayer.class.getPackage().getName() + "." + PlatformPlayer.class.getSimpleName() + ": " + "midiControl: shortMidiEvent() untested");
+			Mobile.log(Mobile.LOG_DEBUG, PlatformPlayer.class.getName() + ": " + "midiControl: shortMidiEvent() untested");
 
 			if(type < 0x80 || type == 0xF0 || type == 0xF7 || data1 < 0 || data1 > 127 || data2 < 0 || data2 > 127) { throw new IllegalArgumentException("midiControl: Invalid arguments for shortMidiEvent()"); }
 
@@ -948,7 +948,7 @@ public class PlatformPlayer implements Player
 				// Send the MIDI message to the receiver
 				player.receiver.send(midiMessage, player.getMediaTime() + 50000L); // Send message after 50ms
 			}
-			catch (Exception e) { Mobile.log(Mobile.LOG_ERROR, PlatformPlayer.class.getPackage().getName() + "." + PlatformPlayer.class.getSimpleName() + ": " + "Failed to send short MIDI event: " + e.getMessage()); }
+			catch (Exception e) { Mobile.log(Mobile.LOG_ERROR, PlatformPlayer.class.getName() + ": " + "Failed to send short MIDI event: " + e.getMessage()); }
 		}
 	}
 
@@ -1053,7 +1053,7 @@ public class PlatformPlayer implements Player
 			}
 			catch(Exception e)
 			{
-				Mobile.log(Mobile.LOG_ERROR, PlatformPlayer.class.getPackage().getName() + "." + PlatformPlayer.class.getSimpleName() + ": " + "failed to set volume: " + e.getMessage());
+				Mobile.log(Mobile.LOG_ERROR, PlatformPlayer.class.getName() + ": " + "failed to set volume: " + e.getMessage());
 				e.printStackTrace();
 			}
 		}
@@ -1124,11 +1124,11 @@ public class PlatformPlayer implements Player
 		 * we can implement the other cases for better player state handling.
 		 */
 
-		public int getTempo() { Mobile.log(Mobile.LOG_DEBUG, PlatformPlayer.class.getPackage().getName() + "." + PlatformPlayer.class.getSimpleName() + ": " + "getTempo()"); return tempo; }
+		public int getTempo() { Mobile.log(Mobile.LOG_DEBUG, PlatformPlayer.class.getName() + ": " + "getTempo()"); return tempo; }
 
 		public int setTempo(int millitempo)
 		{
-			Mobile.log(Mobile.LOG_DEBUG, PlatformPlayer.class.getPackage().getName() + "." + PlatformPlayer.class.getSimpleName() + ": " + "setTempo()");
+			Mobile.log(Mobile.LOG_DEBUG, PlatformPlayer.class.getName() + ": " + "setTempo()");
 			tempo = millitempo;
 
 			/*
@@ -1144,11 +1144,11 @@ public class PlatformPlayer implements Player
 		}
 
 		// RateControl interface
-		public int getMaxRate() { Mobile.log(Mobile.LOG_DEBUG, PlatformPlayer.class.getPackage().getName() + "." + PlatformPlayer.class.getSimpleName() + ": " + "getMaxRate()"); return MAX_RATE; }
+		public int getMaxRate() { Mobile.log(Mobile.LOG_DEBUG, PlatformPlayer.class.getName() + ": " + "getMaxRate()"); return MAX_RATE; }
 
-		public int getMinRate() { Mobile.log(Mobile.LOG_DEBUG, PlatformPlayer.class.getPackage().getName() + "." + PlatformPlayer.class.getSimpleName() + ": " + "getMinRate()"); return MIN_RATE; }
+		public int getMinRate() { Mobile.log(Mobile.LOG_DEBUG, PlatformPlayer.class.getName() + ": " + "getMinRate()"); return MIN_RATE; }
 
-		public int getRate() { Mobile.log(Mobile.LOG_DEBUG, PlatformPlayer.class.getPackage().getName() + "." + PlatformPlayer.class.getSimpleName() + ": " + "getRate()"); return rate; }
+		public int getRate() { Mobile.log(Mobile.LOG_DEBUG, PlatformPlayer.class.getName() + ": " + "getRate()"); return rate; }
 
 		public int setRate(int millirate)
 		{
@@ -1180,7 +1180,7 @@ public class PlatformPlayer implements Player
 	{
 		private MIDIPlayer player;
 
-		public toneControl(MIDIPlayer player) { Mobile.log(Mobile.LOG_DEBUG, PlatformPlayer.class.getPackage().getName() + "." + PlatformPlayer.class.getSimpleName() + ": " + "Tone Control"); this.player = player; }
+		public toneControl(MIDIPlayer player) { Mobile.log(Mobile.LOG_DEBUG, PlatformPlayer.class.getName() + ": " + "Tone Control"); this.player = player; }
 
 		/*
 		 * As far as i can tell, Nokia's OTT/OTA Tones don't use this, which would leave only jars that directly use J2ME's Augmented BNF format, if there are any.
@@ -1200,7 +1200,7 @@ public class PlatformPlayer implements Player
 			else // TODO: For J2ME's ToneControl Augmented BNF tone format, if anything out there even uses it.
 			{
 				/* This should show up in the case a jar tries to use it... just so we can find a jar that can test this */
-				Mobile.log(Mobile.LOG_WARNING, PlatformPlayer.class.getPackage().getName() + "." + PlatformPlayer.class.getSimpleName() + ": " + "setSequence() for A-BNF Tones not implemented");
+				Mobile.log(Mobile.LOG_WARNING, PlatformPlayer.class.getName() + ": " + "setSequence() for A-BNF Tones not implemented");
 				try
 				{
 					Sequence toneSequence = new Sequence(Sequence.PPQ, 24);
@@ -1210,7 +1210,7 @@ public class PlatformPlayer implements Player
 
 					//player.setSequence(toneSequence);
 					//player.midi.setSequence(toneSequence);
-				} catch (InvalidMidiDataException e) {Mobile.log(Mobile.LOG_ERROR, PlatformPlayer.class.getPackage().getName() + "." + PlatformPlayer.class.getSimpleName() + ": " + "Can't parse tone sequence: " + e.getMessage());}
+				} catch (InvalidMidiDataException e) {Mobile.log(Mobile.LOG_ERROR, PlatformPlayer.class.getName() + ": " + "Can't parse tone sequence: " + e.getMessage());}
 			}
 		}
 
@@ -1232,7 +1232,7 @@ public class PlatformPlayer implements Player
 					byte note = sequence[index++];
 					byte duration = sequence[index++];
 					try { addNote(track, note, duration, noteVolume, currentTick); currentTick += duration; }
-					catch (InvalidMidiDataException e) {Mobile.log(Mobile.LOG_ERROR, PlatformPlayer.class.getPackage().getName() + "." + PlatformPlayer.class.getSimpleName() + ": " + "Invalid note: " + e.getMessage());}
+					catch (InvalidMidiDataException e) {Mobile.log(Mobile.LOG_ERROR, PlatformPlayer.class.getName() + ": " + "Invalid note: " + e.getMessage());}
 
 				}
 				else if (eventType == ToneControl.REPEAT)
@@ -1243,7 +1243,7 @@ public class PlatformPlayer implements Player
 					for (int i = 0; i < numRepeats; i++)
 					{
 						try {addNote(track, noteToRepeat, repeatNoteDuration, noteVolume, currentTick); }
-						catch (InvalidMidiDataException e) {Mobile.log(Mobile.LOG_ERROR, PlatformPlayer.class.getPackage().getName() + "." + PlatformPlayer.class.getSimpleName() + ": " + "Invalid repeated note: " + e.getMessage());}
+						catch (InvalidMidiDataException e) {Mobile.log(Mobile.LOG_ERROR, PlatformPlayer.class.getName() + ": " + "Invalid repeated note: " + e.getMessage());}
 						currentTick += repeatNoteDuration;
 					}
 				}
@@ -1256,7 +1256,7 @@ public class PlatformPlayer implements Player
 						volumeMessage.setMessage(ShortMessage.CONTROL_CHANGE, 0, 7, noteVolume);
 						track.add(new MidiEvent(volumeMessage, currentTick));
 					}
-					catch (InvalidMidiDataException e) {Mobile.log(Mobile.LOG_ERROR, PlatformPlayer.class.getPackage().getName() + "." + PlatformPlayer.class.getSimpleName() + ": " + "Invalid SET_VOLUME event: " + e.getMessage());}
+					catch (InvalidMidiDataException e) {Mobile.log(Mobile.LOG_ERROR, PlatformPlayer.class.getName() + ": " + "Invalid SET_VOLUME event: " + e.getMessage());}
 				}
 				else if(eventType == ToneControl.TEMPO)
 				{
@@ -1275,7 +1275,7 @@ public class PlatformPlayer implements Player
 						metaMessage.setMessage(0x51, tempoData, 3);
 						track.add(new MidiEvent(metaMessage, currentTick));
 					}
-					catch (InvalidMidiDataException e) {Mobile.log(Mobile.LOG_ERROR, PlatformPlayer.class.getPackage().getName() + "." + PlatformPlayer.class.getSimpleName() + ": " + "Invalid TEMPO event: " + e.getMessage());}
+					catch (InvalidMidiDataException e) {Mobile.log(Mobile.LOG_ERROR, PlatformPlayer.class.getName() + ": " + "Invalid TEMPO event: " + e.getMessage());}
 				}
 				else if(eventType == ToneControl.RESOLUTION ||
 						eventType == ToneControl.BLOCK_START ||

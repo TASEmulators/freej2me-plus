@@ -42,7 +42,7 @@ public class MP3Player extends BasicPlayer
 			tmpStream = new byte[stream.available()];
 			stream.read(tmpStream, 0, stream.available());
 		}
-		catch (Exception e) { Mobile.log(Mobile.LOG_ERROR, MP3Player.class.getPackage().getName() + "." + MP3Player.class.getSimpleName() + ": " + "Could not prepare mpeg stream:" + e.getMessage());}
+		catch (Exception e) { Mobile.log(Mobile.LOG_ERROR, MP3Player.class.getName() + ": " + "Could not prepare mpeg stream:" + e.getMessage());}
 	}
 
 	public void realize() { platform.state =  Player.REALIZED; }
@@ -56,7 +56,7 @@ public class MP3Player extends BasicPlayer
 		}
 		catch (Exception e)
 		{
-			Mobile.log(Mobile.LOG_ERROR, MP3Player.class.getPackage().getName() + "." + MP3Player.class.getSimpleName() + ": " + "Couldn't prefetch mpeg stream: " + e.getMessage());
+			Mobile.log(Mobile.LOG_ERROR, MP3Player.class.getName() + ": " + "Couldn't prefetch mpeg stream: " + e.getMessage());
 			mp3Player.close();
 		}
 	}
@@ -106,7 +106,7 @@ public class MP3Player extends BasicPlayer
 							}
 						}
 					}
-					catch (Exception e) { Mobile.log(Mobile.LOG_ERROR, MP3Player.class.getPackage().getName() + "." + MP3Player.class.getSimpleName() + ": " + "Mpeg player runtime error:" + e.getMessage()); }
+					catch (Exception e) { Mobile.log(Mobile.LOG_ERROR, MP3Player.class.getName() + ": " + "Mpeg player runtime error:" + e.getMessage()); }
 				}
 			});
 
@@ -121,7 +121,7 @@ public class MP3Player extends BasicPlayer
 			else { return; } // Don't send listener events when paused.
 
 			platform.notifyListeners(PlayerListener.STARTED, getMediaTime());
-		} catch (Exception e) { Mobile.log(Mobile.LOG_ERROR, MP3Player.class.getPackage().getName() + "." + MP3Player.class.getSimpleName() + ": " + "Couldn't start mpeg player:" + e.getMessage()); }
+		} catch (Exception e) { Mobile.log(Mobile.LOG_ERROR, MP3Player.class.getName() + ": " + "Couldn't start mpeg player:" + e.getMessage()); }
 	}
 
 	public void stop()

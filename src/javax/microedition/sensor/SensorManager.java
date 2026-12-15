@@ -23,28 +23,28 @@ public class SensorManager
 
     public static void addSensorListener(SensorListener listener, SensorInfo info)
     {
-        Mobile.log(Mobile.LOG_WARNING, SensorManager.class.getPackage().getName() + "." + SensorManager.class.getSimpleName() + ": " + "addSensorListener(SensorListener, SensorInfo).");
+        Mobile.log(Mobile.LOG_WARNING, SensorManager.class.getName() + ": " + "addSensorListener(SensorListener, SensorInfo).");
     }
 
     public static void addSensorListener(SensorListener listener, String quantity) 
     {
-        Mobile.log(Mobile.LOG_WARNING, SensorManager.class.getPackage().getName() + "." + SensorManager.class.getSimpleName() + ": " + "addSensorListener(SensorListener, String).");
+        Mobile.log(Mobile.LOG_WARNING, SensorManager.class.getName() + ": " + "addSensorListener(SensorListener, String).");
     }
 
     public static SensorInfo[] findSensors(String url) 
     { 
-        Mobile.log(Mobile.LOG_WARNING, SensorManager.class.getPackage().getName() + "." + SensorManager.class.getSimpleName() + ": " + "findSensors(String).");
+        Mobile.log(Mobile.LOG_WARNING, SensorManager.class.getName() + ": " + "findSensors(String).");
         return new SensorInfo[]{};
     }
 
     public static SensorInfo[] findSensors(String quantity, String contextType) 
     { 
-        Mobile.log(Mobile.LOG_WARNING, SensorManager.class.getPackage().getName() + "." + SensorManager.class.getSimpleName() + ": " + "findSensors(String, String).");
+        Mobile.log(Mobile.LOG_WARNING, SensorManager.class.getName() + ": " + "findSensors(String, String).");
         return new SensorInfo[]{};
     }
 
     public static void removeSensorListener (SensorListener listener) 
     {
-        Mobile.log(Mobile.LOG_WARNING, SensorManager.class.getPackage().getName() + "." + SensorManager.class.getSimpleName() + ": " + "removeSensorListener(SensorListener).");
+        Mobile.log(Mobile.LOG_WARNING, SensorManager.class.getName() + ": " + "removeSensorListener(SensorListener).");
     }
 }

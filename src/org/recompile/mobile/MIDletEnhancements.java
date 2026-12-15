@@ -121,7 +121,7 @@ public class MIDletEnhancements
 		
 		if (name != null && name.startsWith("com.sprintpcs."))
 		{
-			Mobile.log(Mobile.LOG_WARNING, Mobile.class.getPackage().getName() + "." + Mobile.class.getSimpleName() + ": " + "Bypassing emulator check: " + name);
+			Mobile.log(Mobile.LOG_WARNING, Mobile.class.getName() + ": " + "Bypassing emulator check: " + name);
 			throw new ClassNotFoundException(name);
 		}
 

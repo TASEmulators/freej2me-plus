@@ -97,7 +97,7 @@ public class Manager
 			stream = dumpAudioStream(stream, locator); // Using the locator, we can try find out what this is by parsing the file extension
 		}
 
-		Mobile.log(Mobile.LOG_WARNING, Manager.class.getPackage().getName() + "." + Manager.class.getSimpleName() + ": " + "Create Player "+locator);
+		Mobile.log(Mobile.LOG_WARNING, Manager.class.getName() + ": " + "Create Player "+locator);
 		if(!locator.equals(Manager.TONE_DEVICE_LOCATOR) && !locator.equals(Manager.MIDI_DEVICE_LOCATOR)) { return new JavaxPlatformPlayer(stream, ""); } // Empty type, let PlatformPlayer handle it
 		else { return new JavaxPlatformPlayer(locator); } // If it's a dedicated locator, PlatformPlayer can handle it directly
 	}
@@ -115,7 +115,7 @@ public class Manager
 	{
 		if(source == null) { throw new IllegalArgumentException("Cannot create a player with a null DataSource"); }
 
-		Mobile.log(Mobile.LOG_WARNING, Manager.class.getPackage().getName() + "." + Manager.class.getSimpleName() + ": " + "Create Player DataSource (Siemens)");
+		Mobile.log(Mobile.LOG_WARNING, Manager.class.getName() + ": " + "Create Player DataSource (Siemens)");
 
 		return new SiemensPlatformPlayer(source.getLocator());
 	}
@@ -145,7 +145,7 @@ public class Manager
 			dumpAudioStream(stream, locator); // Using the locator, we can try find out what this is by parsing the file extension
 		}
 
-		Mobile.log(Mobile.LOG_DEBUG, Manager.class.getPackage().getName() + "." + Manager.class.getSimpleName() + ": " + "Create Player "+locator);
+		Mobile.log(Mobile.LOG_DEBUG, Manager.class.getName() + ": " + "Create Player "+locator);
 		if(!locator.equals(Manager.TONE_DEVICE_LOCATOR) && !locator.equals(Manager.MIDI_DEVICE_LOCATOR)) { return new SiemensPlatformPlayer(stream, ""); } // Empty type, let PlatformPlayer handle it
 		else { return new SiemensPlatformPlayer(locator); } // If it's a dedicated locator, PlatformPlayer can handle it directly
 	}
@@ -154,7 +154,7 @@ public class Manager
 	// Manager's helper functions
 	public static String[] getSupportedContentTypes(String protocol)
 	{
-		Mobile.log(Mobile.LOG_DEBUG, Manager.class.getPackage().getName() + "." + Manager.class.getSimpleName() + ": " + "Get Supported Media Content Types");
+		Mobile.log(Mobile.LOG_DEBUG, Manager.class.getName() + ": " + "Get Supported Media Content Types");
 		return new String[]{"audio/midi", "audio/x-wav", "audio/x-mld",
 			"audio/amr", "audio/mpeg", "audio/x-tone-seq", "audio/mmf",
 			"audio/x-imy", "audio/basic" };
@@ -162,7 +162,7 @@ public class Manager
 
 	public static String[] getSupportedProtocols(String content_type)
 	{
-		Mobile.log(Mobile.LOG_WARNING, Manager.class.getPackage().getName() + "." + Manager.class.getSimpleName() + ": " + "Get Supported Media Protocols");
+		Mobile.log(Mobile.LOG_WARNING, Manager.class.getName() + ": " + "Get Supported Media Protocols");
 		return new String[]{ TONE_DEVICE_LOCATOR, MIDI_DEVICE_LOCATOR };
 	}
 
@@ -170,7 +170,7 @@ public class Manager
 	{
 		if(Mobile.sound == false) { return; }
 
-		Mobile.log(Mobile.LOG_DEBUG, Manager.class.getPackage().getName() + "." + Manager.class.getSimpleName() + ": " + "Play Tone");
+		Mobile.log(Mobile.LOG_DEBUG, Manager.class.getName() + ": " + "Play Tone");
 
 		if (note < 0 || note > 127) { throw new IllegalArgumentException("playTone: Note value must be between 0 and 127."); }
 		if (duration <= 0) { throw new IllegalArgumentException("playTone: Note duration must be positive and non-zero."); }
@@ -188,7 +188,7 @@ public class Manager
 		if(toneThread != null && toneThread.isAlive()) { toneThread.interrupt(); } // Interrupt the currently playing tone if one is playing
 
 		// Notes that are too short can't even be heard in FreeJ2ME (some Karma Studios games use 10ms for sound, which is barely enough time for the media to start playing). A reasonable minimum duration is 50ms.
-		if(duration < 50) { Mobile.log(Mobile.LOG_DEBUG, Manager.class.getPackage().getName() + "." + Manager.class.getSimpleName() + ": " + "Tone duration too short (" + duration + " ms), changing to the 50ms min."); }
+		if(duration < 50) { Mobile.log(Mobile.LOG_DEBUG, Manager.class.getName() + ": " + "Tone duration too short (" + duration + " ms), changing to the 50ms min."); }
 		final int effectiveDuration = (duration < 50 ? 50 : duration);
 
 		final byte restoreVolume = (byte) toneChannel.getController(7); // Save previous volume to restore later, as this synth is shared by everything that uses MIDI
@@ -295,7 +295,7 @@ public class Manager
 
 			streamCopy.writeTo(outStream);
 		}
-		catch (Exception e) { Mobile.log(Mobile.LOG_ERROR, Manager.class.getPackage().getName() + "." + Manager.class.getSimpleName() + ": " + "Failed to dump media: " + e.getMessage()); }
+		catch (Exception e) { Mobile.log(Mobile.LOG_ERROR, Manager.class.getName() + ": " + "Failed to dump media: " + e.getMessage()); }
 
 		return stream;
 	}
@@ -315,7 +315,7 @@ public class Manager
 			for (byte b : md.digest()) { md5Sum.append(String.format("%02x", b)); }
 
 			return md5Sum.toString();
-		} catch (Exception e) { Mobile.log(Mobile.LOG_ERROR, Manager.class.getPackage().getName() + "." + Manager.class.getSimpleName() + ": " + "Failed to generate stream MD5:" + e.getMessage()); }
+		} catch (Exception e) { Mobile.log(Mobile.LOG_ERROR, Manager.class.getName() + ": " + "Failed to generate stream MD5:" + e.getMessage()); }
 
 		return null;
 	}
@@ -334,7 +334,7 @@ public class Manager
 				File dummyFile = new File(soundfontDir.getPath() + File.separatorChar + "place sf2 file or gm for early java 6 here");
 				dummyFile.createNewFile();
 			}
-			catch(IOException e) { Mobile.log(Mobile.LOG_ERROR, Manager.class.getPackage().getName() + "." + Manager.class.getSimpleName() + ": " + "Failed to create custom midi dir:" + e.getMessage()); }
+			catch(IOException e) { Mobile.log(Mobile.LOG_ERROR, Manager.class.getName() + ": " + "Failed to create custom midi dir:" + e.getMessage()); }
 		}
 
 		/* Get the first sf2 or gm soundfont in the directory */
@@ -359,12 +359,12 @@ public class Manager
 				// Load the first .sf2 font available, if there's none that's valid, don't set any and use JVM's default
 				customSoundfont = MidiSystem.getSoundbank(new File(soundfontDir, fontfile[0]));
 			}
-			catch (Exception e) { Mobile.log(Mobile.LOG_ERROR, Manager.class.getPackage().getName() + "." + Manager.class.getSimpleName() + ": " + "Could not load soundfont into synth: " + e.getMessage());}
+			catch (Exception e) { Mobile.log(Mobile.LOG_ERROR, Manager.class.getName() + ": " + "Could not load soundfont into synth: " + e.getMessage());}
 		}
 		else if (!Mobile.useCustomMidi) { customSoundfont = defaultSoundbank; }
 		else
 		{
-			Mobile.log(Mobile.LOG_WARNING, Manager.class.getPackage().getName() + "." + Manager.class.getSimpleName() + ": " + "Custom MIDI enabled but there's no soundfont in: " + (soundfontDir.getPath() + File.separatorChar));
+			Mobile.log(Mobile.LOG_WARNING, Manager.class.getName() + ": " + "Custom MIDI enabled but there's no soundfont in: " + (soundfontDir.getPath() + File.separatorChar));
 			customSoundfont = defaultSoundbank;
 		}
 	}
@@ -398,7 +398,7 @@ public class Manager
 				wasPlaying = false;
 			}
 		}
-		catch (Exception e) {Mobile.log(Mobile.LOG_WARNING, Manager.class.getPackage().getName() + "." + Manager.class.getSimpleName() + ": " + "Failed to change MIDI soundfont: " + e.getMessage()); e.printStackTrace(); }
+		catch (Exception e) {Mobile.log(Mobile.LOG_WARNING, Manager.class.getName() + ": " + "Failed to change MIDI soundfont: " + e.getMessage()); e.printStackTrace(); }
 	}
 
 	public static Synthesizer prepareSynthesizer() throws MidiUnavailableException
@@ -467,8 +467,8 @@ public class Manager
 			toneSequencer.open();
 
 			engineReady = true;
-			Mobile.log(Mobile.LOG_DEBUG, Manager.class.getPackage().getName() + "." + Manager.class.getSimpleName() + ": " + "Synthesizer for sequenced and tone data is ready.");
+			Mobile.log(Mobile.LOG_DEBUG, Manager.class.getName() + ": " + "Synthesizer for sequenced and tone data is ready.");
 		}
-		catch (MidiUnavailableException e) { Mobile.log(Mobile.LOG_ERROR, Manager.class.getPackage().getName() + "." + Manager.class.getSimpleName() + ": " + "Couldn't open Tone Player: " + e.getMessage()); }
+		catch (MidiUnavailableException e) { Mobile.log(Mobile.LOG_ERROR, Manager.class.getName() + ": " + "Couldn't open Tone Player: " + e.getMessage()); }
 	}
 }

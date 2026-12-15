@@ -23,6 +23,6 @@ public class IllegalModeException extends RuntimeException
 	
 	public IllegalModeException() { }
 
-	public IllegalModeException(String detailMessage) { Mobile.log(Mobile.LOG_ERROR, IllegalModeException.class.getPackage().getName() + "." + IllegalModeException.class.getSimpleName() + ": " + "IllegalModeException: " + detailMessage); }
+	public IllegalModeException(String detailMessage) { Mobile.log(Mobile.LOG_ERROR, IllegalModeException.class.getName() + ": " + "IllegalModeException: " + detailMessage); }
 
 }

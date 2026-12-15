@@ -127,7 +127,7 @@ public class PlatformFont
 				File dummyFile = new File(textfontDir.getPath() + File.separatorChar + "Put your ttf font here");
 				dummyFile.createNewFile();
 			}
-			catch(Exception e) { Mobile.log(Mobile.LOG_ERROR, PlatformFont.class.getPackage().getName() + "." + PlatformFont.class.getSimpleName() + ": " + "Failed to create custom font dir:" + e.getMessage()); }
+			catch(Exception e) { Mobile.log(Mobile.LOG_ERROR, PlatformFont.class.getName() + ": " + "Failed to create custom font dir:" + e.getMessage()); }
 		}
 
 		/* Get the first ttf font in the directory, if there's any */
@@ -150,7 +150,7 @@ public class PlatformFont
             }
 			catch (Exception e) // If there's an issue loading it, we can still fallback to the default
 			{
-				Mobile.log(Mobile.LOG_ERROR, PlatformFont.class.getPackage().getName() + "." + PlatformFont.class.getSimpleName() + ": " + "Failed to load custom font:" + e.getMessage());
+				Mobile.log(Mobile.LOG_ERROR, PlatformFont.class.getName() + ": " + "Failed to load custom font:" + e.getMessage());
 				// Fallback
 				String fontFace = "SansSerif";
 				if((isLCDUI ? getFace() : convertDoJaToLCDUIFace(getFace())) == Font.FACE_MONOSPACE) { fontFace = "Monospaced"; }

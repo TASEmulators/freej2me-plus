@@ -40,7 +40,7 @@ public class Vibrator extends TimerTask implements Runnable
     @Override
     public void run() 
     { 
-        Mobile.log(Mobile.LOG_WARNING, Vibrator.class.getPackage().getName() + "." + Vibrator.class.getSimpleName() + ": " + " run() ");
+        Mobile.log(Mobile.LOG_WARNING, Vibrator.class.getName() + ": " + " run() ");
     }
 
     public static void setVibrateTone(int tone) 
@@ -96,7 +96,7 @@ public class Vibrator extends TimerTask implements Runnable
 
     public static void setupVibration(final int duration, final int vibrateDuration, final int pauseDuration) 
     {
-        Mobile.log(Mobile.LOG_WARNING, Vibrator.class.getPackage().getName() + "." + Vibrator.class.getSimpleName() + ": " + " Vibration (Untested): " + duration + "| " + vibrateDuration + " |" + pauseDuration);
+        Mobile.log(Mobile.LOG_WARNING, Vibrator.class.getName() + ": " + " Vibration (Untested): " + duration + "| " + vibrateDuration + " |" + pauseDuration);
 
         try 
         {
@@ -155,6 +155,6 @@ public class Vibrator extends TimerTask implements Runnable
                 }
             });
             vibrationThread.start();
-        } catch (Exception e) { Mobile.log(Mobile.LOG_ERROR, Vibrator.class.getPackage().getName() + "." + Vibrator.class.getSimpleName() + ": " + "Couldn't start vibrator:" + e.getMessage()); }
+        } catch (Exception e) { Mobile.log(Mobile.LOG_ERROR, Vibrator.class.getName() + ": " + "Couldn't start vibrator:" + e.getMessage()); }
     }
 }

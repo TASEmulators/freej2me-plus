@@ -58,7 +58,7 @@ public class Clip
     {
 		Player player = null;
 		try  { player = Manager.createPlayer(new ByteArrayInputStream(stream), contentType); }
-        catch (Exception e) { Mobile.log(Mobile.LOG_WARNING, Clip.class.getPackage().getName() + "." + Clip.class.getSimpleName() + ": " + "failed to getPlayer: " + e.getMessage()); } 
+        catch (Exception e) { Mobile.log(Mobile.LOG_WARNING, Clip.class.getName() + ": " + "failed to getPlayer: " + e.getMessage()); } 
         
 		return player;
 	}

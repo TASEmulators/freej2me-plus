@@ -81,31 +81,31 @@ public class Keypad
 	// Actual constructor and methods.
 	public static char getAltedChar(char ch)
 	{
-		Mobile.log(Mobile.LOG_WARNING, Keypad.class.getPackage().getName() + "." + Keypad.class.getSimpleName() + ": " + "getAltedChar not implemented.");
+		Mobile.log(Mobile.LOG_WARNING, Keypad.class.getName() + ": " + "getAltedChar not implemented.");
 		return ' ';
 	}
 
 	public static Locale getLocale()
 	{
-		Mobile.log(Mobile.LOG_WARNING, Keypad.class.getPackage().getName() + "." + Keypad.class.getSimpleName() + ": " + "getUnaltedChar not implemented.");
+		Mobile.log(Mobile.LOG_WARNING, Keypad.class.getName() + ": " + "getUnaltedChar not implemented.");
 		return null;
 	}
 
 	public static char getUnaltedChar(char ch)
 	{
-		Mobile.log(Mobile.LOG_WARNING, Keypad.class.getPackage().getName() + "." + Keypad.class.getSimpleName() + ": " + "getUnaltedChar not implemented.");
+		Mobile.log(Mobile.LOG_WARNING, Keypad.class.getName() + ": " + "getUnaltedChar not implemented.");
 		return ' ';
 	}
 
 	public static char map(int keycode) 
 	{
-		Mobile.log(Mobile.LOG_WARNING, Keypad.class.getPackage().getName() + "." + Keypad.class.getSimpleName() + ": " + "map A not implemented. Key:" + keycode);
+		Mobile.log(Mobile.LOG_WARNING, Keypad.class.getName() + ": " + "map A not implemented. Key:" + keycode);
 		return ' ';
 	}
 
 	public static char map(int key, int status)
 	{
-		Mobile.log(Mobile.LOG_WARNING, Keypad.class.getPackage().getName() + "." + Keypad.class.getSimpleName() + ": " + "map B not implemented. Key:" + key + " " + status);
+		Mobile.log(Mobile.LOG_WARNING, Keypad.class.getName() + ": " + "map B not implemented. Key:" + key + " " + status);
 		return ' ';
 	}
 
@@ -113,19 +113,19 @@ public class Keypad
 	{
 		if (result == null) { return; }
 		
-		Mobile.log(Mobile.LOG_WARNING, Keypad.class.getPackage().getName() + "." + Keypad.class.getSimpleName() + ": " + "getKeyChars A not implemented.");
+		Mobile.log(Mobile.LOG_WARNING, Keypad.class.getName() + ": " + "getKeyChars A not implemented.");
 	}
 
 	public static void getKeyChars(int keycode, StringBuffer result)
 	{
 		if (result == null) { return; }
 
-		Mobile.log(Mobile.LOG_WARNING, Keypad.class.getPackage().getName() + "." + Keypad.class.getSimpleName() + ": " + "getKeyChars B not implemented.");
+		Mobile.log(Mobile.LOG_WARNING, Keypad.class.getName() + ": " + "getKeyChars B not implemented.");
 	}
 
 	public static int key(int keycode)
 	{ 
-		Mobile.log(Mobile.LOG_WARNING, Keypad.class.getPackage().getName() + "." + Keypad.class.getSimpleName() + ": " + "getKeyChars B not implemented. Key:" + keycode);
+		Mobile.log(Mobile.LOG_WARNING, Keypad.class.getName() + ": " + "getKeyChars B not implemented. Key:" + keycode);
 		return keycode & 0xFFFF;
 	}
 
@@ -133,7 +133,7 @@ public class Keypad
 
 	public static int getKeyCode(char ch, int status)
 	{
-		Mobile.log(Mobile.LOG_WARNING, Keypad.class.getPackage().getName() + "." + Keypad.class.getSimpleName() + ": " + "getKeyCode not implemented.");
+		Mobile.log(Mobile.LOG_WARNING, Keypad.class.getName() + ": " + "getKeyCode not implemented.");
 		return 0;
 	}
 
@@ -141,13 +141,13 @@ public class Keypad
 	
 	public static boolean isOnKeypad(char ch)
 	{
-		Mobile.log(Mobile.LOG_WARNING, Keypad.class.getPackage().getName() + "." + Keypad.class.getSimpleName() + ": " + "isOnKeypad not implemented.");
+		Mobile.log(Mobile.LOG_WARNING, Keypad.class.getName() + ": " + "isOnKeypad not implemented.");
 		return false;
 	}
 
 	public static boolean isValidKeyCode(int keycode)
 	{
-		Mobile.log(Mobile.LOG_WARNING, Keypad.class.getPackage().getName() + "." + Keypad.class.getSimpleName() + ": " + "isValidKeyCode not implemented.");
+		Mobile.log(Mobile.LOG_WARNING, Keypad.class.getName() + ": " + "isValidKeyCode not implemented.");
 		return false;
 	}
 

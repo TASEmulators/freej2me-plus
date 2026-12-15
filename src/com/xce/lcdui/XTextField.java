@@ -87,19 +87,19 @@ public class XTextField
 
     public boolean hasFocus()
     {
-        Mobile.log(Mobile.LOG_WARNING, XTextField.class.getPackage().getName() + "." + XTextField.class.getSimpleName() + ": " + "hasFocus:" + this.focus);
+        Mobile.log(Mobile.LOG_WARNING, XTextField.class.getName() + ": " + "hasFocus:" + this.focus);
         return this.focus;
     }
 
     public void setFocus(boolean focus)
     {
-        Mobile.log(Mobile.LOG_WARNING, XTextField.class.getPackage().getName() + "." + XTextField.class.getSimpleName() + ": " + "setFocus:" + focus);
+        Mobile.log(Mobile.LOG_WARNING, XTextField.class.getName() + ": " + "setFocus:" + focus);
         this.focus = focus;
     }
 
     public void inputChar(char key)
     {
-        Mobile.log(Mobile.LOG_WARNING, XTextField.class.getPackage().getName() + "." + XTextField.class.getSimpleName() + ": " + "inputChar " + key);
+        Mobile.log(Mobile.LOG_WARNING, XTextField.class.getName() + ": " + "inputChar " + key);
         textField.insert(new String(new char[]{key}), textField.getCaretPosition());
     }
 }

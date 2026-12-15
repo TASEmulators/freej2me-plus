@@ -27,7 +27,7 @@ public class RangeCondition implements Condition
 
     public RangeCondition(double lowerLimit, String lowerOp, double upperLimit, String upperOp) 
     {
-        Mobile.log(Mobile.LOG_WARNING, RangeCondition.class.getPackage().getName() + "." + RangeCondition.class.getSimpleName() + ": " + "Created new RangeCondition.");
+        Mobile.log(Mobile.LOG_WARNING, RangeCondition.class.getName() + ": " + "Created new RangeCondition.");
         this.lowerLimit = lowerLimit;
         this.lowerOp = lowerOp;
         this.upperLimit = upperLimit;

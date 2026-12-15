@@ -24,7 +24,7 @@ public class Unit
 
 	public Unit(String symbol) 
 	{ 
-		Mobile.log(Mobile.LOG_WARNING, Unit.class.getPackage().getName() + "." + Unit.class.getSimpleName() + ": " + "Created new Unit with symbol " + symbol + ".");
+		Mobile.log(Mobile.LOG_WARNING, Unit.class.getName() + ": " + "Created new Unit with symbol " + symbol + ".");
 		this.symbol = symbol; 
 	}
 

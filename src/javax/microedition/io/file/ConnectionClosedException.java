@@ -23,6 +23,6 @@ public class ConnectionClosedException extends RuntimeException
 	
 	public ConnectionClosedException() { }
 
-	public ConnectionClosedException(String detailMessage) { Mobile.log(Mobile.LOG_ERROR, ConnectionClosedException.class.getPackage().getName() + "." + ConnectionClosedException.class.getSimpleName() + ": " + "ConnectionClosedException: " + detailMessage); }
+	public ConnectionClosedException(String detailMessage) { Mobile.log(Mobile.LOG_ERROR, ConnectionClosedException.class.getName() + ": " + "ConnectionClosedException: " + detailMessage); }
 	
 }

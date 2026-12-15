@@ -281,7 +281,7 @@ public final class Bitstream implements BitstreamErrors
 			if ((ex.getErrorCode()==INVALIDFRAME))
 			{
 				// Try to skip this frame.
-				Mobile.log(Mobile.LOG_DEBUG, Bitstream.class.getPackage().getName() + "." + Bitstream.class.getSimpleName() + ": " + "INVALIDFRAME");
+				Mobile.log(Mobile.LOG_DEBUG, Bitstream.class.getName() + ": " + "INVALIDFRAME");
 				try
 				{
 					closeFrame();

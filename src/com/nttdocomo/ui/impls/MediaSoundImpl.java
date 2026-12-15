@@ -61,19 +61,19 @@ public class MediaSoundImpl implements com.nttdocomo.ui.MediaSound
 			}
 			else { player = Manager.createPlayer(s); }
 		}
-        catch (Exception e) { Mobile.log(Mobile.LOG_WARNING, MediaSoundImpl.class.getPackage().getName() + "." + MediaSoundImpl.class.getSimpleName() + ": " + "Failed to create Player from "+ s + " :" + e.getMessage()); }
+        catch (Exception e) { Mobile.log(Mobile.LOG_WARNING, MediaSoundImpl.class.getName() + ": " + "Failed to create Player from "+ s + " :" + e.getMessage()); }
     }
 
 	public MediaSoundImpl(final InputStream inputStream) 
     { 
         try { player = Manager.createPlayer(inputStream, ""); }
-        catch (Exception e) { Mobile.log(Mobile.LOG_WARNING, MediaSoundImpl.class.getPackage().getName() + "." + MediaSoundImpl.class.getSimpleName() + ": " + "Failed to create Player from inputStream:" + e.getMessage()); }
+        catch (Exception e) { Mobile.log(Mobile.LOG_WARNING, MediaSoundImpl.class.getName() + ": " + "Failed to create Player from inputStream:" + e.getMessage()); }
     }
 
 	public MediaSoundImpl(final byte[] array) 
     { 
         try { player = Manager.createPlayer(new ByteArrayInputStream(array), ""); }
-        catch (Exception e) { Mobile.log(Mobile.LOG_WARNING, MediaSoundImpl.class.getPackage().getName() + "." + MediaSoundImpl.class.getSimpleName() + ": " + "Failed to create Player from byte array:" + e.getMessage()); }
+        catch (Exception e) { Mobile.log(Mobile.LOG_WARNING, MediaSoundImpl.class.getName() + ": " + "Failed to create Player from byte array:" + e.getMessage()); }
     }
 
 	public void use() throws ConnectionException, UIException { use(null, false); }

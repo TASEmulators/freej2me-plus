@@ -24,7 +24,7 @@ public final class ObjectCondition implements Condition
 
 	public ObjectCondition(Object limit) 
     {
-        Mobile.log(Mobile.LOG_WARNING, ObjectCondition.class.getPackage().getName() + "." + ObjectCondition.class.getSimpleName() + ": " + "Created new ObjectCondition.");
+        Mobile.log(Mobile.LOG_WARNING, ObjectCondition.class.getName() + ": " + "Created new ObjectCondition.");
         this.limit = limit; 
     }
 

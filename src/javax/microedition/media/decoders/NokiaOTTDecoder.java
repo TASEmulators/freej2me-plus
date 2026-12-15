@@ -94,7 +94,7 @@ public class NokiaOTTDecoder
 		
 			// Validate command length
 			int commandLength = readBits(8); // Command Length is 8 bits, so get them from the bit array.
-			Mobile.log(Mobile.LOG_DEBUG, NokiaOTTDecoder.class.getPackage().getName() + "." + NokiaOTTDecoder.class.getSimpleName() + ": " + "Command length: " + commandLength);
+			Mobile.log(Mobile.LOG_DEBUG, NokiaOTTDecoder.class.getName() + ": " + "Command length: " + commandLength);
 		
 			for (int i = 0; i < commandLength; i++) 
 			{
@@ -103,16 +103,16 @@ public class NokiaOTTDecoder
 				switch (commandType) 
 				{
 					case 0x4A: // Ringing tone programming
-						Mobile.log(Mobile.LOG_DEBUG, NokiaOTTDecoder.class.getPackage().getName() + "." + NokiaOTTDecoder.class.getSimpleName() + ": " + "Ringing tone programming detected.");
+						Mobile.log(Mobile.LOG_DEBUG, NokiaOTTDecoder.class.getName() + ": " + "Ringing tone programming detected.");
 						parseRingingTone(track);
 						i++; // We processed another command inside ringingTone
 						break;
 					case 0x44: // Unicode
-						Mobile.log(Mobile.LOG_WARNING, NokiaOTTDecoder.class.getPackage().getName() + "." + NokiaOTTDecoder.class.getSimpleName() + ": " + "Unicode detected.");
+						Mobile.log(Mobile.LOG_WARNING, NokiaOTTDecoder.class.getName() + ": " + "Unicode detected.");
 						parseUnicode();
 						break;
 					case 0x3A: // Sound
-						Mobile.log(Mobile.LOG_DEBUG, NokiaOTTDecoder.class.getPackage().getName() + "." + NokiaOTTDecoder.class.getSimpleName() + ": " + "Sound detected.");
+						Mobile.log(Mobile.LOG_DEBUG, NokiaOTTDecoder.class.getName() + ": " + "Sound detected.");
 						parseSound(track);
 						break;
 					case 0xA: // Cancel command, the specification says nothing about what it really does... Does any actual OTT/OTA ringtone use this?
@@ -124,13 +124,13 @@ public class NokiaOTTDecoder
 						{
 							throw new IllegalArgumentException("Invalid cancel command specifier");
 						}
-						Mobile.log(Mobile.LOG_WARNING, NokiaOTTDecoder.class.getPackage().getName() + "." + NokiaOTTDecoder.class.getSimpleName() + ": " + "Cancel command detected. Returning.");
+						Mobile.log(Mobile.LOG_WARNING, NokiaOTTDecoder.class.getName() + ": " + "Cancel command detected. Returning.");
 						break;
 					case 0x0: // This should happen at the end of every parsing procedure.
-						Mobile.log(Mobile.LOG_DEBUG, NokiaOTTDecoder.class.getPackage().getName() + "." + NokiaOTTDecoder.class.getSimpleName() + ": " + "End of ringtone programming!");
+						Mobile.log(Mobile.LOG_DEBUG, NokiaOTTDecoder.class.getName() + ": " + "End of ringtone programming!");
 						break;
 					default: // If this is the case, we can't parse the header, so just return outright
-						Mobile.log(Mobile.LOG_ERROR, NokiaOTTDecoder.class.getPackage().getName() + "." + NokiaOTTDecoder.class.getSimpleName() + ": " + "Unknown command type: " + Integer.toBinaryString(commandType));
+						Mobile.log(Mobile.LOG_ERROR, NokiaOTTDecoder.class.getName() + ": " + "Unknown command type: " + Integer.toBinaryString(commandType));
 						break;
 				}
 			}
@@ -142,9 +142,9 @@ public class NokiaOTTDecoder
 				MidiSystem.write(sequence, 0, output);
 				return output.toByteArray();
 			}
-			catch (IOException e) { Mobile.log(Mobile.LOG_ERROR, NokiaOTTDecoder.class.getPackage().getName() + "." + NokiaOTTDecoder.class.getSimpleName() + ": " + " couldn't write converted Tone Sequence:" + e.getMessage()); return null;}
+			catch (IOException e) { Mobile.log(Mobile.LOG_ERROR, NokiaOTTDecoder.class.getName() + ": " + " couldn't write converted Tone Sequence:" + e.getMessage()); return null;}
 		} 
-		catch(InvalidMidiDataException e) { Mobile.log(Mobile.LOG_ERROR, NokiaOTTDecoder.class.getPackage().getName() + "." + NokiaOTTDecoder.class.getSimpleName() + ": " + " couldn't convert Tone Sequence:" + e.getMessage()); return null;}
+		catch(InvalidMidiDataException e) { Mobile.log(Mobile.LOG_ERROR, NokiaOTTDecoder.class.getName() + ": " + " couldn't convert Tone Sequence:" + e.getMessage()); return null;}
 	}
 
 	private static void parseRingingTone(Track track) 
@@ -157,7 +157,7 @@ public class NokiaOTTDecoder
 		
 		if(nextCheck == 0x1D) 
 		{ 
-			Mobile.log(Mobile.LOG_DEBUG, NokiaOTTDecoder.class.getPackage().getName() + "." + NokiaOTTDecoder.class.getSimpleName() + ": " + "Detected Sound!" );
+			Mobile.log(Mobile.LOG_DEBUG, NokiaOTTDecoder.class.getName() + ": " + "Detected Sound!" );
 			parseSound(track);
 		} 
 		else if(nextCheck == 0x22) 
@@ -175,7 +175,7 @@ public class NokiaOTTDecoder
 	private static void parseUnicode()
 	{
 		short unicode = (short) readBits(16);
-		Mobile.log(Mobile.LOG_WARNING, NokiaOTTDecoder.class.getPackage().getName() + "." + NokiaOTTDecoder.class.getSimpleName() + ": " + "Unicode:" + unicode);
+		Mobile.log(Mobile.LOG_WARNING, NokiaOTTDecoder.class.getName() + ": " + "Unicode:" + unicode);
 	}
 
 	private static void parseSound(Track track) 
@@ -186,27 +186,27 @@ public class NokiaOTTDecoder
 		switch (songType) 
 		{
 			case 0x1: // Basic song type
-				Mobile.log(Mobile.LOG_DEBUG, NokiaOTTDecoder.class.getPackage().getName() + "." + NokiaOTTDecoder.class.getSimpleName() + ": " + "Basic Song Detected!");
+				Mobile.log(Mobile.LOG_DEBUG, NokiaOTTDecoder.class.getName() + ": " + "Basic Song Detected!");
 				parseBasicSong(track);
 				break;
 			case 0x2: // Temporary song type
-				Mobile.log(Mobile.LOG_DEBUG, NokiaOTTDecoder.class.getPackage().getName() + "." + NokiaOTTDecoder.class.getSimpleName() + ": " + "Temporary Song Detected!");
+				Mobile.log(Mobile.LOG_DEBUG, NokiaOTTDecoder.class.getName() + ": " + "Temporary Song Detected!");
 				parseTemporarySong(track);
 				break;
 
 			// These are all 'reserved for future extension' in the latest
 			// spec revision i have (v3.0.0), likely never actually used.
 			case 0x3: // MIDI song type
-				Mobile.log(Mobile.LOG_WARNING, NokiaOTTDecoder.class.getPackage().getName() + "." + NokiaOTTDecoder.class.getSimpleName() + ": " + "MIDI Song Detected!");
+				Mobile.log(Mobile.LOG_WARNING, NokiaOTTDecoder.class.getName() + ": " + "MIDI Song Detected!");
 				throw new IllegalArgumentException("Unsupported song format");
 			case 0x4: // Digitized song type
-				Mobile.log(Mobile.LOG_WARNING, NokiaOTTDecoder.class.getPackage().getName() + "." + NokiaOTTDecoder.class.getSimpleName() + ": " + "Digitized Song Detected!");
+				Mobile.log(Mobile.LOG_WARNING, NokiaOTTDecoder.class.getName() + ": " + "Digitized Song Detected!");
 				throw new IllegalArgumentException("Unsupported song format");
 			case 0x5: // Polyphonic song type
-				Mobile.log(Mobile.LOG_WARNING, NokiaOTTDecoder.class.getPackage().getName() + "." + NokiaOTTDecoder.class.getSimpleName() + ": " + "Polyphonic Song Detected!");
+				Mobile.log(Mobile.LOG_WARNING, NokiaOTTDecoder.class.getName() + ": " + "Polyphonic Song Detected!");
 				throw new IllegalArgumentException("Unsupported song format");
 			default:
-				Mobile.log(Mobile.LOG_ERROR, NokiaOTTDecoder.class.getPackage().getName() + "." + NokiaOTTDecoder.class.getSimpleName() + ": " + "Unknown song type: " + Integer.toBinaryString(songType));
+				Mobile.log(Mobile.LOG_ERROR, NokiaOTTDecoder.class.getName() + ": " + "Unknown song type: " + Integer.toBinaryString(songType));
 				throw new IllegalArgumentException("Unsupported song format");
 		}
 	}
@@ -222,7 +222,7 @@ public class NokiaOTTDecoder
 			char character = (char) readBits(8);
 			title.append(character);
 		}
-		Mobile.log(Mobile.LOG_DEBUG, NokiaOTTDecoder.class.getPackage().getName() + "." + NokiaOTTDecoder.class.getSimpleName() + ": " + "Title Length:" + titleLength + " | Basic Song Title: " + title.toString());
+		Mobile.log(Mobile.LOG_DEBUG, NokiaOTTDecoder.class.getName() + ": " + "Title Length:" + titleLength + " | Basic Song Title: " + title.toString());
 		
 		// Read song sequence length
 		parseTemporarySong(track);
@@ -232,7 +232,7 @@ public class NokiaOTTDecoder
 	{
 		// Read song sequence length
 		int songSequenceLength = readBits(8); // Read the number of patterns
-		Mobile.log(Mobile.LOG_DEBUG, NokiaOTTDecoder.class.getPackage().getName() + "." + NokiaOTTDecoder.class.getSimpleName() + ": " + "Song Sequence Length: " + songSequenceLength);
+		Mobile.log(Mobile.LOG_DEBUG, NokiaOTTDecoder.class.getName() + ": " + "Song Sequence Length: " + songSequenceLength);
 	
 		// Parse each song pattern
 		for (int i = 0; i < songSequenceLength; i++) { parseSongPattern(track); }
@@ -245,9 +245,9 @@ public class NokiaOTTDecoder
 		int patternId = readBits(2); // 2 bits for pattern ID
 		int loopValue = readBits(4); // 4 bits for loop value
 
-		Mobile.log(Mobile.LOG_DEBUG, NokiaOTTDecoder.class.getPackage().getName() + "." + NokiaOTTDecoder.class.getSimpleName() + ": " + "Pattern Header - ID: " + patternHeader + ", Pattern ID: " + patternId + ", Loop Value: " + loopValue);
+		Mobile.log(Mobile.LOG_DEBUG, NokiaOTTDecoder.class.getName() + ": " + "Pattern Header - ID: " + patternHeader + ", Pattern ID: " + patternId + ", Loop Value: " + loopValue);
 	
-		if(loopValue == 0xF) { Mobile.log(Mobile.LOG_WARNING, NokiaOTTDecoder.class.getPackage().getName() + "." + NokiaOTTDecoder.class.getSimpleName() + ": " + "OTA/OTT Tone Infinite Loop parsing is not implemented. Parsing pattern without loop..."); loopValue = 0; }
+		if(loopValue == 0xF) { Mobile.log(Mobile.LOG_WARNING, NokiaOTTDecoder.class.getName() + ": " + "OTA/OTT Tone Infinite Loop parsing is not implemented. Parsing pattern without loop..."); loopValue = 0; }
 
 		// Marker for the current pattern start position, as we'll re-read it as many times as there are loops.
 		int loopParsePosMark = parsePos; 
@@ -264,7 +264,7 @@ public class NokiaOTTDecoder
 			// For specifier 0b00000000, we must reuse the prior pattern
 			if (patternSpecifier == 0x0)
 			{
-				Mobile.log(Mobile.LOG_WARNING, NokiaOTTDecoder.class.getPackage().getName() + "." + NokiaOTTDecoder.class.getSimpleName() + ": " + "Using already-defined pattern.");
+				Mobile.log(Mobile.LOG_WARNING, NokiaOTTDecoder.class.getName() + ": " + "Using already-defined pattern.");
 				
 				// Well restore back to this position after reusing a pattern
 				restorePatternPos = parsePos;
@@ -273,7 +273,7 @@ public class NokiaOTTDecoder
 				// Parse/Loop the last known pattern
 				while(loopValue >= 0) 
 				{
-					Mobile.log(Mobile.LOG_DEBUG, NokiaOTTDecoder.class.getPackage().getName() + "." + NokiaOTTDecoder.class.getSimpleName() + ": " + "New pattern length: " + patternSpecifier);
+					Mobile.log(Mobile.LOG_DEBUG, NokiaOTTDecoder.class.getName() + ": " + "New pattern length: " + patternSpecifier);
 			
 					parsePos = lastPatternPos;
 					curBitPos = lastPatternBitPos;
@@ -293,7 +293,7 @@ public class NokiaOTTDecoder
 			// This means we have a new pattern length
 			else 
 			{
-				Mobile.log(Mobile.LOG_DEBUG, NokiaOTTDecoder.class.getPackage().getName() + "." + NokiaOTTDecoder.class.getSimpleName() + ": " + "New pattern length: " + patternSpecifier);
+				Mobile.log(Mobile.LOG_DEBUG, NokiaOTTDecoder.class.getName() + ": " + "New pattern length: " + patternSpecifier);
 				int numberOfInstructions = patternSpecifier; // The number of instructions to read
 		
 				lastPatternLen = numberOfInstructions;
@@ -316,7 +316,7 @@ public class NokiaOTTDecoder
 		// Read the instruction type (could be a note, scale, style, tempo, or volume)
 		int instructionType = readBits(3); // 3 bits for instruction ID
 
-		Mobile.log(Mobile.LOG_DEBUG, NokiaOTTDecoder.class.getPackage().getName() + "." + NokiaOTTDecoder.class.getSimpleName() + ": " + "instructionType: " + instructionType);
+		Mobile.log(Mobile.LOG_DEBUG, NokiaOTTDecoder.class.getName() + ": " + "instructionType: " + instructionType);
 
 		switch (instructionType) 
 		{
@@ -336,7 +336,7 @@ public class NokiaOTTDecoder
 				parseVolumeInstruction(track);
 				break;
 			default:
-				Mobile.log(Mobile.LOG_ERROR, NokiaOTTDecoder.class.getPackage().getName() + "." + NokiaOTTDecoder.class.getSimpleName() + ": " + "Unknown instruction type: " + Integer.toBinaryString(instructionType));
+				Mobile.log(Mobile.LOG_ERROR, NokiaOTTDecoder.class.getName() + ": " + "Unknown instruction type: " + Integer.toBinaryString(instructionType));
 				break;
 		}
 	}
@@ -353,7 +353,7 @@ public class NokiaOTTDecoder
 		// Calculate duration in ticks (depends on MIDI PPQ and duration settings)
 		int ticks = convertDurationToTicks(noteDuration, durationSpecifier);
 
-		Mobile.log(Mobile.LOG_DEBUG, NokiaOTTDecoder.class.getPackage().getName() + "." + NokiaOTTDecoder.class.getSimpleName() + ": " + "noteDuration: " + noteDuration + "| durationSpecifier: " + durationSpecifier);
+		Mobile.log(Mobile.LOG_DEBUG, NokiaOTTDecoder.class.getName() + ": " + "noteDuration: " + noteDuration + "| durationSpecifier: " + durationSpecifier);
 	
 		// Create MIDI events for the note, accounting for the current Note Style.
 		try 
@@ -385,7 +385,7 @@ public class NokiaOTTDecoder
 			
 			curTick += ticks;
 		}
-		catch (InvalidMidiDataException e) { Mobile.log(Mobile.LOG_ERROR, NokiaOTTDecoder.class.getPackage().getName() + "." + NokiaOTTDecoder.class.getSimpleName() + ": " + "Couldn't parse note instruction:" + e.getMessage()); }
+		catch (InvalidMidiDataException e) { Mobile.log(Mobile.LOG_ERROR, NokiaOTTDecoder.class.getName() + ": " + "Couldn't parse note instruction:" + e.getMessage()); }
 	}
 
 	private static void parseScaleInstruction() 
@@ -395,23 +395,23 @@ public class NokiaOTTDecoder
 		switch (scaleValue) 
 		{
 			case 0x0:
-				Mobile.log(Mobile.LOG_DEBUG, NokiaOTTDecoder.class.getPackage().getName() + "." + NokiaOTTDecoder.class.getSimpleName() + ": " + "Scale-1: A = 440 Hz");
+				Mobile.log(Mobile.LOG_DEBUG, NokiaOTTDecoder.class.getName() + ": " + "Scale-1: A = 440 Hz");
 				noteScale = 0.5f;
 				break;
 			case 0x1:
-				Mobile.log(Mobile.LOG_DEBUG, NokiaOTTDecoder.class.getPackage().getName() + "." + NokiaOTTDecoder.class.getSimpleName() + ": " + "Scale-2: A = 880 Hz (default)");
+				Mobile.log(Mobile.LOG_DEBUG, NokiaOTTDecoder.class.getName() + ": " + "Scale-2: A = 880 Hz (default)");
 				noteScale = 1f;
 				break;
 			case 0x2:
-				Mobile.log(Mobile.LOG_DEBUG, NokiaOTTDecoder.class.getPackage().getName() + "." + NokiaOTTDecoder.class.getSimpleName() + ": " + "Scale-3: A = 1.76 kHz");
+				Mobile.log(Mobile.LOG_DEBUG, NokiaOTTDecoder.class.getName() + ": " + "Scale-3: A = 1.76 kHz");
 				noteScale = 2f;
 				break;
 			case 0x3:
-				Mobile.log(Mobile.LOG_DEBUG, NokiaOTTDecoder.class.getPackage().getName() + "." + NokiaOTTDecoder.class.getSimpleName() + ": " + "Scale-4: A = 3.52 kHz");
+				Mobile.log(Mobile.LOG_DEBUG, NokiaOTTDecoder.class.getName() + ": " + "Scale-4: A = 3.52 kHz");
 				noteScale = 4f;
 				break;
 			default:
-				Mobile.log(Mobile.LOG_ERROR, NokiaOTTDecoder.class.getPackage().getName() + "." + NokiaOTTDecoder.class.getSimpleName() + ": " + "Unknown scale value");
+				Mobile.log(Mobile.LOG_ERROR, NokiaOTTDecoder.class.getName() + ": " + "Unknown scale value");
 				break;
 		}
 	}
@@ -423,22 +423,22 @@ public class NokiaOTTDecoder
 		switch (styleValue) 
 		{
 			case 0x0:
-				Mobile.log(Mobile.LOG_DEBUG, NokiaOTTDecoder.class.getPackage().getName() + "." + NokiaOTTDecoder.class.getSimpleName() + ": " + "Natural Style (rest between notes)");
+				Mobile.log(Mobile.LOG_DEBUG, NokiaOTTDecoder.class.getName() + ": " + "Natural Style (rest between notes)");
 				noteStyle = NATURAL_STYLE;
 				break;
 			case 0x1:
-				Mobile.log(Mobile.LOG_DEBUG, NokiaOTTDecoder.class.getPackage().getName() + "." + NokiaOTTDecoder.class.getSimpleName() + ": " + "Continuous Style (no rest between notes)");
+				Mobile.log(Mobile.LOG_DEBUG, NokiaOTTDecoder.class.getName() + ": " + "Continuous Style (no rest between notes)");
 				noteStyle = CONTINUOUS_STYLE;
 				break;
 			case 0x2:
-				Mobile.log(Mobile.LOG_DEBUG, NokiaOTTDecoder.class.getPackage().getName() + "." + NokiaOTTDecoder.class.getSimpleName() + ": " + "Staccato Style (shorter notes)");
+				Mobile.log(Mobile.LOG_DEBUG, NokiaOTTDecoder.class.getName() + ": " + "Staccato Style (shorter notes)");
 				noteStyle = STACCATO_STYLE;
 				break;
 			case 0x3:
-				Mobile.log(Mobile.LOG_DEBUG, NokiaOTTDecoder.class.getPackage().getName() + "." + NokiaOTTDecoder.class.getSimpleName() + ": " + "RESERVED");
+				Mobile.log(Mobile.LOG_DEBUG, NokiaOTTDecoder.class.getName() + ": " + "RESERVED");
 				break;
 			default:
-				Mobile.log(Mobile.LOG_ERROR, NokiaOTTDecoder.class.getPackage().getName() + "." + NokiaOTTDecoder.class.getSimpleName() + ": " + "Unknown style value");
+				Mobile.log(Mobile.LOG_ERROR, NokiaOTTDecoder.class.getName() + ": " + "Unknown style value");
 				break;
 		}
 	}
@@ -483,7 +483,7 @@ public class NokiaOTTDecoder
 			case 0x1D: bpm = 715; break;
 			case 0x1E: bpm = 800; break;
 			case 0x1F: bpm = 900; break;
-			default: Mobile.log(Mobile.LOG_ERROR, NokiaOTTDecoder.class.getPackage().getName() + "." + NokiaOTTDecoder.class.getSimpleName() + ": " + "Unknown BPM value");
+			default: Mobile.log(Mobile.LOG_ERROR, NokiaOTTDecoder.class.getName() + ": " + "Unknown BPM value");
 		}
 
 		int microsecondsPerBeat = 60000000 / bpm; 
@@ -497,9 +497,9 @@ public class NokiaOTTDecoder
 				(byte) (microsecondsPerBeat)
 			}, 3);
 			track.add(new MidiEvent(metaMessage, curTick)); // Add BPM change event at the current tick pos
-			Mobile.log(Mobile.LOG_DEBUG, NokiaOTTDecoder.class.getPackage().getName() + "." + NokiaOTTDecoder.class.getSimpleName() + ": " + "Tempo Instruction - BPM: " + bpm);
+			Mobile.log(Mobile.LOG_DEBUG, NokiaOTTDecoder.class.getName() + ": " + "Tempo Instruction - BPM: " + bpm);
 		}
-		catch (InvalidMidiDataException e) { Mobile.log(Mobile.LOG_ERROR, NokiaOTTDecoder.class.getPackage().getName() + "." + NokiaOTTDecoder.class.getSimpleName() + ": " + "Error adding BPM event:" + e.getMessage()); }
+		catch (InvalidMidiDataException e) { Mobile.log(Mobile.LOG_ERROR, NokiaOTTDecoder.class.getName() + ": " + "Error adding BPM event:" + e.getMessage()); }
 	}
 	
 	private static void parseVolumeInstruction(Track track) 
@@ -560,7 +560,7 @@ public class NokiaOTTDecoder
 				midiVolume = 127;
 				break;
 		}
-		Mobile.log(Mobile.LOG_DEBUG, NokiaOTTDecoder.class.getPackage().getName() + "." + NokiaOTTDecoder.class.getSimpleName() + ": " + "Volume Instruction: " + volumeValue);
+		Mobile.log(Mobile.LOG_DEBUG, NokiaOTTDecoder.class.getName() + ": " + "Volume Instruction: " + volumeValue);
 
 		// Add a MIDI volume change event into the current tick position.
 		try 
@@ -569,7 +569,7 @@ public class NokiaOTTDecoder
 			volumeEvent.setMessage(ShortMessage.CONTROL_CHANGE, 0, 7, midiVolume);
 			track.add(new MidiEvent(volumeEvent, curTick));
 		} 
-		catch (InvalidMidiDataException e) { Mobile.log(Mobile.LOG_ERROR, NokiaOTTDecoder.class.getPackage().getName() + "." + NokiaOTTDecoder.class.getSimpleName() + ": " + "Error on volume change event:" + e.getMessage()); }
+		catch (InvalidMidiDataException e) { Mobile.log(Mobile.LOG_ERROR, NokiaOTTDecoder.class.getName() + ": " + "Error on volume change event:" + e.getMessage()); }
 	}
 	
 	private static int convertNoteValueToMidi(int noteValue) 
@@ -580,7 +580,7 @@ public class NokiaOTTDecoder
 		switch (noteValue) 
 		{
 			case 0x0: 
-			Mobile.log(Mobile.LOG_DEBUG, NokiaOTTDecoder.class.getPackage().getName() + "." + NokiaOTTDecoder.class.getSimpleName() + ": " + "Parsed Pause note. "); 
+			Mobile.log(Mobile.LOG_DEBUG, NokiaOTTDecoder.class.getName() + ": " + "Parsed Pause note. "); 
 			return -1; // Pause (no MIDI note)
 			case 0x1: baseFrequency = 523; break;// C1
 			case 0x2: baseFrequency = 554; break;// C#1 (D1b)
@@ -595,7 +595,7 @@ public class NokiaOTTDecoder
 			case 0xB: baseFrequency = 932; break;// A#1
 			case 0xC: baseFrequency = 988; break;// B(or H)1
 			default:
-			Mobile.log(Mobile.LOG_WARNING, NokiaOTTDecoder.class.getPackage().getName() + "." + NokiaOTTDecoder.class.getSimpleName() + ": " + "Parsed Note: " + noteStrings[noteValue] + ". Returning a pause instead."); 
+			Mobile.log(Mobile.LOG_WARNING, NokiaOTTDecoder.class.getName() + ": " + "Parsed Note: " + noteStrings[noteValue] + ". Returning a pause instead."); 
 			return -1; // Invalid note, but CaveCab tries to add notes with reserved values. Let's just return a pause instead of causing issues for midi playback.
 		}
 
@@ -615,7 +615,7 @@ public class NokiaOTTDecoder
 			int octave = (int) Math.floor(Math.log(noteScale) / Math.log(2));
 			if(octave < 0) { octave = 0; }
 
-			Mobile.log(Mobile.LOG_DEBUG, NokiaOTTDecoder.class.getPackage().getName() + "." + NokiaOTTDecoder.class.getSimpleName() + ": " + "Parsed Note: " + noteStrings[noteValue] + (octave+1) + " | Converted to Midi:" + noteFromFreq);
+			Mobile.log(Mobile.LOG_DEBUG, NokiaOTTDecoder.class.getName() + ": " + "Parsed Note: " + noteStrings[noteValue] + (octave+1) + " | Converted to Midi:" + noteFromFreq);
 		}
 
 		return noteFromFreq;

@@ -83,7 +83,7 @@ public class RecordStore
 
 		basename = generateBaseName(vendorname, recordStoreName);
 
-		Mobile.log(Mobile.LOG_DEBUG, RecordStore.class.getPackage().getName() + "." + RecordStore.class.getSimpleName() + ": " + "> RecordStore "+basename);
+		Mobile.log(Mobile.LOG_DEBUG, RecordStore.class.getName() + ": " + "> RecordStore "+basename);
 
 		records = new Vector<byte[]>();
 		recordIds = new Vector<Integer>();
@@ -115,16 +115,16 @@ public class RecordStore
 
 		if(!file.exists())
 		{
-			Mobile.log(Mobile.LOG_DEBUG, RecordStore.class.getPackage().getName() + "." + RecordStore.class.getSimpleName() + ": New recordStore file format not found, checking for legacy one...");
+			Mobile.log(Mobile.LOG_DEBUG, RecordStore.class.getName() + ": New recordStore file format not found, checking for legacy one...");
 			file = new File(rmsPath+"/"+name);
 			if(!file.exists())
 			{
-				Mobile.log(Mobile.LOG_DEBUG, RecordStore.class.getPackage().getName() + "." + RecordStore.class.getSimpleName() + ": Legacy recordStore file not found either, will create if necessary...");
+				Mobile.log(Mobile.LOG_DEBUG, RecordStore.class.getName() + ": Legacy recordStore file not found either, will create if necessary...");
 				loadRecordStore(createIfNecessary);
 			}
 			else
 			{
-				Mobile.log(Mobile.LOG_DEBUG, RecordStore.class.getPackage().getName() + "." + RecordStore.class.getSimpleName() + ": Legacy recordStore file found! Converting to new format...");
+				Mobile.log(Mobile.LOG_DEBUG, RecordStore.class.getName() + ": Legacy recordStore file found! Converting to new format...");
 				loadLegacyRecordStore(rmsPath+"/"+name, createIfNecessary);
 			}
 
@@ -145,7 +145,7 @@ public class RecordStore
 	// We don't add anything to recordIds here, as all this does is load records when a recordStore is opened (recordIds are loaded right after lastModified)
 	private void loadRecord(byte[] data, int offset, int numBytes)
 	{
-		Mobile.log(Mobile.LOG_DEBUG, RecordStore.class.getPackage().getName() + "." + RecordStore.class.getSimpleName() + ": " + "loading Record...");
+		Mobile.log(Mobile.LOG_DEBUG, RecordStore.class.getName() + ": " + "loading Record...");
 		byte[] rec = null;
 		if (numBytes > 0 && data != null)
 		{
@@ -231,7 +231,7 @@ public class RecordStore
 
 	public int addRecord(byte[] data, int offset, int numBytes, int tag) throws RecordStoreException, RecordStoreFullException, SecurityException
 	{
-		Mobile.log(Mobile.LOG_DEBUG, RecordStore.class.getPackage().getName() + "." + RecordStore.class.getSimpleName() + ": " + "> Add Record "+nextid+ " to "+name + " with tag " + tag + ", length " + numBytes + " and data " + (data != null? Arrays.toString(data) : "null"));
+		Mobile.log(Mobile.LOG_DEBUG, RecordStore.class.getName() + ": " + "> Add Record "+nextid+ " to "+name + " with tag " + tag + ", length " + numBytes + " and data " + (data != null? Arrays.toString(data) : "null"));
 
 		if(!recordStoreIsOpen) { throw new RecordStoreNotOpenException("Cannot add record, as Record Store is not open"); }
 		if(!Mobile.getPlatform().loader.suitename.equals(this.suitename) && !writablebyothers) { throw new SecurityException("This suite does not have write access to this RecordStore"); }
@@ -271,10 +271,10 @@ public class RecordStore
 	{
 		if (!recordStoreIsOpen) { throw new RecordStoreNotOpenException("Record Store is not open at this time"); }
 
-		Mobile.log(Mobile.LOG_DEBUG, RecordStore.class.getPackage().getName() + "." + RecordStore.class.getSimpleName() + ": " + "> Close Record");
+		Mobile.log(Mobile.LOG_DEBUG, RecordStore.class.getName() + ": " + "> Close Record");
 		if (--recordsOpened > 0) { return; }
 
-		Mobile.log(Mobile.LOG_DEBUG, RecordStore.class.getPackage().getName() + "." + RecordStore.class.getSimpleName() + ": " + "> No more stores opened for " + name + ", cleaning up.");
+		Mobile.log(Mobile.LOG_DEBUG, RecordStore.class.getName() + ": " + "> No more stores opened for " + name + ", cleaning up.");
 
 		if (listeners != null) { listeners.removeAllElements(); }
 
@@ -292,7 +292,7 @@ public class RecordStore
 		if(!recordStoreIsOpen) { throw new RecordStoreNotOpenException("Cannot add record, as Record Store is not open"); }
 		if(!Mobile.getPlatform().loader.suitename.equals(this.suitename) && !writablebyothers) { throw new SecurityException("This suite does not have write access to this RecordStore"); }
 		version++;
-		Mobile.log(Mobile.LOG_DEBUG, RecordStore.class.getPackage().getName() + "." + RecordStore.class.getSimpleName() + ": " + "> Delete Record " + recordId);
+		Mobile.log(Mobile.LOG_DEBUG, RecordStore.class.getName() + ": " + "> Delete Record " + recordId);
 		records.remove(recordIds.indexOf(recordId));
 		recordTags.remove(recordIds.indexOf(recordId));
 		recordIds.remove(recordIds.indexOf(recordId));
@@ -310,7 +310,7 @@ public class RecordStore
 
 		try
 		{
-			Mobile.log(Mobile.LOG_DEBUG, RecordStore.class.getPackage().getName() + "." + RecordStore.class.getSimpleName() + ": " + "Deleting RecordStore "+recordStoreName);
+			Mobile.log(Mobile.LOG_DEBUG, RecordStore.class.getName() + ": " + "Deleting RecordStore "+recordStoreName);
 
 			File folder = resolveRmsDir(Mobile.getPlatform().loader.suitename, false);
 
@@ -350,7 +350,7 @@ public class RecordStore
 		catch (RecordStoreNotFoundException e) { throw e; } // Throw it to the app
 		catch (Exception e)
 		{
-			Mobile.log(Mobile.LOG_ERROR, RecordStore.class.getPackage().getName() + "." + RecordStore.class.getSimpleName() + ": Problem deleting RecordStore " + recordStoreName);
+			Mobile.log(Mobile.LOG_ERROR, RecordStore.class.getName() + ": Problem deleting RecordStore " + recordStoreName);
 			e.printStackTrace();
 			throw new RecordStoreNotFoundException("Could not delete the requested RecordStore");
 		}
@@ -358,13 +358,13 @@ public class RecordStore
 
 	public RecordEnumeration enumerateRecords(RecordFilter filter, RecordComparator comparator, boolean keepUpdated)
 	{
-		Mobile.log(Mobile.LOG_DEBUG, RecordStore.class.getPackage().getName() + "." + RecordStore.class.getSimpleName() + ": " + "RecordStore.enumerateRecords");
+		Mobile.log(Mobile.LOG_DEBUG, RecordStore.class.getName() + ": " + "RecordStore.enumerateRecords");
 		return new enumeration(filter, comparator, keepUpdated);
 	}
 
 	public RecordEnumeration enumerateRecords(RecordFilter filter, RecordComparator comparator, boolean keepUpdated, int[] tags)
 	{
-		Mobile.log(Mobile.LOG_WARNING, RecordStore.class.getPackage().getName() + "." + RecordStore.class.getSimpleName() + ": " + "RecordStore.enumerateRecords with tags not implemented. Enumerating without tags...");
+		Mobile.log(Mobile.LOG_WARNING, RecordStore.class.getName() + ": " + "RecordStore.enumerateRecords with tags not implemented. Enumerating without tags...");
 		return new enumeration(filter, comparator, keepUpdated);
 	}
 
@@ -374,20 +374,20 @@ public class RecordStore
 
 	public int getNextRecordID()
 	{
-		Mobile.log(Mobile.LOG_DEBUG, RecordStore.class.getPackage().getName() + "." + RecordStore.class.getSimpleName() + ": " + "> getNextRecordID");
+		Mobile.log(Mobile.LOG_DEBUG, RecordStore.class.getName() + ": " + "> getNextRecordID");
 		return nextid;
 	}
 
 	// As noted in the RecordStore Constructor, Record IDs start from 1, so the very first position (0) of the record vector is just padding, hence why this returns size-1;
 	public int getNumRecords()
 	{
-		Mobile.log(Mobile.LOG_DEBUG, RecordStore.class.getPackage().getName() + "." + RecordStore.class.getSimpleName() + ": " + "> getNumRecords:" + (records.size()-1));
+		Mobile.log(Mobile.LOG_DEBUG, RecordStore.class.getName() + ": " + "> getNumRecords:" + (records.size()-1));
 		return records.size()-1;
 	}
 
 	public byte[] getRecord(int recordId) throws InvalidRecordIDException, RecordStoreNotOpenException, RecordStoreException
 	{
-		Mobile.log(Mobile.LOG_DEBUG, RecordStore.class.getPackage().getName() + "." + RecordStore.class.getSimpleName() + ": " + "> getRecord("+recordId+")");
+		Mobile.log(Mobile.LOG_DEBUG, RecordStore.class.getName() + ": " + "> getRecord("+recordId+")");
 		if (!recordStoreIsOpen) { throw new RecordStoreNotOpenException("Cannot get the record of a closed Record Store"); }
 
 		if(recordId <= 0 || !recordIds.contains(recordId)) { throw new InvalidRecordIDException("getRecord: Invalid Record ID: "+recordId); }
@@ -399,7 +399,7 @@ public class RecordStore
 
 	public int getRecord(int recordId, byte[] buffer, int offset) throws InvalidRecordIDException, RecordStoreNotOpenException, RecordStoreException
 	{
-		Mobile.log(Mobile.LOG_DEBUG, RecordStore.class.getPackage().getName() + "." + RecordStore.class.getSimpleName() + ": " + "> getRecord(" + recordId + ", " + buffer + ", " + offset + ")");
+		Mobile.log(Mobile.LOG_DEBUG, RecordStore.class.getName() + ": " + "> getRecord(" + recordId + ", " + buffer + ", " + offset + ")");
 		if (!recordStoreIsOpen) { throw new RecordStoreNotOpenException("Cannot get the record of a closed Record Store"); }
 		if(recordId <= 0 || !recordIds.contains(recordId)) { throw new InvalidRecordIDException("getRecord: Invalid Record ID: "+recordId); }
 		if(getRecord(recordIds.indexOf(recordId)).length > buffer.length-offset) { throw new ArrayIndexOutOfBoundsException("Record data won't fit on the provided buffer"); }
@@ -413,7 +413,7 @@ public class RecordStore
 
 	public int getTag(int recordId) throws InvalidRecordIDException, RecordStoreNotOpenException
 	{
-		Mobile.log(Mobile.LOG_DEBUG, RecordStore.class.getPackage().getName() + "." + RecordStore.class.getSimpleName() + ": " + "> getTag("+recordId+")");
+		Mobile.log(Mobile.LOG_DEBUG, RecordStore.class.getName() + ": " + "> getTag("+recordId+")");
 		if (!recordStoreIsOpen) { throw new RecordStoreNotOpenException("Cannot get the record of a closed Record Store"); }
 		if(!recordIds.contains(recordId)) { throw new InvalidRecordIDException("getRecord: Invalid Record ID: "+recordId); }
 
@@ -422,7 +422,7 @@ public class RecordStore
 
 	public int getRecordSize(int recordId) throws InvalidRecordIDException, RecordStoreNotOpenException, RecordStoreException
 	{
-		Mobile.log(Mobile.LOG_DEBUG, RecordStore.class.getPackage().getName() + "." + RecordStore.class.getSimpleName() + ": " + "> Get Record Size");
+		Mobile.log(Mobile.LOG_DEBUG, RecordStore.class.getName() + ": " + "> Get Record Size");
 		if (!recordStoreIsOpen) { throw new RecordStoreNotOpenException("Cannot get the record's size on a closed Record Store"); }
 		if(!recordIds.contains(recordId)) { throw new InvalidRecordIDException("getRecord: Invalid Record ID: "+recordId); }
 
@@ -454,7 +454,7 @@ public class RecordStore
 
 	public static String[] listRecordStores()
 	{
-		Mobile.log(Mobile.LOG_DEBUG, RecordStore.class.getPackage().getName() + "." + RecordStore.class.getSimpleName() + ": " + "List Record Stores");
+		Mobile.log(Mobile.LOG_DEBUG, RecordStore.class.getName() + ": " + "List Record Stores");
 
 		try
 		{
@@ -473,7 +473,7 @@ public class RecordStore
 					if (file.isFile() && file.getName().endsWith(".rms"))
 					{
 						String storeName = returnRecordStoreName(file.getPath());
-						Mobile.log(Mobile.LOG_DEBUG, RecordStore.class.getPackage().getName() + "." + RecordStore.class.getSimpleName() + ":   > '" + storeName + "'");
+						Mobile.log(Mobile.LOG_DEBUG, RecordStore.class.getName() + ":   > '" + storeName + "'");
 						if (storeName != null) { outList.add(storeName); }
 					}
 				}
@@ -489,19 +489,19 @@ public class RecordStore
 
 	public static RecordStore openRecordStore(String recordStoreName, boolean createIfNecessary) throws RecordStoreException, RecordStoreNotFoundException, SecurityException
 	{
-		Mobile.log(Mobile.LOG_DEBUG, RecordStore.class.getPackage().getName() + "." + RecordStore.class.getSimpleName() + ": " + "Open Record Store A "+ createIfNecessary + ": " + recordStoreName);
+		Mobile.log(Mobile.LOG_DEBUG, RecordStore.class.getName() + ": " + "Open Record Store A "+ createIfNecessary + ": " + recordStoreName);
 		return new RecordStore(recordStoreName, createIfNecessary, Mobile.getPlatform().loader.vendorname, Mobile.getPlatform().loader.suitename, AUTHMODE_PRIVATE, true, "");
 	}
 
 	public static RecordStore openRecordStore(String recordStoreName, boolean createIfNecessary, int authmode, boolean writable) throws RecordStoreException, RecordStoreNotFoundException, SecurityException
 	{
-		Mobile.log(Mobile.LOG_DEBUG, RecordStore.class.getPackage().getName() + "." + RecordStore.class.getSimpleName() + ": " + "Open Record Store B "+ createIfNecessary + ": " + recordStoreName);
+		Mobile.log(Mobile.LOG_DEBUG, RecordStore.class.getName() + ": " + "Open Record Store B "+ createIfNecessary + ": " + recordStoreName);
 		return new RecordStore(recordStoreName, createIfNecessary, Mobile.getPlatform().loader.vendorname, Mobile.getPlatform().loader.suitename, authmode, writable, "");
 	}
 
 	public static RecordStore openRecordStore(String recordStoreName, boolean createIfNecessary, int authmode, boolean writable, String password) throws RecordStoreException, RecordStoreNotFoundException, SecurityException
 	{
-		Mobile.log(Mobile.LOG_DEBUG, RecordStore.class.getPackage().getName() + "." + RecordStore.class.getSimpleName() + ": " + "Open Record Store C + pass,auth "+ createIfNecessary + ": " + recordStoreName);
+		Mobile.log(Mobile.LOG_DEBUG, RecordStore.class.getName() + ": " + "Open Record Store C + pass,auth "+ createIfNecessary + ": " + recordStoreName);
 		return new RecordStore(recordStoreName, createIfNecessary, Mobile.getPlatform().loader.vendorname, Mobile.getPlatform().loader.suitename, authmode, writable, password);
 	}
 
@@ -511,13 +511,13 @@ public class RecordStore
 	 */
 	public static RecordStore openRecordStore(String recordStoreName, String vendorName, String suiteName) throws RecordStoreException, RecordStoreNotFoundException, SecurityException
 	{
-		Mobile.log(Mobile.LOG_DEBUG, RecordStore.class.getPackage().getName() + "." + RecordStore.class.getSimpleName() + ": " + "Open Record Store D:" + recordStoreName);
+		Mobile.log(Mobile.LOG_DEBUG, RecordStore.class.getName() + ": " + "Open Record Store D:" + recordStoreName);
 		return new RecordStore(recordStoreName, false, vendorName, suiteName, AUTHMODE_PRIVATE, false, "");
 	}
 
 	public static RecordStore openRecordStore(String recordStoreName, String vendorName, String suiteName, String password) throws RecordStoreException, RecordStoreNotFoundException, SecurityException
 	{
-		Mobile.log(Mobile.LOG_DEBUG, RecordStore.class.getPackage().getName() + "." + RecordStore.class.getSimpleName() + ": " + "Open Record Store E + pass:" + recordStoreName);
+		Mobile.log(Mobile.LOG_DEBUG, RecordStore.class.getName() + ": " + "Open Record Store E + pass:" + recordStoreName);
 		return new RecordStore(recordStoreName, false, vendorName, suiteName, AUTHMODE_PRIVATE, false, password);
 	}
 
@@ -540,7 +540,7 @@ public class RecordStore
 
 	public void setRecord(int recordId, byte[] newData, int offset, int numBytes, int tag) throws RecordStoreException, InvalidRecordIDException, SecurityException
 	{
-		Mobile.log(Mobile.LOG_DEBUG, RecordStore.class.getPackage().getName() + "." + RecordStore.class.getSimpleName() + ": " + "> Set Record "+recordId+" in "+name + " from " + offset + " to " + (offset+numBytes) +  " with tag " + tag);
+		Mobile.log(Mobile.LOG_DEBUG, RecordStore.class.getName() + ": " + "> Set Record "+recordId+" in "+name + " from " + offset + " to " + (offset+numBytes) +  " with tag " + tag);
 		if (!recordStoreIsOpen) { throw new RecordStoreNotOpenException("Cannot set record on a closed Record Store"); }
 		if(!Mobile.getPlatform().loader.suitename.equals(this.suitename) && !writablebyothers) { throw new SecurityException("This suite does not have write access to this RecordStore"); }
 
@@ -559,7 +559,7 @@ public class RecordStore
 		}
 		catch (Exception e)
 		{
-			Mobile.log(Mobile.LOG_ERROR, RecordStore.class.getPackage().getName() + "." + RecordStore.class.getSimpleName() + ": " + "Problem in Set Record");
+			Mobile.log(Mobile.LOG_ERROR, RecordStore.class.getName() + ": " + "Problem in Set Record");
 			e.printStackTrace();
 		}
 		lastModified = System.currentTimeMillis();
@@ -617,7 +617,7 @@ public class RecordStore
 
 		public void destroy()
 		{
-			Mobile.log(Mobile.LOG_DEBUG, RecordStore.class.getPackage().getName() + "." + RecordStore.class.getSimpleName() + ": " + "> Enum Destroy called (not implemented)");
+			Mobile.log(Mobile.LOG_DEBUG, RecordStore.class.getName() + ": " + "> Enum Destroy called (not implemented)");
 		}
 
 		public int getRecordId(int index) throws IllegalArgumentException, RecordStoreNotOpenException
@@ -655,7 +655,7 @@ public class RecordStore
 			if (!recordStoreIsOpen) { throw new RecordStoreNotOpenException("Cannot get the next record of a closed Record Store"); }
 			if(index < 0) { index = 0; }
 			if(index >= count) { throw(new InvalidRecordIDException("Next Record ID is out of bounds")); }
-			Mobile.log(Mobile.LOG_DEBUG, RecordStore.class.getPackage().getName() + "." + RecordStore.class.getSimpleName() + ": " + "> Enum Next Record " + index);
+			Mobile.log(Mobile.LOG_DEBUG, RecordStore.class.getName() + ": " + "> Enum Next Record " + index);
 			return records.get(recordIds.indexOf(elements[index++])).clone();
 		}
 
@@ -664,13 +664,13 @@ public class RecordStore
 			if (!recordStoreIsOpen) { throw new RecordStoreNotOpenException("Cannot get the next record ID of a closed Record Store"); }
 			if(index < 0) { index = 0; }
 			if(index >= count) { throw(new InvalidRecordIDException("Next Record ID is out of bounds")); }
-			Mobile.log(Mobile.LOG_DEBUG, RecordStore.class.getPackage().getName() + "." + RecordStore.class.getSimpleName() + ": " + "> Enum Next Record ID " + elements[index]);
+			Mobile.log(Mobile.LOG_DEBUG, RecordStore.class.getName() + ": " + "> Enum Next Record ID " + elements[index]);
 			return elements[index++];
 		}
 
 		public int numRecords()
 		{
-			Mobile.log(Mobile.LOG_DEBUG, RecordStore.class.getPackage().getName() + "." + RecordStore.class.getSimpleName() + ": " + "> Enum numRecords()");
+			Mobile.log(Mobile.LOG_DEBUG, RecordStore.class.getName() + ": " + "> Enum numRecords()");
 			return count;
 		}
 
@@ -681,7 +681,7 @@ public class RecordStore
 
 			if(index < 0) { index = count; }
 
-			Mobile.log(Mobile.LOG_DEBUG, RecordStore.class.getPackage().getName() + "." + RecordStore.class.getSimpleName() + ": " + "> Enum Previous Record " + (index-1));
+			Mobile.log(Mobile.LOG_DEBUG, RecordStore.class.getName() + ": " + "> Enum Previous Record " + (index-1));
 
 			return records.get(recordIds.indexOf(elements[--index])).clone();
 		}
@@ -693,7 +693,7 @@ public class RecordStore
 
 			if(index < 0) { index = count; }
 
-			Mobile.log(Mobile.LOG_DEBUG, RecordStore.class.getPackage().getName() + "." + RecordStore.class.getSimpleName() + ": " + "> Enum Previous Record ID " + elements[index-1]);
+			Mobile.log(Mobile.LOG_DEBUG, RecordStore.class.getName() + ": " + "> Enum Previous Record ID " + elements[index-1]);
 
 			return elements[--index];
 		}
@@ -704,7 +704,7 @@ public class RecordStore
 			elements = new int[records.size()];
 			count = 0;
 
-			Mobile.log(Mobile.LOG_DEBUG, RecordStore.class.getPackage().getName() + "." + RecordStore.class.getSimpleName() + ": Enumerator > " + (filter == null ? "Not Filtered" : "Filtered") + " Size:" + records.size());
+			Mobile.log(Mobile.LOG_DEBUG, RecordStore.class.getName() + ": Enumerator > " + (filter == null ? "Not Filtered" : "Filtered") + " Size:" + records.size());
 
 			for (int i = 1; i < records.size(); i++)
 			{
@@ -720,7 +720,7 @@ public class RecordStore
 
 			if(comparator!=null)
 			{
-				Mobile.log(Mobile.LOG_DEBUG, RecordStore.class.getPackage().getName() + "." + RecordStore.class.getSimpleName() + ": " + "Comparator");
+				Mobile.log(Mobile.LOG_DEBUG, RecordStore.class.getName() + ": " + "Comparator");
 				for (int i = 0; i < count - 1; i++)
 				{
 					for (int j = 0; j < count - 1 - i; j++)
@@ -816,7 +816,7 @@ public class RecordStore
 		}
 		catch (Exception e)
 		{
-			Mobile.log(Mobile.LOG_ERROR, RecordStore.class.getPackage().getName() + "." + RecordStore.class.getSimpleName() + ": " + "> Couldn't save RecordStore " + name + " :" + e.getMessage());
+			Mobile.log(Mobile.LOG_ERROR, RecordStore.class.getName() + ": " + "> Couldn't save RecordStore " + name + " :" + e.getMessage());
 			e.printStackTrace();
 		}
 	}
@@ -833,7 +833,7 @@ public class RecordStore
 
 			try // Check Record Store File
 			{
-				Mobile.log(Mobile.LOG_DEBUG, RecordStore.class.getPackage().getName() + "." + RecordStore.class.getSimpleName() + ": " + "> Creating New Record Store "+suitename+"/"+basename+".rms");
+				Mobile.log(Mobile.LOG_DEBUG, RecordStore.class.getName() + ": " + "> Creating New Record Store "+suitename+"/"+basename+".rms");
 				file.createNewFile();
 				version = 1;
 				nextid = records.size(); // Since "records" always receives a dummy record on start, this will safely be 1 as it should.
@@ -842,7 +842,7 @@ public class RecordStore
 			}
 			catch (Exception e)
 			{
-				Mobile.log(Mobile.LOG_ERROR, RecordStore.class.getPackage().getName() + "." + RecordStore.class.getSimpleName() + ": " + e.getMessage());
+				Mobile.log(Mobile.LOG_ERROR, RecordStore.class.getName() + ": " + e.getMessage());
 				throw(new RecordStoreException("Problem Opening Record Store (createIfNecessary "+createIfNecessary+"): "+rmsFile));
 			}
 		}
@@ -925,7 +925,7 @@ public class RecordStore
 		}
 		catch (Exception e)
 		{
-			Mobile.log(Mobile.LOG_ERROR, RecordStore.class.getPackage().getName() + "." + RecordStore.class.getSimpleName() + ": Couldn't load recordStore:" + name + " :" + e.getMessage());
+			Mobile.log(Mobile.LOG_ERROR, RecordStore.class.getName() + ": Couldn't load recordStore:" + name + " :" + e.getMessage());
 			e.printStackTrace();
 		}
 	}
@@ -958,7 +958,7 @@ public class RecordStore
 				nextid = getUInt16(data, offset); offset+=2;
 				int recordcount = getUInt16(data, offset); offset+=2;
 
-				Mobile.log(Mobile.LOG_DEBUG, RecordStore.class.getPackage().getName() + "." + RecordStore.class.getSimpleName() + ": " + "Record count in "+filePath + ": " + recordcount);
+				Mobile.log(Mobile.LOG_DEBUG, RecordStore.class.getName() + ": " + "Record count in "+filePath + ": " + recordcount);
 
 				// get each record's data
 				for(int i=0; i<recordcount; i++)
@@ -1010,8 +1010,8 @@ public class RecordStore
 		}
 		catch (Exception e)
 		{
-			Mobile.log(Mobile.LOG_ERROR, RecordStore.class.getPackage().getName() + "." + RecordStore.class.getSimpleName() + ": " + "Problem Reading Record Store: "+filePath);
-			Mobile.log(Mobile.LOG_ERROR, RecordStore.class.getPackage().getName() + "." + RecordStore.class.getSimpleName() + ": " + e.getMessage());
+			Mobile.log(Mobile.LOG_ERROR, RecordStore.class.getName() + ": " + "Problem Reading Record Store: "+filePath);
+			Mobile.log(Mobile.LOG_ERROR, RecordStore.class.getName() + ": " + e.getMessage());
 			throw(new RecordStoreException("Problem Reading Record Store: "+filePath));
 		}
 		finally
@@ -1058,9 +1058,9 @@ public class RecordStore
 				}
 			}
 		}
-		catch(Exception e) { Mobile.log(Mobile.LOG_ERROR, RecordStore.class.getPackage().getName() + "." + RecordStore.class.getSimpleName() + ": Couldn't return the record Store Name:" + e.getMessage()); }
+		catch(Exception e) { Mobile.log(Mobile.LOG_ERROR, RecordStore.class.getName() + ": Couldn't return the record Store Name:" + e.getMessage()); }
 
-		Mobile.log(Mobile.LOG_WARNING, RecordStore.class.getPackage().getName() + "." + RecordStore.class.getSimpleName() + ": Record does not have a recordName field. Expect bugs!");
+		Mobile.log(Mobile.LOG_WARNING, RecordStore.class.getName() + ": Record does not have a recordName field. Expect bugs!");
 		return null;
 	}
 
@@ -1096,7 +1096,7 @@ public class RecordStore
 				.toLowerCase()
 				.replace('=', '_');
 		}
-		catch (Exception e) { Mobile.log(Mobile.LOG_ERROR, RecordStore.class.getPackage().getName() + "." + RecordStore.class.getSimpleName() + ": Failed to properly encode the recordStore's disk name!"); }
+		catch (Exception e) { Mobile.log(Mobile.LOG_ERROR, RecordStore.class.getName() + ": Failed to properly encode the recordStore's disk name!"); }
 
 		return String.format("%08x%02d%s", ownerHashcode(owner, Mobile.getPlatform().loader.suitename), name.length(), base64Encoded);
 	}
@@ -1118,7 +1118,7 @@ public class RecordStore
 		}
 		catch (Exception e)
 		{ 
-			Mobile.log(Mobile.LOG_ERROR, RecordStore.class.getPackage().getName() + "." + RecordStore.class.getSimpleName() + ": Failed to properly encode the recordStore directory name!");
+			Mobile.log(Mobile.LOG_ERROR, RecordStore.class.getName() + ": Failed to properly encode the recordStore directory name!");
 			return null;
 		}
 	}
@@ -1130,24 +1130,24 @@ public class RecordStore
 	
 		if (newDir.exists() && newDir.isDirectory()) { return newDir; }
 
-		Mobile.log(Mobile.LOG_INFO, RecordStore.class.getPackage().getName() + "." + RecordStore.class.getSimpleName() + ": New RMS folder doesn't exist. Checking for legacy one.");
+		Mobile.log(Mobile.LOG_INFO, RecordStore.class.getName() + ": New RMS folder doesn't exist. Checking for legacy one.");
 
 		// Directory doesn't exist? See if a legacy one does, and migrate.
 		File legacyDir = findLegacyRmsDir(rmsRoot, suiteName);
 		if (legacyDir != null && legacyDir.exists() && legacyDir.isDirectory())
 		{
-			Mobile.log(Mobile.LOG_INFO, RecordStore.class.getPackage().getName() + "." + RecordStore.class.getSimpleName() + ": Migrating legacy RMS folder '" + legacyDir.getName() + "' -> '" + newDir.getName() + "'");
+			Mobile.log(Mobile.LOG_INFO, RecordStore.class.getName() + ": Migrating legacy RMS folder '" + legacyDir.getName() + "' -> '" + newDir.getName() + "'");
 	
 			if (!rmsRoot.exists()) { rmsRoot.mkdirs(); }
 
 			if (legacyDir.renameTo(newDir))
 			{
-				Mobile.log(Mobile.LOG_INFO, RecordStore.class.getPackage().getName() + "." + RecordStore.class.getSimpleName() + ": Migration done!");
+				Mobile.log(Mobile.LOG_INFO, RecordStore.class.getName() + ": Migration done!");
 				return newDir;
 			}
 			else
 			{
-				Mobile.log(Mobile.LOG_WARNING, RecordStore.class.getPackage().getName() + "." + RecordStore.class.getSimpleName() + ": Failed to rename/move legacy RMS folder, using legacy path as fallback.");
+				Mobile.log(Mobile.LOG_WARNING, RecordStore.class.getName() + ": Failed to rename/move legacy RMS folder, using legacy path as fallback.");
 				return legacyDir;
 			}
 		}
@@ -1157,7 +1157,7 @@ public class RecordStore
 		{
 			if (!newDir.exists() && !newDir.mkdirs())
 			{
-				Mobile.log(Mobile.LOG_ERROR, RecordStore.class.getPackage().getName() + "." + RecordStore.class.getSimpleName() + ": Problem Creating Record Store Path:" + newDir.getAbsolutePath());
+				Mobile.log(Mobile.LOG_ERROR, RecordStore.class.getName() + ": Problem Creating Record Store Path:" + newDir.getAbsolutePath());
 				throw new RecordStoreException("Problem Creating Record Store Path: " + newDir.getAbsolutePath());
 			}
 		}

@@ -95,7 +95,7 @@ public class SMAFPlayer extends BasicPlayer implements MetaEventListener, LineLi
 		}
 		catch (Exception e)
 		{
-			Mobile.log(Mobile.LOG_ERROR, SMAFPlayer.class.getPackage().getName() + "." + SMAFPlayer.class.getSimpleName() + ": " + ": Couldn't load SMAF data: " + e.getMessage());
+			Mobile.log(Mobile.LOG_ERROR, SMAFPlayer.class.getName() + ": " + ": Couldn't load SMAF data: " + e.getMessage());
 			e.printStackTrace();
 		}
 	}
@@ -125,7 +125,7 @@ public class SMAFPlayer extends BasicPlayer implements MetaEventListener, LineLi
 		}
 		catch (Exception e)
 		{
-			Mobile.log(Mobile.LOG_ERROR, SMAFPlayer.class.getPackage().getName() + "." + SMAFPlayer.class.getSimpleName() + ": " + ": Could not prefetch: " + e.getMessage());
+			Mobile.log(Mobile.LOG_ERROR, SMAFPlayer.class.getName() + ": " + ": Could not prefetch: " + e.getMessage());
 			platform.state = Player.UNREALIZED;
 			e.printStackTrace();
 		}
@@ -176,7 +176,7 @@ public class SMAFPlayer extends BasicPlayer implements MetaEventListener, LineLi
 		}
 		catch (Exception e)
 		{
-			Mobile.log(Mobile.LOG_ERROR, SMAFPlayer.class.getPackage().getName() + "." + SMAFPlayer.class.getSimpleName() + ": " + ": Failed to start SMAF: " + e.getMessage());
+			Mobile.log(Mobile.LOG_ERROR, SMAFPlayer.class.getName() + ": " + ": Failed to start SMAF: " + e.getMessage());
 			e.printStackTrace();
 		}
 	}
@@ -349,7 +349,7 @@ public class SMAFPlayer extends BasicPlayer implements MetaEventListener, LineLi
 		}
 		catch (Exception e)
 		{
-			Mobile.log(Mobile.LOG_ERROR, SMAFPlayer.class.getPackage().getName() + "." + SMAFPlayer.class.getSimpleName() + ": Failed playing PCM stream: " + e.getMessage());
+			Mobile.log(Mobile.LOG_ERROR, SMAFPlayer.class.getName() + ": Failed playing PCM stream: " + e.getMessage());
 		}
 	}
 
@@ -397,7 +397,7 @@ public class SMAFPlayer extends BasicPlayer implements MetaEventListener, LineLi
 		}
 		catch (Exception e)
 		{
-		Mobile.log(Mobile.LOG_ERROR, SMAFPlayer.class.getPackage().getName() + "." + SMAFPlayer.class.getSimpleName() + ": " + ": Failed to set position: " + e.getMessage());
+		Mobile.log(Mobile.LOG_ERROR, SMAFPlayer.class.getName() + ": " + ": Failed to set position: " + e.getMessage());
 		}
 
 		/*
@@ -455,7 +455,7 @@ public class SMAFPlayer extends BasicPlayer implements MetaEventListener, LineLi
 		}
 		catch (Exception e)
 		{
-			Mobile.log(Mobile.LOG_ERROR, SMAFPlayer.class.getPackage().getName() + "." + SMAFPlayer.class.getSimpleName() + ": " + ": Failed to set MIDI sequence: " + e.getMessage());
+			Mobile.log(Mobile.LOG_ERROR, SMAFPlayer.class.getName() + ": " + ": Failed to set MIDI sequence: " + e.getMessage());
 		}
 	}
 

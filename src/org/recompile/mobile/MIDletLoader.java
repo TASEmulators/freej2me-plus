@@ -184,11 +184,11 @@ public class MIDletLoader extends URLClassLoader
 				
 				javax.bluetooth.impls.NetworkTransport.setLoadedJar(file.getName(), md5.toString());
 			}
-			catch (Exception e) { Mobile.log(Mobile.LOG_ERROR, MIDletLoader.class.getPackage().getName() + "." + MIDletLoader.class.getSimpleName() + ": " + "Failed to calculate jar MD5 and setup netplay naming:" + e.getMessage()); }
+			catch (Exception e) { Mobile.log(Mobile.LOG_ERROR, MIDletLoader.class.getName() + ": " + "Failed to calculate jar MD5 and setup netplay naming:" + e.getMessage()); }
 		}
 		catch (Exception e)
 		{
-			Mobile.log(Mobile.LOG_ERROR, MIDletLoader.class.getPackage().getName() + "." + MIDletLoader.class.getSimpleName() + ": " + "Failed to parse jar:" + e.getMessage());
+			Mobile.log(Mobile.LOG_ERROR, MIDletLoader.class.getName() + ": " + "Failed to parse jar:" + e.getMessage());
 			e.printStackTrace();
 		}
 
@@ -251,7 +251,7 @@ public class MIDletLoader extends URLClassLoader
 		try { loadManifest(); }
 		catch (Exception e)
 		{
-			Mobile.log(Mobile.LOG_ERROR, MIDletLoader.class.getPackage().getName() + "." + MIDletLoader.class.getSimpleName() + ": " + "Can't Read Manifest! " + e.getMessage());
+			Mobile.log(Mobile.LOG_ERROR, MIDletLoader.class.getName() + ": " + "Can't Read Manifest! " + e.getMessage());
 			e.printStackTrace();
 		}
 
@@ -421,8 +421,8 @@ public class MIDletLoader extends URLClassLoader
 		}
 		catch (Exception e)
 		{
-			Mobile.log(Mobile.LOG_ERROR, MIDletLoader.class.getPackage().getName() + "." + MIDletLoader.class.getSimpleName() + ": " + "Problem Constructing " + name + " class: " +className);
-			Mobile.log(Mobile.LOG_ERROR, MIDletLoader.class.getPackage().getName() + "." + MIDletLoader.class.getSimpleName() + ": " + "Reason: "+e.getMessage());
+			Mobile.log(Mobile.LOG_ERROR, MIDletLoader.class.getName() + ": " + "Problem Constructing " + name + " class: " +className);
+			Mobile.log(Mobile.LOG_ERROR, MIDletLoader.class.getName() + ": " + "Reason: "+e.getMessage());
 			e.printStackTrace();
 			return;
 		}
@@ -461,7 +461,7 @@ public class MIDletLoader extends URLClassLoader
 		}
 		catch (Exception e)
 		{
-			Mobile.log(Mobile.LOG_ERROR, MIDletLoader.class.getPackage().getName() + "." + MIDletLoader.class.getSimpleName() + ": " + "Can't invoke startApp Method: " + e.getMessage());
+			Mobile.log(Mobile.LOG_ERROR, MIDletLoader.class.getName() + ": " + "Can't invoke startApp Method: " + e.getMessage());
 			e.printStackTrace();
 			return;
 		}
@@ -501,7 +501,7 @@ public class MIDletLoader extends URLClassLoader
 							}
 							else
 							{
-								Mobile.log(Mobile.LOG_DEBUG, MIDletLoader.class.getPackage().getName() + "." + MIDletLoader.class.getSimpleName() + ": " + "properties already contain " + currentKey + "! Maintaining current value: " + keyValueMap.get(currentKey));
+								Mobile.log(Mobile.LOG_DEBUG, MIDletLoader.class.getName() + ": " + "properties already contain " + currentKey + "! Maintaining current value: " + keyValueMap.get(currentKey));
 							}
 							currentValue.setLength(0);
 						}
@@ -528,7 +528,7 @@ public class MIDletLoader extends URLClassLoader
 					}
 					else
 					{
-						Mobile.log(Mobile.LOG_DEBUG, MIDletLoader.class.getPackage().getName() + "." + MIDletLoader.class.getSimpleName() + ": " + "properties already contain " + currentKey + "! Maintaining current value: " + keyValueMap.get(currentKey));
+						Mobile.log(Mobile.LOG_DEBUG, MIDletLoader.class.getName() + ": " + "properties already contain " + currentKey + "! Maintaining current value: " + keyValueMap.get(currentKey));
 					}
 				}
 
@@ -541,13 +541,13 @@ public class MIDletLoader extends URLClassLoader
 		}
 		catch (IOException e)
 		{
-			Mobile.log(Mobile.LOG_ERROR, MIDletLoader.class.getPackage().getName() + "." + MIDletLoader.class.getSimpleName() + ": " + "Failed to parse descriptor:" + e.getMessage());
+			Mobile.log(Mobile.LOG_ERROR, MIDletLoader.class.getName() + ": " + "Failed to parse descriptor:" + e.getMessage());
 		}
 	}
 
 	public static void parseJamDescriptorInto(InputStream is, Map<String, String> keyValueMap)
 	{
-		Mobile.log(Mobile.LOG_DEBUG, MIDletLoader.class.getPackage().getName() + "." + MIDletLoader.class.getSimpleName() + ": " + "Parsing .JAM...");
+		Mobile.log(Mobile.LOG_DEBUG, MIDletLoader.class.getName() + ": " + "Parsing .JAM...");
 		String currentKey = null;
 		StringBuilder currentValue = new StringBuilder();
 
@@ -566,7 +566,7 @@ public class MIDletLoader extends URLClassLoader
 					if (currentKey != null)
 					{
 						keyValueMap.put(currentKey, currentValue.toString().trim());
-						Mobile.log(Mobile.LOG_DEBUG, MIDletLoader.class.getPackage().getName() + "." + MIDletLoader.class.getSimpleName() + ": " + "Adding prop:" + currentKey + " (" + currentKey + ") val:" + currentValue.toString().trim());
+						Mobile.log(Mobile.LOG_DEBUG, MIDletLoader.class.getName() + ": " + "Adding prop:" + currentKey + " (" + currentKey + ") val:" + currentValue.toString().trim());
 						currentValue.setLength(0);
 					}
 
@@ -585,18 +585,18 @@ public class MIDletLoader extends URLClassLoader
 			{
 				keyValueMap.put(currentKey, currentValue.toString().trim());
 
-				Mobile.log(Mobile.LOG_DEBUG, MIDletLoader.class.getPackage().getName() + "." + MIDletLoader.class.getSimpleName() + ": " + "Adding prop:" + currentKey + " (" + currentKey + ") val:" + currentValue.toString().trim());
+				Mobile.log(Mobile.LOG_DEBUG, MIDletLoader.class.getName() + ": " + "Adding prop:" + currentKey + " (" + currentKey + ") val:" + currentValue.toString().trim());
 			}
 
 			if(keyValueMap.containsKey("AppType"))
 			{
 				MIDletLoader.isStar = true;
-				Mobile.log(Mobile.LOG_INFO, MIDletLoader.class.getPackage().getName() + "." + MIDletLoader.class.getSimpleName() + ": " + "App is a DoCoMo Star i-Appli.");
+				Mobile.log(Mobile.LOG_INFO, MIDletLoader.class.getName() + ": " + "App is a DoCoMo Star i-Appli.");
 			}
 
 			br.close();
 		}
-		catch (IOException e) { Mobile.log(Mobile.LOG_ERROR, MIDletLoader.class.getPackage().getName() + "." + MIDletLoader.class.getSimpleName() + ": " + "Failed to parse descriptor:" + e.getMessage()); }
+		catch (IOException e) { Mobile.log(Mobile.LOG_ERROR, MIDletLoader.class.getName() + ": " + "Failed to parse descriptor:" + e.getMessage()); }
 	}
 
 	private void loadManifest()
@@ -614,7 +614,7 @@ public class MIDletLoader extends URLClassLoader
 			try { parseDescriptorInto(url.openStream(), properties); }
 			catch (Exception e)
 			{
-				Mobile.log(Mobile.LOG_ERROR, MIDletLoader.class.getPackage().getName() + "." + MIDletLoader.class.getSimpleName() + ": " + "Can't Read Jar Manifest!");
+				Mobile.log(Mobile.LOG_ERROR, MIDletLoader.class.getName() + ": " + "Can't Read Jar Manifest!");
 				e.printStackTrace();
 			}
 		}
@@ -622,7 +622,7 @@ public class MIDletLoader extends URLClassLoader
 
 		if (Mobile.isDoJa) // No manifest found in the jar, or the manifest doesn't have a midlet specified. Maybe it's a DoJa file that has an accompanying .jam?
 		{
-			Mobile.log(Mobile.LOG_WARNING, MIDletLoader.class.getPackage().getName() + "." + MIDletLoader.class.getSimpleName() + ": " + "JAR Manifest file not found or lacks MIDlet entry! Checking if it's a DoJa/Star app.");
+			Mobile.log(Mobile.LOG_WARNING, MIDletLoader.class.getName() + ": " + "JAR Manifest file not found or lacks MIDlet entry! Checking if it's a DoJa/Star app.");
 
 			try
 			{
@@ -649,7 +649,7 @@ public class MIDletLoader extends URLClassLoader
 						File jamFileFound = jamFiles[0];
 						if (jamFileFound.exists() && !jamFileFound.isDirectory())
 						{
-							Mobile.log(Mobile.LOG_INFO, MIDletLoader.class.getPackage().getName() + "." + MIDletLoader.class.getSimpleName() + ": " + "JAM File Found! " + jamFileFound);
+							Mobile.log(Mobile.LOG_INFO, MIDletLoader.class.getName() + ": " + "JAM File Found! " + jamFileFound);
 
 							Mobile.textEncoding = "Shift_JIS";
 							MobilePlatform.checkFileEncoding();
@@ -661,12 +661,12 @@ public class MIDletLoader extends URLClassLoader
 				}
 				else
 				{
-					Mobile.log(Mobile.LOG_WARNING, MIDletLoader.class.getPackage().getName() + "." + MIDletLoader.class.getSimpleName() + ": " + "Could not access the directory containing the JAR file.");
+					Mobile.log(Mobile.LOG_WARNING, MIDletLoader.class.getName() + ": " + "Could not access the directory containing the JAR file.");
 				}
 			}
 			catch (Exception e)
 			{
-				Mobile.log(Mobile.LOG_WARNING, MIDletLoader.class.getPackage().getName() + "." + MIDletLoader.class.getSimpleName() + ": " + "Could not parse .jam file:" + e.getMessage());
+				Mobile.log(Mobile.LOG_WARNING, MIDletLoader.class.getName() + ": " + "Could not parse .jam file:" + e.getMessage());
 			}
 		}
 
@@ -742,7 +742,7 @@ public class MIDletLoader extends URLClassLoader
 	public InputStream getResourceAsStream(String resource)
 	{
 		URL url;
-		Mobile.log(Mobile.LOG_DEBUG, MIDletLoader.class.getPackage().getName() + "." + MIDletLoader.class.getSimpleName() + ": " + "Loading Resource: " + resource);
+		Mobile.log(Mobile.LOG_DEBUG, MIDletLoader.class.getName() + ": " + "Loading Resource: " + resource);
 
 		if(resource.startsWith("/"))
 		{
@@ -772,7 +772,7 @@ public class MIDletLoader extends URLClassLoader
 		}
 		catch (Exception e)
 		{
-			Mobile.log(Mobile.LOG_ERROR, MIDletLoader.class.getPackage().getName() + "." + MIDletLoader.class.getSimpleName() + ": " + resource + " Not Found");
+			Mobile.log(Mobile.LOG_ERROR, MIDletLoader.class.getName() + ": " + resource + " Not Found");
 			return super.getResourceAsStream(resource);
 		}
 	}
@@ -795,7 +795,7 @@ public class MIDletLoader extends URLClassLoader
 		}
 		catch (Exception e)
 		{
-			Mobile.log(Mobile.LOG_ERROR, MIDletLoader.class.getPackage().getName() + "." + MIDletLoader.class.getSimpleName() + ": " + resource + " Not Found");
+			Mobile.log(Mobile.LOG_ERROR, MIDletLoader.class.getName() + ": " + resource + " Not Found");
 			return super.getResource(resource);
 		}
 	}
@@ -848,13 +848,13 @@ public class MIDletLoader extends URLClassLoader
 					URI jarEntryURI = new URI("jar:" + jarUrl.toExternalForm() + "!/" + entryName);
 					return jarEntryURI.toURL();
 				}
-				catch(Exception e) { Mobile.log(Mobile.LOG_ERROR, MIDletLoader.class.getPackage().getName() + "." + MIDletLoader.class.getSimpleName() + ": " + "Couldn't load resource from jar: " + e.getMessage()); e.printStackTrace(); }
+				catch(Exception e) { Mobile.log(Mobile.LOG_ERROR, MIDletLoader.class.getName() + ": " + "Couldn't load resource from jar: " + e.getMessage()); e.printStackTrace(); }
 			}
 		}
 
 		if (resourceName.contains(System.getProperty("microedition.locale")))
 		{
-			Mobile.log(Mobile.LOG_DEBUG, MIDletLoader.class.getPackage().getName() + "." + MIDletLoader.class.getSimpleName() + ": " + "Requested resource appears to be a language file. Checking for alternatives...");
+			Mobile.log(Mobile.LOG_DEBUG, MIDletLoader.class.getName() + ": " + "Requested resource appears to be a language file. Checking for alternatives...");
 
 			// Search for any language files matching the list of supported locales
 			for (String locale : supportedLocales)
@@ -872,7 +872,7 @@ public class MIDletLoader extends URLClassLoader
 						}
 						catch (Exception e)
 						{
-							Mobile.log(Mobile.LOG_ERROR, MIDletLoader.class.getPackage().getName() + "." + MIDletLoader.class.getSimpleName() + ": " + "Couldn't load fallback resource from jar: " + e.getMessage());
+							Mobile.log(Mobile.LOG_ERROR, MIDletLoader.class.getName() + ": " + "Couldn't load fallback resource from jar: " + e.getMessage());
 							e.printStackTrace();
 						}
 					}
@@ -880,7 +880,7 @@ public class MIDletLoader extends URLClassLoader
 			}
 		}
 
-		Mobile.log(Mobile.LOG_ERROR, MIDletLoader.class.getPackage().getName() + "." + MIDletLoader.class.getSimpleName() + ": " + "Couldn't find resource '" + resourceName + "' in jar: " + jarUrl);
+		Mobile.log(Mobile.LOG_ERROR, MIDletLoader.class.getName() + ": " + "Couldn't find resource '" + resourceName + "' in jar: " + jarUrl);
 
 		return null;
 	}
@@ -894,7 +894,7 @@ public class MIDletLoader extends URLClassLoader
 
 	public InputStream getMIDletResourceAsStream(String resource)
 	{
-		Mobile.log(Mobile.LOG_DEBUG, MIDletLoader.class.getPackage().getName() + "." + MIDletLoader.class.getSimpleName() + ": " + "Get Resource As Stream: "+resource + " path:" + className[selectedMidlet]);
+		Mobile.log(Mobile.LOG_DEBUG, MIDletLoader.class.getName() + ": " + "Get Resource As Stream: "+resource + " path:" + className[selectedMidlet]);
 
 		//Temp fix for Disney Brain Pop, because for some reason it would hang here but it works when mapped to normal java getResourceAsStream
 		if(mainClass.getName().equals("com.nttdocomo.ui.i"))
@@ -927,7 +927,7 @@ public class MIDletLoader extends URLClassLoader
 
 		if(!resource.startsWith("/") && getResource(resource) == null) // Relative path, try to parse where the main class is in the jar, as the resource will be alongside it.
 		{
-			Mobile.log(Mobile.LOG_DEBUG, MIDletLoader.class.getPackage().getName() + "." + MIDletLoader.class.getSimpleName() + ": " + "Initial path returned null data. Treating as relative path...");
+			Mobile.log(Mobile.LOG_DEBUG, MIDletLoader.class.getName() + ": " + "Initial path returned null data. Treating as relative path...");
 			// Change "." occurrences to "/" to give us the path to the class, and by consequence, the resource's position relative to it
 			String resourcePath = className[selectedMidlet].replace(".", "/");
 
@@ -973,7 +973,7 @@ public class MIDletLoader extends URLClassLoader
 
 	public byte[] getMIDletResourceAsByteArray(String resource)
 	{
-		Mobile.log(Mobile.LOG_DEBUG, MIDletLoader.class.getPackage().getName() + "." + MIDletLoader.class.getSimpleName() + ": " + "Get Resource as Byte Array: "+resource);
+		Mobile.log(Mobile.LOG_DEBUG, MIDletLoader.class.getName() + ": " + "Get Resource as Byte Array: "+resource);
 
 		// Remove the "resource:" token that some jars pass into this method. FreeJ2ME doesn't need it.
 		if(resource.contains("resource:")) { resource = resource.replaceAll("resource:", ""); }
@@ -986,7 +986,7 @@ public class MIDletLoader extends URLClassLoader
 
 		if(!resource.startsWith("/") && getResource(resource) == null) // Relative path, try to parse where the main class is in the jar, as the resource will be alongside it.
 		{
-			Mobile.log(Mobile.LOG_DEBUG, MIDletLoader.class.getPackage().getName() + "." + MIDletLoader.class.getSimpleName() + ": " + "Initial path returned null data. Treating as relative path...");
+			Mobile.log(Mobile.LOG_DEBUG, MIDletLoader.class.getName() + ": " + "Initial path returned null data. Treating as relative path...");
 			// Change "." occurrences to "/" to give us the path to the class, and by consequence, the resource's position relative to it
 			String resourcePath = className[selectedMidlet].replace(".", "/");
 
@@ -1021,7 +1021,7 @@ public class MIDletLoader extends URLClassLoader
 		}
 		catch (Exception e)
 		{
-			Mobile.log(Mobile.LOG_ERROR, MIDletLoader.class.getPackage().getName() + "." + MIDletLoader.class.getSimpleName() + ": " + resource + " Not Found");
+			Mobile.log(Mobile.LOG_ERROR, MIDletLoader.class.getName() + ": " + resource + " Not Found");
 			return new byte[0];
 		}
 	}
@@ -1032,14 +1032,14 @@ public class MIDletLoader extends URLClassLoader
 		String resource;
 		byte[] code;
 
-		Mobile.log(Mobile.LOG_DEBUG, MIDletLoader.class.getPackage().getName() + "." + MIDletLoader.class.getSimpleName() + ": " + "Load Class "+name);
+		Mobile.log(Mobile.LOG_DEBUG, MIDletLoader.class.getName() + ": " + "Load Class "+name);
 
 		checkAPIUsage(name);
 
 		String mappedName = mapInternalName(name.replace('.', '/')).replace('/', '.');
 		if (!mappedName.equals(name))
 		{
-			Mobile.log(Mobile.LOG_DEBUG, MIDletLoader.class.getPackage().getName() + "." + MIDletLoader.class.getSimpleName() + ": Redirecting class " + name + " -> " + mappedName);
+			Mobile.log(Mobile.LOG_DEBUG, MIDletLoader.class.getName() + ": Redirecting class " + name + " -> " + mappedName);
 			return loadClass(mappedName);
 		}
 
@@ -1077,7 +1077,7 @@ public class MIDletLoader extends URLClassLoader
 
 		try
 		{
-			Mobile.log(Mobile.LOG_DEBUG, MIDletLoader.class.getPackage().getName() + "." + MIDletLoader.class.getSimpleName() + ": " + "Instrumenting Class "+name);
+			Mobile.log(Mobile.LOG_DEBUG, MIDletLoader.class.getName() + ": " + "Instrumenting Class "+name);
 			resource = name.replace(".", "/") + ".class";
 			stream = super.getResourceAsStream(resource);
 			
@@ -1095,8 +1095,8 @@ public class MIDletLoader extends URLClassLoader
 		}
 		catch (Exception e)
 		{
-			Mobile.log(Mobile.LOG_ERROR, MIDletLoader.class.getPackage().getName() + "." + MIDletLoader.class.getSimpleName() + ": " + "Error Adapting Class "+name);
-			Mobile.log(Mobile.LOG_ERROR, MIDletLoader.class.getPackage().getName() + "." + MIDletLoader.class.getSimpleName() + ": " + e.toString());
+			Mobile.log(Mobile.LOG_ERROR, MIDletLoader.class.getName() + ": " + "Error Adapting Class "+name);
+			Mobile.log(Mobile.LOG_ERROR, MIDletLoader.class.getName() + ": " + e.toString());
 			return null;
 		}
 
@@ -1348,7 +1348,7 @@ public class MIDletLoader extends URLClassLoader
 			{
 				if("suspend".equals(name) || "stop".equals(name) || "resume".equals(name))
 				{
-					Mobile.log(Mobile.LOG_DEBUG, MIDletLoader.class.getPackage().getName() + "." + MIDletLoader.class.getSimpleName() + ": " + "MIDlet tried to override Java's Thread method: " + name + "... patched!");
+					Mobile.log(Mobile.LOG_DEBUG, MIDletLoader.class.getName() + ": " + "MIDlet tried to override Java's Thread method: " + name + "... patched!");
 					name = "_" + name;
 				}
 			}
@@ -1502,7 +1502,7 @@ public class MIDletLoader extends URLClassLoader
 						{
 							if (((String)value).toLowerCase().contains(keyword)) // It is going for the check, replace the device string with FreeJ2ME-Plus'
 							{
-								Mobile.log(Mobile.LOG_WARNING, MIDletLoader.class.getPackage().getName() + "." + MIDletLoader.class.getSimpleName() + ": " + "Found explicit platform '" + value +  "' model check... overriding.");
+								Mobile.log(Mobile.LOG_WARNING, MIDletLoader.class.getName() + ": " + "Found explicit platform '" + value +  "' model check... overriding.");
 								String replacementModel = "FreeJ2ME-Plus, a Cross-Platform J2ME Emulator.";
 								value = replacementModel.substring(0, Math.min(((String)value).length(), replacementModel.length()));
 								break;

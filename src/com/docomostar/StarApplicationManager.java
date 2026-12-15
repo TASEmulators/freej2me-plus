@@ -55,7 +55,7 @@ public final class StarApplicationManager
 
 	public static String getParameter(String key)
 	{
-		Mobile.log(Mobile.LOG_INFO, StarApplicationManager.class.getPackage().getName() + "." + StarApplicationManager.class.getSimpleName() + ": " + "getParameter:" + key);
+		Mobile.log(Mobile.LOG_INFO, StarApplicationManager.class.getName() + ": " + "getParameter:" + key);
 		
 		return null;
 	}

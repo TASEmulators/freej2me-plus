@@ -38,7 +38,7 @@ public abstract class Canvas extends Frame
 	{
 		super();
 
-		Mobile.log(Mobile.LOG_INFO, Canvas.class.getPackage().getName() + "." + Canvas.class.getSimpleName() + ": " + "Create I-Appli Canvas:" + width+", "+height);
+		Mobile.log(Mobile.LOG_INFO, Canvas.class.getName() + ": " + "Create I-Appli Canvas:" + width+", "+height);
 	}
 
 	public Graphics getGraphics()
@@ -79,7 +79,7 @@ public abstract class Canvas extends Frame
 		}
 		catch (Exception e)
 		{
-			Mobile.log(Mobile.LOG_ERROR, Canvas.class.getPackage().getName() + "." + Canvas.class.getSimpleName() + ": " + "Serious Exception hit in repaint(): " + e.getMessage());
+			Mobile.log(Mobile.LOG_ERROR, Canvas.class.getName() + ": " + "Serious Exception hit in repaint(): " + e.getMessage());
 			e.printStackTrace();
 		}
 	}

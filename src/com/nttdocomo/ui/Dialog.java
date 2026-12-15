@@ -69,7 +69,7 @@ public final class Dialog extends Frame
 
     public int show() throws UIException 
     { 
-        Mobile.log(Mobile.LOG_WARNING, Dialog.class.getPackage().getName() + "." + Dialog.class.getSimpleName() + ": " + title + " " + message + " Dialog type " + dialogType);
+        Mobile.log(Mobile.LOG_WARNING, Dialog.class.getName() + ": " + title + " " + message + " Dialog type " + dialogType);
         
         if(dialogType == DIALOG_ERROR) 
         {

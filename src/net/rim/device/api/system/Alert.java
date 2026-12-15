@@ -37,7 +37,7 @@ public final class Alert
 	
 	public static void enablePWMSync(boolean enable)
 	{
-		Mobile.log(Mobile.LOG_WARNING, Alert.class.getPackage().getName() + "." + Alert.class.getSimpleName() + ": " + "enablePWMSync not implemented.");
+		Mobile.log(Mobile.LOG_WARNING, Alert.class.getName() + ": " + "enablePWMSync not implemented.");
 	}
 
 	public static int getVolume() { return 100; }
@@ -54,50 +54,50 @@ public final class Alert
 
 	public static void mute(boolean newMuteState)
 	{
-		Mobile.log(Mobile.LOG_WARNING, Alert.class.getPackage().getName() + "." + Alert.class.getSimpleName() + ": " + "mute not implemented.");
+		Mobile.log(Mobile.LOG_WARNING, Alert.class.getName() + ": " + "mute not implemented.");
 	}
 
 	public static void playBuzzer(short[] tune, int volume)
 	{
-		Mobile.log(Mobile.LOG_WARNING, Alert.class.getPackage().getName() + "." + Alert.class.getSimpleName() + ": " + "playBuzzer not implemented.");
+		Mobile.log(Mobile.LOG_WARNING, Alert.class.getName() + ": " + "playBuzzer not implemented.");
 	}
 
 	@Deprecated
 	public static void setADPCMVolume(int volume)
 	{
-		Mobile.log(Mobile.LOG_WARNING, Alert.class.getPackage().getName() + "." + Alert.class.getSimpleName() + ": " + "setADPCMVolume not implemented.");
+		Mobile.log(Mobile.LOG_WARNING, Alert.class.getName() + ": " + "setADPCMVolume not implemented.");
 	}
 
 	public static void setBuzzerVolume(int volume)
 	{
-		Mobile.log(Mobile.LOG_WARNING, Alert.class.getPackage().getName() + "." + Alert.class.getSimpleName() + ": " + "setBuzzerVolume not implemented.");
+		Mobile.log(Mobile.LOG_WARNING, Alert.class.getName() + ": " + "setBuzzerVolume not implemented.");
 	}
 
 	public static void setVolume(int volume)
 	{
-		Mobile.log(Mobile.LOG_WARNING, Alert.class.getPackage().getName() + "." + Alert.class.getSimpleName() + ": " + "setVolume not implemented.");
+		Mobile.log(Mobile.LOG_WARNING, Alert.class.getName() + ": " + "setVolume not implemented.");
 	}
 
 	@Deprecated
 	public static int startADPCM(byte[] tune, boolean interruptable)
 	{
-		Mobile.log(Mobile.LOG_WARNING, Alert.class.getPackage().getName() + "." + Alert.class.getSimpleName() + ": " + "startADPCM not implemented.");
+		Mobile.log(Mobile.LOG_WARNING, Alert.class.getName() + ": " + "startADPCM not implemented.");
 		return ALERT_OK;
 	}
 
 	public static void startAudio(short[] tune, int volume)
 	{
-		Mobile.log(Mobile.LOG_WARNING, Alert.class.getPackage().getName() + "." + Alert.class.getSimpleName() + ": " + "startAudio not implemented.");
+		Mobile.log(Mobile.LOG_WARNING, Alert.class.getName() + ": " + "startAudio not implemented.");
 	}
 
 	public static void startBuzzer(short[] tune, int volume)
 	{
-		Mobile.log(Mobile.LOG_WARNING, Alert.class.getPackage().getName() + "." + Alert.class.getSimpleName() + ": " + "startBuzzer A not implemented.");
+		Mobile.log(Mobile.LOG_WARNING, Alert.class.getName() + ": " + "startBuzzer A not implemented.");
 	}
 
 	public static void startBuzzer(short[] tune, int volume, boolean interruptable)
 	{
-		Mobile.log(Mobile.LOG_WARNING, Alert.class.getPackage().getName() + "." + Alert.class.getSimpleName() + ": " + "startBuzzer B not implemented.");
+		Mobile.log(Mobile.LOG_WARNING, Alert.class.getName() + ": " + "startBuzzer B not implemented.");
 	}
 
 	public static int startMIDI(byte[] tune, boolean interruptable)
@@ -111,12 +111,12 @@ public final class Alert
 		} 
 		catch (IOException e) 
 		{
-			Mobile.log(Mobile.LOG_WARNING, Alert.class.getPackage().getName() + "." + Alert.class.getSimpleName() + ": " + "Failed to play MIDI:" + e.getMessage());
+			Mobile.log(Mobile.LOG_WARNING, Alert.class.getName() + ": " + "Failed to play MIDI:" + e.getMessage());
 			e.printStackTrace();
 		}
 		catch (MediaException e) 
 		{
-			Mobile.log(Mobile.LOG_WARNING, Alert.class.getPackage().getName() + "." + Alert.class.getSimpleName() + ": " + "Failed to play MIDI:" + e.getMessage());
+			Mobile.log(Mobile.LOG_WARNING, Alert.class.getName() + ": " + "Failed to play MIDI:" + e.getMessage());
 			e.printStackTrace();
 		}
 		return ALERT_OK;
@@ -129,17 +129,17 @@ public final class Alert
 
 	public static void stopADPCM()
 	{
-		Mobile.log(Mobile.LOG_WARNING, Alert.class.getPackage().getName() + "." + Alert.class.getSimpleName() + ": " + "stopADPCM not implemented.");
+		Mobile.log(Mobile.LOG_WARNING, Alert.class.getName() + ": " + "stopADPCM not implemented.");
 	}
 
 	public static void stopAudio()
 	{
-		Mobile.log(Mobile.LOG_WARNING, Alert.class.getPackage().getName() + "." + Alert.class.getSimpleName() + ": " + "stopAudio not implemented.");
+		Mobile.log(Mobile.LOG_WARNING, Alert.class.getName() + ": " + "stopAudio not implemented.");
 	}
 
 	public static void stopBuzzer()
 	{
-		Mobile.log(Mobile.LOG_WARNING, Alert.class.getPackage().getName() + "." + Alert.class.getSimpleName() + ": " + "stopBuzzer not implemented.");
+		Mobile.log(Mobile.LOG_WARNING, Alert.class.getName() + ": " + "stopBuzzer not implemented.");
 	}
 
 	public static void stopMIDI()

@@ -106,7 +106,7 @@ public class DualTone
 		}
 		catch (Exception e) 
 		{
-			Mobile.log(Mobile.LOG_ERROR, DualTone.class.getPackage().getName() + "." + DualTone.class.getSimpleName() + ": " + " failed to create DualTone:" + e.getMessage());
+			Mobile.log(Mobile.LOG_ERROR, DualTone.class.getName() + ": " + " failed to create DualTone:" + e.getMessage());
 		}
 	}
 

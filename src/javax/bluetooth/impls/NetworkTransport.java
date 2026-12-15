@@ -116,9 +116,9 @@ public class NetworkTransport
 		this.directPeerPort = directPeerPort;
 		this.localIp = getNonLoopbackIP();
 
-		Mobile.log(Mobile.LOG_INFO, NetworkTransport.class.getPackage().getName() + "." + NetworkTransport.class.getSimpleName() + ": " + "LAN transport up (IP: " + localIp + ")");
-		Mobile.log(Mobile.LOG_INFO, NetworkTransport.class.getPackage().getName() + "." + NetworkTransport.class.getSimpleName() + ": " + "Local BT address: " + localBtAddr + " (" + friendlyName + ")");
-		if (directPeerIp != null) { Mobile.log(Mobile.LOG_INFO, NetworkTransport.class.getPackage().getName() + "." + NetworkTransport.class.getSimpleName() + ": " + "Direct peer: " + directPeerIp); }
+		Mobile.log(Mobile.LOG_INFO, NetworkTransport.class.getName() + ": " + "LAN transport up (IP: " + localIp + ")");
+		Mobile.log(Mobile.LOG_INFO, NetworkTransport.class.getName() + ": " + "Local BT address: " + localBtAddr + " (" + friendlyName + ")");
+		if (directPeerIp != null) { Mobile.log(Mobile.LOG_INFO, NetworkTransport.class.getName() + ": " + "Direct peer: " + directPeerIp); }
 	}
 
 	public static synchronized NetworkTransport init(String localBtAddr, String friendlyName)
@@ -151,7 +151,7 @@ public class NetworkTransport
 		}
 		catch (IOException e)
 		{
-			Mobile.log(Mobile.LOG_ERROR, NetworkTransport.class.getPackage().getName() + "." + NetworkTransport.class.getSimpleName() + ": " + "Failed to start LAN transport: " + e.getMessage());
+			Mobile.log(Mobile.LOG_ERROR, NetworkTransport.class.getName() + ": " + "Failed to start LAN transport: " + e.getMessage());
 			return null;
 		}
 	}
@@ -248,7 +248,7 @@ public class NetworkTransport
 				}
 				catch (Exception e)
 				{
-					Mobile.log(Mobile.LOG_ERROR, NetworkTransport.class.getPackage().getName() + "." + NetworkTransport.class.getSimpleName() + ": " + "Broadcast thread error: " + e.getMessage());
+					Mobile.log(Mobile.LOG_ERROR, NetworkTransport.class.getName() + ": " + "Broadcast thread error: " + e.getMessage());
 				}
 				finally
 				{
@@ -284,7 +284,7 @@ public class NetworkTransport
 							us = new DatagramSocket(0);
 							listenPort = us.getLocalPort();
 						}
-						catch (Exception e) { Mobile.log(Mobile.LOG_ERROR, NetworkTransport.class.getPackage().getName() + "." + NetworkTransport.class.getSimpleName() + ": " + "Could not bind unicast announcement port: " + e.getMessage()); }
+						catch (Exception e) { Mobile.log(Mobile.LOG_ERROR, NetworkTransport.class.getName() + ": " + "Could not bind unicast announcement port: " + e.getMessage()); }
 						
 						if (us == null)
 						{
@@ -295,7 +295,7 @@ public class NetworkTransport
 						try { us.setSoTimeout(500); }
 						catch (Exception e) { } // Ignore it
 						unicastSock = us;
-						Mobile.log(Mobile.LOG_INFO, NetworkTransport.class.getPackage().getName() + "." + NetworkTransport.class.getSimpleName() + ": " + "Announcement listener on port: " + listenPort);
+						Mobile.log(Mobile.LOG_INFO, NetworkTransport.class.getName() + ": " + "Announcement listener on port: " + listenPort);
 					}
 
 					// The shared rendezvous port has to be listened on too, it
@@ -311,7 +311,7 @@ public class NetworkTransport
 						}
 						else
 						{
-							Mobile.log(Mobile.LOG_WARNING, NetworkTransport.class.getPackage().getName() + "." + NetworkTransport.class.getSimpleName() + ": " + "Rendezvous port " + MULTICAST_PORT + " unavailable; relying on the exclusive port only");
+							Mobile.log(Mobile.LOG_WARNING, NetworkTransport.class.getName() + ": " + "Rendezvous port " + MULTICAST_PORT + " unavailable; relying on the exclusive port only");
 						}
 					}
 
@@ -391,7 +391,7 @@ public class NetworkTransport
 			catch (Exception e) { } // Keep default-interface join
 
 			msock.setTimeToLive(1); // LAN-only
-			Mobile.log(Mobile.LOG_INFO, NetworkTransport.class.getPackage().getName() + "." + NetworkTransport.class.getSimpleName() + ": " + "Joined multicast group " + MULTICAST_GROUP + ":" + MULTICAST_PORT);
+			Mobile.log(Mobile.LOG_INFO, NetworkTransport.class.getName() + ": " + "Joined multicast group " + MULTICAST_GROUP + ":" + MULTICAST_PORT);
 			return msock;
 		}
 		catch (Exception e)
@@ -402,12 +402,12 @@ public class NetworkTransport
 				DatagramSocket dsock = new DatagramSocket(null);
 				dsock.setReuseAddress(true);
 				dsock.bind(new java.net.InetSocketAddress(MULTICAST_PORT));
-				Mobile.log(Mobile.LOG_WARNING, NetworkTransport.class.getPackage().getName() + "." + NetworkTransport.class.getSimpleName() + ": " + "Multicast not available, using broadcast + localhost only");
+				Mobile.log(Mobile.LOG_WARNING, NetworkTransport.class.getName() + ": " + "Multicast not available, using broadcast + localhost only");
 				return dsock;
 			}
 			catch (Exception e2)
 			{
-				Mobile.log(Mobile.LOG_ERROR, NetworkTransport.class.getPackage().getName() + "." + NetworkTransport.class.getSimpleName() + ": " + "Could not bind announcement port " + MULTICAST_PORT + ": " + e2.getMessage());
+				Mobile.log(Mobile.LOG_ERROR, NetworkTransport.class.getName() + ": " + "Could not bind announcement port " + MULTICAST_PORT + ": " + e2.getMessage());
 				return null;
 			}
 		}
@@ -572,7 +572,7 @@ public class NetworkTransport
 			System.currentTimeMillis())) == null;
 		if (isNew)
 		{
-			Mobile.log(Mobile.LOG_INFO, NetworkTransport.class.getPackage().getName() + "." + NetworkTransport.class.getSimpleName() + ": " + "Discovered peer: " + name + " (" + btAddr + ") at " + actualIp + ":" + port + (jarFilename.length() > 0 ? " — " + jarFilename : ""));
+			Mobile.log(Mobile.LOG_INFO, NetworkTransport.class.getName() + ": " + "Discovered peer: " + name + " (" + btAddr + ") at " + actualIp + ":" + port + (jarFilename.length() > 0 ? " — " + jarFilename : ""));
 		}
 	}
 
@@ -648,7 +648,7 @@ public class NetworkTransport
 			localJarFilename = jarPath;
 			localJarMD5 = (jarMD5 != null) ? jarMD5 : "";
 		}
-		Mobile.log(Mobile.LOG_INFO, NetworkTransport.class.getPackage().getName() + "." + NetworkTransport.class.getSimpleName() + ": " + "NetPlay App Info: " + localJarFilename + " [" + localJarMD5 + "]");
+		Mobile.log(Mobile.LOG_INFO, NetworkTransport.class.getName() + ": " + "NetPlay App Info: " + localJarFilename + " [" + localJarMD5 + "]");
 		NetworkTransport transport = instance;
 		if (transport != null) { transport.requestImmediateAnnounce(); }
 	}
@@ -687,7 +687,7 @@ public class NetworkTransport
 				}
 				catch (Exception e)
 				{
-					Mobile.log(Mobile.LOG_ERROR, NetworkTransport.class.getPackage().getName() + "." + NetworkTransport.class.getSimpleName() + ": " + "Error creating RemoteDevice: " + e.getMessage());
+					Mobile.log(Mobile.LOG_ERROR, NetworkTransport.class.getName() + ": " + "Error creating RemoteDevice: " + e.getMessage());
 				}
 			}
 
@@ -696,7 +696,7 @@ public class NetworkTransport
 		}
 		catch (Exception e)
 		{
-			Mobile.log(Mobile.LOG_ERROR, NetworkTransport.class.getPackage().getName() + "." + NetworkTransport.class.getSimpleName() + ": " + "Inquiry failed: " + e.getMessage());
+			Mobile.log(Mobile.LOG_ERROR, NetworkTransport.class.getName() + ": " + "Inquiry failed: " + e.getMessage());
 			listener.inquiryCompleted(DiscoveryListener.INQUIRY_ERROR);
 			return false;
 		}
@@ -714,7 +714,7 @@ public class NetworkTransport
 		ServiceInfo[] services = waitForServices(targetAddr);
 		if (services.length == 0)
 		{
-			Mobile.log(Mobile.LOG_ERROR, NetworkTransport.class.getPackage().getName() + "." + NetworkTransport.class.getSimpleName() + ": " + "No services announced by peer " + targetAddr);
+			Mobile.log(Mobile.LOG_ERROR, NetworkTransport.class.getName() + ": " + "No services announced by peer " + targetAddr);
 			return results;
 		}
 
@@ -732,7 +732,7 @@ public class NetworkTransport
 					results.add(new javax.bluetooth.impls.ServiceRecordImpl(targetDevice, svc.psm,
 						new UUID(svc.uuid, svc.uuid.length() <= 8), svc.psm, true));
 				}
-				catch (Exception e) { Mobile.log(Mobile.LOG_ERROR, NetworkTransport.class.getPackage().getName() + "." + NetworkTransport.class.getSimpleName() + ": " + "Error building ServiceRecord: " + e.getMessage()); }
+				catch (Exception e) { Mobile.log(Mobile.LOG_ERROR, NetworkTransport.class.getName() + ": " + "Error building ServiceRecord: " + e.getMessage()); }
 			}
 			return results;
 		}
@@ -754,7 +754,7 @@ public class NetworkTransport
 					results.add(new javax.bluetooth.impls.ServiceRecordImpl(targetDevice, svc.psm,
 						new UUID(uuidStr, uuidStr.length() <= 8), svc.psm, true));
 				}
-				catch (Exception e) { Mobile.log(Mobile.LOG_ERROR, NetworkTransport.class.getPackage().getName() + "." + NetworkTransport.class.getSimpleName() + ": " + "Error building ServiceRecord: " + e.getMessage()); }
+				catch (Exception e) { Mobile.log(Mobile.LOG_ERROR, NetworkTransport.class.getName() + ": " + "Error building ServiceRecord: " + e.getMessage()); }
 			}
 		}
 
@@ -766,7 +766,7 @@ public class NetworkTransport
 	public void registerService(int psm, String uuid, String tcpHost, int tcpPort, String serviceName)
 	{
 		localServices.put(psm + "|" + uuid, new ServiceInfo(psm, uuid, serviceName, tcpHost, tcpPort));
-		Mobile.log(Mobile.LOG_INFO, NetworkTransport.class.getPackage().getName() + "." + NetworkTransport.class.getSimpleName() + ": " + "Service registered: PSM=" + psm + " UUID=" + uuid + " @ " + tcpHost + ":" + tcpPort);
+		Mobile.log(Mobile.LOG_INFO, NetworkTransport.class.getName() + ": " + "Service registered: PSM=" + psm + " UUID=" + uuid + " @ " + tcpHost + ":" + tcpPort);
 
 		// Peers should learn about the new service right away instead of
 		// waiting for the next periodic announcement round.
@@ -789,7 +789,7 @@ public class NetworkTransport
 		}
 		if (removed)
 		{
-			Mobile.log(Mobile.LOG_INFO, NetworkTransport.class.getPackage().getName() + "." + NetworkTransport.class.getSimpleName() + ": " + "Service unregistered: PSM=" + psm);
+			Mobile.log(Mobile.LOG_INFO, NetworkTransport.class.getName() + ": " + "Service unregistered: PSM=" + psm);
 			requestImmediateAnnounce();
 		}
 	}

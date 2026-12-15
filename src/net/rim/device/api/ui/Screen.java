@@ -30,12 +30,12 @@ public abstract class Screen
 	// Actual constructor and methods.
 	public void setTrackballSensitivityXOffset(int trackballSensitivityXOffset)
 	{
-		Mobile.log(Mobile.LOG_WARNING, Screen.class.getPackage().getName() + "." + Screen.class.getSimpleName() + ": " + "setTrackballSensitivityXOffset not implemented. Val:" + trackballSensitivityXOffset);
+		Mobile.log(Mobile.LOG_WARNING, Screen.class.getName() + ": " + "setTrackballSensitivityXOffset not implemented. Val:" + trackballSensitivityXOffset);
 	}
 
 	public void setTrackballSensitivityYOffset(int trackballSensitivityYOffset)
 	{
-		Mobile.log(Mobile.LOG_WARNING, Screen.class.getPackage().getName() + "." + Screen.class.getSimpleName() + ": " + "setTrackballSensitivityYOffset not implemented. Val:" + trackballSensitivityYOffset);
+		Mobile.log(Mobile.LOG_WARNING, Screen.class.getName() + ": " + "setTrackballSensitivityYOffset not implemented. Val:" + trackballSensitivityYOffset);
 	}
 	
 	public boolean isFocus() 

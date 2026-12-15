@@ -148,7 +148,7 @@ public class XFile
 
     public String readdir() throws IOException 
     {
-        Mobile.log( Mobile.LOG_ERROR, XFile.class.getPackage().getName() + "." + XFile.class.getSimpleName() + ": " + "readdir() not implemented");
+        Mobile.log( Mobile.LOG_ERROR, XFile.class.getName() + ": " + "readdir() not implemented");
 
         throw new IOException("readdir() not implemented");
     }

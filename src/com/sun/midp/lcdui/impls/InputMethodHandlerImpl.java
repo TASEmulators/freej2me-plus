@@ -41,13 +41,13 @@ public class InputMethodHandlerImpl extends InputMethodHandler
 
     public void switchInputMode(int mode) 
     {
-        Mobile.log(Mobile.LOG_WARNING, InputMethodHandler.class.getPackage().getName() + "." + InputMethodHandler.class.getSimpleName() + ": " + "switchInputMode:" + mode);
+        Mobile.log(Mobile.LOG_WARNING, InputMethodHandler.class.getName() + ": " + "switchInputMode:" + mode);
         if (mode >= 0 && mode < allowedModes.size()) { inputMode = mode; }
     }
 
     public int getInputMode() 
     { 
-        Mobile.log(Mobile.LOG_WARNING, InputMethodHandler.class.getPackage().getName() + "." + InputMethodHandler.class.getSimpleName() + ": " + "getInputMode:" + inputMode);
+        Mobile.log(Mobile.LOG_WARNING, InputMethodHandler.class.getName() + ": " + "getInputMode:" + inputMode);
         return inputMode; 
     }
 

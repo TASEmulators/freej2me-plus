@@ -202,7 +202,7 @@ public class Display implements Controllable
 					serialCount--;
 				}
 			}
-			catch (Exception e) { Mobile.log(Mobile.LOG_WARNING, Display.class.getPackage().getName() + "." + Display.class.getSimpleName() + ": " + "Error in event thread: "+ e.getMessage()); }
+			catch (Exception e) { Mobile.log(Mobile.LOG_WARNING, Display.class.getName() + ": " + "Error in event thread: "+ e.getMessage()); }
 		}
 	}
 
@@ -230,7 +230,7 @@ public class Display implements Controllable
 			});
 			flashThread.start();
 		}
-		catch(Exception e) { Mobile.log(Mobile.LOG_ERROR, Display.class.getPackage().getName() + "." + Display.class.getSimpleName() + ": " + "Failed to flash Backlight: "+ e.getMessage()); }
+		catch(Exception e) { Mobile.log(Mobile.LOG_ERROR, Display.class.getName() + ": " + "Failed to flash Backlight: "+ e.getMessage()); }
 		return true;
 	}
 
@@ -264,7 +264,7 @@ public class Display implements Controllable
 			});
 			flashThread.start();
 		}
-		catch(Exception e) { Mobile.log(Mobile.LOG_ERROR, Display.class.getPackage().getName() + "." + Display.class.getSimpleName() + ": " + "Failed to flash Backlight: "+ e.getMessage()); }
+		catch(Exception e) { Mobile.log(Mobile.LOG_ERROR, Display.class.getName() + ": " + "Failed to flash Backlight: "+ e.getMessage()); }
 		return true;
 	}
 
@@ -365,7 +365,7 @@ public class Display implements Controllable
 				}
 				catch (Exception e)
 				{
-					Mobile.log(Mobile.LOG_ERROR, Display.class.getPackage().getName() + "." + Display.class.getSimpleName() + ": " + "SetCurrent displayable setup and notify block failed: " + e.getMessage());
+					Mobile.log(Mobile.LOG_ERROR, Display.class.getName() + ": " + "SetCurrent displayable setup and notify block failed: " + e.getMessage());
 					e.printStackTrace();
 				}
 
@@ -398,11 +398,11 @@ public class Display implements Controllable
 				}
 				catch (Exception e)
 				{
-					Mobile.log(Mobile.LOG_ERROR, Display.class.getPackage().getName() + "." + Display.class.getSimpleName() + ": " + "SetCurrent paint block failed: " + e.getMessage());
+					Mobile.log(Mobile.LOG_ERROR, Display.class.getName() + ": " + "SetCurrent paint block failed: " + e.getMessage());
 					e.printStackTrace();
 				}
 
-				Mobile.log(Mobile.LOG_DEBUG, Display.class.getPackage().getName() + "." + Display.class.getSimpleName() + ": " + "Set Current "+current.width+", "+current.height);
+				Mobile.log(Mobile.LOG_DEBUG, Display.class.getName() + ": " + "Set Current "+current.width+", "+current.height);
 			}
 		};
 
@@ -430,11 +430,11 @@ public class Display implements Controllable
 					current = alert;
 					current.notifySetCurrent();
 
-					Mobile.log(Mobile.LOG_DEBUG, Display.class.getPackage().getName() + "." + Display.class.getSimpleName() + ": " + "Set Current Alert "+current.width+", "+current.height);
+					Mobile.log(Mobile.LOG_DEBUG, Display.class.getName() + ": " + "Set Current Alert "+current.width+", "+current.height);
 				}
 				catch (Exception e)
 				{
-					Mobile.log(Mobile.LOG_ERROR, Display.class.getPackage().getName() + "." + Display.class.getSimpleName() + ": " + "Problem with setCurrent(alert, next)");
+					Mobile.log(Mobile.LOG_ERROR, Display.class.getName() + ": " + "Problem with setCurrent(alert, next)");
 					e.printStackTrace();
 				}
 			}
@@ -479,7 +479,7 @@ public class Display implements Controllable
 	{
 		if(duration < 0) { throw new IllegalArgumentException("Duration cannot be negative"); }
 		Mobile.vibrationDuration = duration;
-		Mobile.log(Mobile.LOG_DEBUG, Display.class.getPackage().getName() + "." + Display.class.getSimpleName() + ": " + "Vibrate");
+		Mobile.log(Mobile.LOG_DEBUG, Display.class.getName() + ": " + "Vibrate");
 		return true;
 	}
 	

@@ -90,7 +90,7 @@ public final class Locale
 
 	public boolean equals(Object obj)
 	{
-		Mobile.log(Mobile.LOG_WARNING, Locale.class.getPackage().getName() + "." + Locale.class.getSimpleName() + ": " + "equals not fully implemented.");
+		Mobile.log(Mobile.LOG_WARNING, Locale.class.getName() + ": " + "equals not fully implemented.");
 		if (obj instanceof Locale)
 		{
 			return this.innerLoc.equals(((Locale) obj).innerLoc);
@@ -275,7 +275,7 @@ public final class Locale
 
 	public int getCode()
 	{
-		Mobile.log(Mobile.LOG_WARNING, Locale.class.getPackage().getName() + "." + Locale.class.getSimpleName() + ": " + "getCode not implemented.");
+		Mobile.log(Mobile.LOG_WARNING, Locale.class.getName() + ": " + "getCode not implemented.");
 		return 0;
 	}
 

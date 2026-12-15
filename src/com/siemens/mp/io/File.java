@@ -42,7 +42,7 @@ public class File
 
     public static String buildPath(String fileName)
     {
-        Mobile.log(Mobile.LOG_ERROR, File.class.getPackage().getName() + "." + File.class.getSimpleName() + ": " + "buildPath(string) not implemented");
+        Mobile.log(Mobile.LOG_ERROR, File.class.getName() + ": " + "buildPath(string) not implemented");
         return fileName;
     }
 
@@ -60,7 +60,7 @@ public class File
 			closeFile.close();
 			return fileDescriptor;
 		}
-        Mobile.log(Mobile.LOG_ERROR, File.class.getPackage().getName() + "." + File.class.getSimpleName() + ": " + "could not close fileDescriptor " + fileDescriptor);
+        Mobile.log(Mobile.LOG_ERROR, File.class.getName() + ": " + "could not close fileDescriptor " + fileDescriptor);
 		return -1;
     }
 
@@ -87,7 +87,7 @@ public class File
 		}
         finally { fis.close(); }
 
-        Mobile.log(Mobile.LOG_ERROR, File.class.getPackage().getName() + "." + File.class.getSimpleName() + ": " + "could not copy data from " + source + " to " + dest);
+        Mobile.log(Mobile.LOG_ERROR, File.class.getName() + ": " + "could not copy data from " + source + " to " + dest);
 		return 1;
     }
 
@@ -138,7 +138,7 @@ public class File
 
     public int open(String fileName) throws IOException
     {
-        Mobile.log(Mobile.LOG_DEBUG, File.class.getPackage().getName() + "." + File.class.getSimpleName() + ": " + "Opening:" + fileName);
+        Mobile.log(Mobile.LOG_DEBUG, File.class.getName() + ": " + "Opening:" + fileName);
         java.io.File file = findFile(fileName);
 		RandomAccessFile rfile = new RandomAccessFile(file, "rw");
 		openFiles.put(++lastFileDescriptor, rfile);
@@ -147,7 +147,7 @@ public class File
 
     public int read(int fileDescriptor, byte[] buf, int offset, int numBytes) throws IOException
     {
-        Mobile.log(Mobile.LOG_DEBUG, File.class.getPackage().getName() + "." + File.class.getSimpleName() + ": " + "Opening:" + fileDescriptor);
+        Mobile.log(Mobile.LOG_DEBUG, File.class.getName() + ": " + "Opening:" + fileDescriptor);
         RandomAccessFile file = openFiles.get(fileDescriptor);
 		if (file == null) { return -1; }
 
@@ -158,7 +158,7 @@ public class File
 
     public static int spaceAvailable() throws IOException
     {
-        Mobile.log(Mobile.LOG_WARNING, File.class.getPackage().getName() + "." + File.class.getSimpleName() + ": " + "spaceAvailable() measurements not implemented");
+        Mobile.log(Mobile.LOG_WARNING, File.class.getName() + ": " + "spaceAvailable() measurements not implemented");
         return Integer.MAX_VALUE;
     }
 

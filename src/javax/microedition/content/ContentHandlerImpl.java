@@ -38,7 +38,7 @@ public class ContentHandlerImpl implements ContentHandler
                                     List<String> types, List<String> suffixes, 
                                     List<String> actions, List<ActionNameMap> actionNameMaps) 
     {
-        Mobile.log(Mobile.LOG_ERROR, ContentHandlerImpl.class.getPackage().getName() + "." + ContentHandlerImpl.class.getSimpleName() + ": " + "New ContentHandler");
+        Mobile.log(Mobile.LOG_ERROR, ContentHandlerImpl.class.getName() + ": " + "New ContentHandler");
         this.id = id;
         this.authority = authority;
         this.types = types != null ? new ArrayList<String>(types) : new ArrayList<String>();

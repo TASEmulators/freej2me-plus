@@ -143,7 +143,7 @@ public class Texture2D extends Transformable
 
 		if (!image.isPOT)
 		{
-			Mobile.log(Mobile.LOG_WARNING, Graphics3D.class.getPackage().getName() + "." + Graphics3D.class.getSimpleName() + ": " + "Texture (" + image.getWidth() + "," + image.getHeight() + ") is NPOT! Might cause render issues.");
+			Mobile.log(Mobile.LOG_WARNING, Graphics3D.class.getName() + ": " + "Texture (" + image.getWidth() + "," + image.getHeight() + ") is NPOT! Might cause render issues.");
 		}
 
 		removeReference(this.texImage);
@@ -170,7 +170,7 @@ public class Texture2D extends Transformable
 	@Override
 	void updateProperty(int property, float[] value)
 	{
-		Mobile.log(Mobile.LOG_DEBUG, Graphics3D.class.getPackage().getName() + "." + Graphics3D.class.getSimpleName() + ": " + "AnimTrack updating Texture2D property");
+		Mobile.log(Mobile.LOG_DEBUG, Graphics3D.class.getName() + ": " + "AnimTrack updating Texture2D property");
 		switch (property)
 		{
 			case AnimationTrack.COLOR:

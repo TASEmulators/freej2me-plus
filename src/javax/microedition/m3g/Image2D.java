@@ -78,7 +78,7 @@ public class Image2D extends Object3D
 			throw new IllegalArgumentException("Image byte array too small. Expected size: " + len + ", actual size: " + image.length);
 		}
 
-		Mobile.log(Mobile.LOG_DEBUG, Image2D.class.getPackage().getName() + "." + Image2D.class.getSimpleName() + ": " +  "M3G Byte Image Format: " + formatNames[format-96]);
+		Mobile.log(Mobile.LOG_DEBUG, Image2D.class.getName() + ": " +  "M3G Byte Image Format: " + formatNames[format-96]);
 
 		this.isPOT = isPowerOfTwo(w) && isPowerOfTwo(h);
 		this.widthShift = Integer.numberOfTrailingZeros(w);
@@ -113,7 +113,7 @@ public class Image2D extends Object3D
 		if (palette.length < 256 * bpp && (palette.length % bpp) != 0)
 			{ throw new IllegalArgumentException("Illegal palette length: " + palette.length); }
 
-		Mobile.log(Mobile.LOG_DEBUG, Image2D.class.getPackage().getName() + "." + Image2D.class.getSimpleName() + ": " +  "M3G Paletted Image Format: " + formatNames[format-96] + " indices len: " + image.length + " palette len:" + palette.length);
+		Mobile.log(Mobile.LOG_DEBUG, Image2D.class.getName() + ": " +  "M3G Paletted Image Format: " + formatNames[format-96] + " indices len: " + image.length + " palette len:" + palette.length);
 
 		this.mutable = false;
 		this.width = w;
@@ -158,7 +158,7 @@ public class Image2D extends Object3D
 		if (!(image instanceof javax.microedition.lcdui.Image) && !(image instanceof java.awt.Image))
 			{ throw new IllegalArgumentException("The image object received is not appropriate to this implementation."); }
 
-		Mobile.log(Mobile.LOG_DEBUG, Image2D.class.getPackage().getName() + "." + Image2D.class.getSimpleName() + ": " +  "M3G Image Format:" + formatNames[format-96]);
+		Mobile.log(Mobile.LOG_DEBUG, Image2D.class.getName() + ": " +  "M3G Image Format:" + formatNames[format-96]);
 
 		javax.microedition.lcdui.Image img = (javax.microedition.lcdui.Image) image;
 		this.mutable = false;

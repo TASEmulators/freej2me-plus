@@ -48,8 +48,7 @@ public class FileConnectionImpl implements FileConnection
 		this.open = true;
 		this.localFile = resolveLocalFile(url);
 
-		Mobile.log(Mobile.LOG_DEBUG, FileConnectionImpl.class.getPackage().getName() +
-			"." + FileConnectionImpl.class.getSimpleName() + ": " +
+		Mobile.log(Mobile.LOG_DEBUG, FileConnectionImpl.class.getName() + ": " +
 			"FileConnectionImpl: Opened " + url + " -> " + localFile.getAbsolutePath() + ". Mode:" + mode);
 	}
 

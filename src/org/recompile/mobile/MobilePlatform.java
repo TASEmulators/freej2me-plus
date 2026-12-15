@@ -692,7 +692,7 @@ public class MobilePlatform
 					{
 						testDir.mkdirs();
 					}
-					catch(Exception e) { Mobile.log(Mobile.LOG_ERROR, MobilePlatform.class.getPackage().getName() + "." + MobilePlatform.class.getSimpleName() + ": " + "Failed to create KDDI temp dir:" + e.getMessage()); }
+					catch(Exception e) { Mobile.log(Mobile.LOG_ERROR, MobilePlatform.class.getName() + ": " + "Failed to create KDDI temp dir:" + e.getMessage()); }
 				}
 
 				File kjxFile = new File(new URI(fileName));
@@ -735,7 +735,7 @@ public class MobilePlatform
 				}
 				catch(Exception e)
 				{
-					Mobile.log(Mobile.LOG_ERROR, MobilePlatform.class.getPackage().getName() + "." + MobilePlatform.class.getSimpleName() + ": " + "Failed to prepare kjx jad data: " + e.getMessage());
+					Mobile.log(Mobile.LOG_ERROR, MobilePlatform.class.getName() + ": " + "Failed to prepare kjx jad data: " + e.getMessage());
 					return false;
 				}
 
@@ -747,7 +747,7 @@ public class MobilePlatform
 				}
 				catch (IOException e)
 				{
-					Mobile.log(Mobile.LOG_ERROR, MobilePlatform.class.getPackage().getName() + "." + MobilePlatform.class.getSimpleName() + ": " + "Failed to load kjx jad data: " + e.getMessage());
+					Mobile.log(Mobile.LOG_ERROR, MobilePlatform.class.getName() + ": " + "Failed to load kjx jad data: " + e.getMessage());
 					return false;
 				}
 
@@ -762,7 +762,7 @@ public class MobilePlatform
 				}
 				catch(Exception e)
 				{
-					Mobile.log(Mobile.LOG_ERROR, MobilePlatform.class.getPackage().getName() + "." + MobilePlatform.class.getSimpleName() + ": " + "Failed to load kjx jar data: " + e.getMessage());
+					Mobile.log(Mobile.LOG_ERROR, MobilePlatform.class.getName() + ": " + "Failed to load kjx jar data: " + e.getMessage());
 					return false;
 				}
 
@@ -778,7 +778,7 @@ public class MobilePlatform
 
 				return true;
 			}
-			catch (Exception e) { Mobile.log(Mobile.LOG_INFO, MobilePlatform.class.getPackage().getName() + "." + MobilePlatform.class.getSimpleName() + ": " + "Couldn't load KJX file:" + e.getMessage()); return false; }
+			catch (Exception e) { Mobile.log(Mobile.LOG_INFO, MobilePlatform.class.getName() + ": " + "Couldn't load KJX file:" + e.getMessage()); return false; }
 		}
 		else // If it's not KJX, it's JAD/MSD or JAR
 		{
@@ -816,12 +816,12 @@ public class MobilePlatform
 								{
 									if (file.getName().toLowerCase().endsWith(".jad"))
 									{
-										Mobile.log(Mobile.LOG_INFO, MobilePlatform.class.getPackage().getName() + "." + MobilePlatform.class.getSimpleName() + ": " + "Accompanying JAD found! Parsing additional MIDlet properties.");
+										Mobile.log(Mobile.LOG_INFO, MobilePlatform.class.getName() + ": " + "Accompanying JAD found! Parsing additional MIDlet properties.");
 										fileName = file.toURI().toString();
 									}
 									else if (file.getName().toLowerCase().endsWith(".msd")) // We assume there will never be a jad and a msd for the same app in the directory
 									{
-										Mobile.log(Mobile.LOG_INFO, MobilePlatform.class.getPackage().getName() + "." + MobilePlatform.class.getSimpleName() + ": " + "Accompanying MSD found! Parsing additional MIDlet properties.");
+										Mobile.log(Mobile.LOG_INFO, MobilePlatform.class.getName() + ": " + "Accompanying MSD found! Parsing additional MIDlet properties.");
 										fileName = file.toURI().toString();
 									}
 									break;
@@ -830,7 +830,7 @@ public class MobilePlatform
 						}
 					}
 				}
-				catch (Exception e) { Mobile.log(Mobile.LOG_INFO, MobilePlatform.class.getPackage().getName() + "." + MobilePlatform.class.getSimpleName() + ": " + "Couldn't check for accompanying JAD/MSD:" + e.getMessage()); }
+				catch (Exception e) { Mobile.log(Mobile.LOG_INFO, MobilePlatform.class.getName() + ": " + "Couldn't check for accompanying JAD/MSD:" + e.getMessage()); }
 			}
 
 			boolean isMsd = fileName.toLowerCase().endsWith(".msd");
@@ -862,7 +862,7 @@ public class MobilePlatform
 				}
 				catch (IOException e)
 				{
-					Mobile.log(Mobile.LOG_ERROR, MobilePlatform.class.getPackage().getName() + "." + MobilePlatform.class.getSimpleName() + ": " + "Failed to load descriptor data: " + e.getMessage());
+					Mobile.log(Mobile.LOG_ERROR, MobilePlatform.class.getName() + ": " + "Failed to load descriptor data: " + e.getMessage());
 					return false;
 				}
 
@@ -893,7 +893,7 @@ public class MobilePlatform
 			}
 			catch (Exception e)
 			{
-				Mobile.log(Mobile.LOG_ERROR, MobilePlatform.class.getPackage().getName() + "." + MobilePlatform.class.getSimpleName() + ": " + "Failed to load Jar: " + e.getMessage());
+				Mobile.log(Mobile.LOG_ERROR, MobilePlatform.class.getName() + ": " + "Failed to load Jar: " + e.getMessage());
 				e.printStackTrace();
 				return false;
 			}
@@ -922,7 +922,7 @@ public class MobilePlatform
 		}
 		catch (Exception e)
 		{
-			Mobile.log(Mobile.LOG_ERROR, MobilePlatform.class.getPackage().getName() + "." + MobilePlatform.class.getSimpleName() + ": " + "Error Running Jar");
+			Mobile.log(Mobile.LOG_ERROR, MobilePlatform.class.getName() + ": " + "Error Running Jar");
 			e.printStackTrace();
 		}
 	}
@@ -931,7 +931,7 @@ public class MobilePlatform
 	{
 		if(!System.getProperty("file.encoding").equals(Mobile.textEncoding))
 		{
-			Mobile.log(Mobile.LOG_INFO, MobilePlatform.class.getPackage().getName() + "." + MobilePlatform.class.getSimpleName() + ": " + "different encoding: " + System.getProperty("file.encoding") + " while it should be " + Mobile.textEncoding + ". Restarting freeJ2ME to apply new encoding");
+			Mobile.log(Mobile.LOG_INFO, MobilePlatform.class.getName() + ": " + "different encoding: " + System.getProperty("file.encoding") + " while it should be " + Mobile.textEncoding + ". Restarting freeJ2ME to apply new encoding");
 			Mobile.restartApp();
 		}
 	}

@@ -27,7 +27,7 @@ public class Connection
 
     public void send(byte[] data) 
     { 
-        Mobile.log(Mobile.LOG_WARNING, Connection.class.getPackage().getName() + "." + Connection.class.getSimpleName() + ": " + "send(byte[]) untested");
+        Mobile.log(Mobile.LOG_WARNING, Connection.class.getName() + ": " + "send(byte[]) untested");
         if (listener != null) { listener.receiveData(data); }
     }
 

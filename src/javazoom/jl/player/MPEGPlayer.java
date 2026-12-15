@@ -170,16 +170,16 @@
 
 				if (reset)
 				{
-					Mobile.log(Mobile.LOG_WARNING, MPEGPlayer.class.getPackage().getName() + "." + MPEGPlayer.class.getSimpleName() + ": " + "play locked");
+					Mobile.log(Mobile.LOG_WARNING, MPEGPlayer.class.getName() + ": " + "play locked");
 					synchronized (dataStream) { dataStream.wait(); }
-					Mobile.log(Mobile.LOG_WARNING, MPEGPlayer.class.getPackage().getName() + "." + MPEGPlayer.class.getSimpleName() + ": " + "play unlocked");
+					Mobile.log(Mobile.LOG_WARNING, MPEGPlayer.class.getName() + ": " + "play unlocked");
 				}
 				//int i = audio.getPosition();
 				try { ret = decodeFrame(); }
 				catch (JavaLayerException e) { if (!reset) throw e; }
 
 				//int j = audio.getPosition() - i;
-				//	Mobile.log(Mobile.LOG_DEBUG, MPEGPlayer.class.getPackage().getName() + "." + MPEGPlayer.class.getSimpleName() + ": " + "fps: " + ((1000-j)/j) + " ("+j+"ms)");
+				//	Mobile.log(Mobile.LOG_DEBUG, MPEGPlayer.class.getName() + ": " + "fps: " + ((1000-j)/j) + " ("+j+"ms)");
 			}
 			if (!ret)
 			{
@@ -203,7 +203,7 @@
 		{
 			if (!isBuffered) { return; }
 
-			Mobile.log(Mobile.LOG_DEBUG, MPEGPlayer.class.getPackage().getName() + "." + MPEGPlayer.class.getSimpleName() + ": " + "reset");
+			Mobile.log(Mobile.LOG_DEBUG, MPEGPlayer.class.getName() + ": " + "reset");
 			dataIndex = positionOffset = 0;
 			reset = true;
 			try
@@ -229,7 +229,7 @@
 			reset = false;
 
 			synchronized (dataStream) { dataStream.notifyAll(); }
-			Mobile.log(Mobile.LOG_DEBUG, MPEGPlayer.class.getPackage().getName() + "." + MPEGPlayer.class.getSimpleName() + ": " + "reset done");
+			Mobile.log(Mobile.LOG_DEBUG, MPEGPlayer.class.getName() + ": " + "reset done");
 		}
 
 		public int getBitrate() {
@@ -371,7 +371,7 @@
 			positionOffset = skip;
 			float o = framesPerSecond(h);
 			int offset = (int)((skip / 1000D) * o);
-			Mobile.log(Mobile.LOG_DEBUG, MPEGPlayer.class.getPackage().getName() + "." + MPEGPlayer.class.getSimpleName() + ": " + "skip: "+ skip + "ms" + " d: " + o + " off: "+ offset);
+			Mobile.log(Mobile.LOG_DEBUG, MPEGPlayer.class.getName() + ": " + "skip: "+ skip + "ms" + " d: " + o + " off: "+ offset);
 			boolean ret = true;
 			int initial = offset;
 			while (offset-- > 0 && ret) {
@@ -410,7 +410,7 @@
 			Header hdr = bitstream.readFrame();
 			reset();
 			skip((int) (position / 1000L), hdr); // Has to be converted to milliseconds
-		} catch (Exception e) { Mobile.log(Mobile.LOG_ERROR, MPEGPlayer.class.getPackage().getName() + "." + MPEGPlayer.class.getSimpleName() + ": " + "MPEGPlayer: Failed to set microsecond position:" + e.getMessage());}
+		} catch (Exception e) { Mobile.log(Mobile.LOG_ERROR, MPEGPlayer.class.getName() + ": " + "MPEGPlayer: Failed to set microsecond position:" + e.getMessage());}
 	}
 
 	/* getPosition returns in milliseconds, so multiplying by 1000 gives us the result in microseconds */
@@ -421,7 +421,7 @@
 		double duration = 0;
 
 		try { duration = (double) ((data.length * 8 * 1000000D) / getBitrate()); }
-		catch (Exception e){ Mobile.log(Mobile.LOG_ERROR, MPEGPlayer.class.getPackage().getName() + "." + MPEGPlayer.class.getSimpleName() + ": " + "Couldn't get duration:" + e.getMessage()); return Player.TIME_UNKNOWN;}
+		catch (Exception e){ Mobile.log(Mobile.LOG_ERROR, MPEGPlayer.class.getName() + ": " + "Couldn't get duration:" + e.getMessage()); return Player.TIME_UNKNOWN;}
 
 		return (long) duration;
 	}

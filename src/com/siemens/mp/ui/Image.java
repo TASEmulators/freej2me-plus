@@ -33,7 +33,7 @@ public class Image extends javax.microedition.lcdui.Image
 	{
 		//TODO: Does it have to be mutable?
 		super(imageData, 0, imageData.length, true);
-		Mobile.log(Mobile.LOG_WARNING, Image.class.getPackage().getName() + "." + Image.class.getSimpleName() + ": " + "Image(byte[]) untested");
+		Mobile.log(Mobile.LOG_WARNING, Image.class.getName() + ": " + "Image(byte[]) untested");
 	}
 
 	// The idea is to handle as much of this on lcdui.Image as possible
@@ -41,14 +41,14 @@ public class Image extends javax.microedition.lcdui.Image
 	{
 		//TODO: Might be incorrect
 		super(bytes, 0, imageWidth * imageHeight, true);
-		Mobile.log(Mobile.LOG_WARNING, Image.class.getPackage().getName() + "." + Image.class.getSimpleName() + ": " + "Image(byte[], width, height) untested");
+		Mobile.log(Mobile.LOG_WARNING, Image.class.getName() + ": " + "Image(byte[], width, height) untested");
 	}
 
 	Image(byte[] bytes, int imageWidth, int imageHeight, boolean transparent) 
 	{
 		// TODO: May be incorrect
 		super(imageWidth, imageHeight);
-		Mobile.log(Mobile.LOG_WARNING, Image.class.getPackage().getName() + "." + Image.class.getSimpleName() + ": " + "Image(byte[], width, height, boolean transp) untested");
+		Mobile.log(Mobile.LOG_WARNING, Image.class.getName() + ": " + "Image(byte[], width, height, boolean transp) untested");
 		if(transparent) { this.setCanvas(createTransparentImageFromBitmap(bytes, imageWidth, imageHeight).getCanvas()); }
 		else { this.setCanvas(createImageFromBitmap(bytes, imageWidth, imageHeight).getCanvas()); }
 	}
@@ -56,7 +56,7 @@ public class Image extends javax.microedition.lcdui.Image
 	Image(byte[] rgb, int width, int height, int bitmapType) throws IOException
 	{
 		super(width, height);
-		Mobile.log(Mobile.LOG_WARNING, Image.class.getPackage().getName() + "." + Image.class.getSimpleName() + ": " + "Image(byte[], width, height, int type) untested");
+		Mobile.log(Mobile.LOG_WARNING, Image.class.getName() + ": " + "Image(byte[], width, height, int type) untested");
 		// TODO: We should verify whether or not Alpha Processing is required here
 		this.setCanvas(createRGBImage(rgb, width, height, bitmapType).getCanvas());
 	}
@@ -64,13 +64,13 @@ public class Image extends javax.microedition.lcdui.Image
 	Image(javax.microedition.lcdui.Image image) 
 	{
 		super(image);
-		Mobile.log(Mobile.LOG_WARNING, Image.class.getPackage().getName() + "." + Image.class.getSimpleName() + ": " + "Image(Image) untested");
+		Mobile.log(Mobile.LOG_WARNING, Image.class.getName() + ": " + "Image(Image) untested");
 	}
 
 	Image(int imageWidth, int imageHeight)
 	{
 		super(imageWidth, imageHeight);
-		Mobile.log(Mobile.LOG_WARNING, Image.class.getPackage().getName() + "." + Image.class.getSimpleName() + ": " + "Image(width, height) untested");
+		Mobile.log(Mobile.LOG_WARNING, Image.class.getName() + ": " + "Image(width, height) untested");
 	}
 
 	Image(String name, boolean doScale) throws IOException
@@ -78,11 +78,11 @@ public class Image extends javax.microedition.lcdui.Image
 		super(name);
 		if(!doScale) 
 		{ 
-			Mobile.log(Mobile.LOG_WARNING, Image.class.getPackage().getName() + "." + Image.class.getSimpleName() + ": " + "Image(String, boolean) without scaling untested");
+			Mobile.log(Mobile.LOG_WARNING, Image.class.getName() + ": " + "Image(String, boolean) without scaling untested");
 		}
 		else 
 		{
-			Mobile.log(Mobile.LOG_WARNING, Image.class.getPackage().getName() + "." + Image.class.getSimpleName() + ": " + "Image(String, boolean) with scaling untested");
+			Mobile.log(Mobile.LOG_WARNING, Image.class.getName() + ": " + "Image(String, boolean) with scaling untested");
 			this.setCanvas(javax.microedition.lcdui.Image.scaleImage(this.getCanvas(), Mobile.getDisplay().getCurrent().getWidth(), Mobile.getDisplay().getCurrent().getHeight()));
 		}
 	}
@@ -171,7 +171,7 @@ public class Image extends javax.microedition.lcdui.Image
 	/* This one is barely documented */
 	public static javax.microedition.lcdui.Image getNativeImage(Image img) 
 	{
-		Mobile.log(Mobile.LOG_WARNING, Image.class.getPackage().getName() + "." + Image.class.getSimpleName() + ": " + "getNativeImage(image) not implemented"); 
+		Mobile.log(Mobile.LOG_WARNING, Image.class.getName() + ": " + "getNativeImage(image) not implemented"); 
 		return img; 
 	}
 
@@ -185,6 +185,6 @@ public class Image extends javax.microedition.lcdui.Image
 	{
 		image = javax.microedition.lcdui.Image.createImage(image, 0, 0,
 			image.getWidth(), image.getHeight(), Sprite.TRANS_MIRROR_ROT180);
-		Mobile.log(Mobile.LOG_WARNING, Image.class.getPackage().getName() + "." + Image.class.getSimpleName() + ": " + "mirrorImageVertically(image) untested"); 
+		Mobile.log(Mobile.LOG_WARNING, Image.class.getName() + ": " + "mirrorImageVertically(image) untested"); 
 	}
 }

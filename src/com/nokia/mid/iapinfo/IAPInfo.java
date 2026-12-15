@@ -21,7 +21,7 @@ import org.recompile.mobile.Mobile;
 public abstract class IAPInfo 
 {
 
-    public IAPInfo() { Mobile.log(Mobile.LOG_WARNING, IAPInfo.class.getPackage().getName() + "." + IAPInfo.class.getSimpleName() + ": " + "IAPInfo constructor called."); }
+    public IAPInfo() { Mobile.log(Mobile.LOG_WARNING, IAPInfo.class.getName() + ": " + "IAPInfo constructor called."); }
 
     public abstract AccessPoint getAccessPoint(int id);
 

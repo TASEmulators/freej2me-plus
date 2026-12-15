@@ -31,7 +31,7 @@ public class DeviceClass
 	{
 		if ((record & ~VALID_BITS) != 0) { throw new IllegalArgumentException("Invalid DeviceClass record: " + record); }
 	 
-		Mobile.log(Mobile.LOG_WARNING, DeviceClass.class.getPackage().getName() + "." + DeviceClass.class.getSimpleName() + ": " + "DeviceClass record:" + record);
+		Mobile.log(Mobile.LOG_WARNING, DeviceClass.class.getName() + ": " + "DeviceClass record:" + record);
 		this.devRecord = record;
 	}
 

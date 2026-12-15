@@ -101,7 +101,7 @@ public class WAVPlayer extends BasicPlayer implements LineListener
 			}
 			else /* Unknown format. */
 			{
-				Mobile.log(Mobile.LOG_WARNING, WAVPlayer.class.getPackage().getName() + "." + WAVPlayer.class.getSimpleName() + ": " + "WAV Format is " + wavHeaderData[0] + " (Unsupported).");
+				Mobile.log(Mobile.LOG_WARNING, WAVPlayer.class.getName() + ": " + "WAV Format is " + wavHeaderData[0] + " (Unsupported).");
 			}
 
 			wavClip = AudioSystem.getClip();
@@ -109,7 +109,7 @@ public class WAVPlayer extends BasicPlayer implements LineListener
 			wavClip.addLineListener(this);
 
 			wavClip.open(audioStream);
-		} catch (Exception e) { Mobile.log(Mobile.LOG_ERROR, WAVPlayer.class.getPackage().getName() + "." + WAVPlayer.class.getSimpleName() + ": " + "Could not prepare wav stream:" + e.getMessage()); }
+		} catch (Exception e) { Mobile.log(Mobile.LOG_ERROR, WAVPlayer.class.getName() + ": " + "Could not prepare wav stream:" + e.getMessage()); }
 	}
 
 	public void realize() { platform.state = Player.REALIZED; }

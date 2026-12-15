@@ -33,7 +33,7 @@ public class Manager extends javax.microedition.media.Manager
 			player.prefetch(); // Doing prefetch right after creating because Chessmaster needs it
 			return player;
 		} 
-		catch (Exception e) { Mobile.log(Mobile.LOG_ERROR, Manager.class.getPackage().getName() + "." + Manager.class.getSimpleName() + ": " + "Failed to create player from stream:" + e.getMessage()); }
+		catch (Exception e) { Mobile.log(Mobile.LOG_ERROR, Manager.class.getName() + ": " + "Failed to create player from stream:" + e.getMessage()); }
 		
 		return null;
     }
@@ -46,7 +46,7 @@ public class Manager extends javax.microedition.media.Manager
 			player.prefetch();
 			return player;
 		} 
-		catch (Exception e) { Mobile.log(Mobile.LOG_ERROR, Manager.class.getPackage().getName() + "." + Manager.class.getSimpleName() + ": " + "Failed to create player from source:" + e.getMessage()); }
+		catch (Exception e) { Mobile.log(Mobile.LOG_ERROR, Manager.class.getName() + ": " + "Failed to create player from source:" + e.getMessage()); }
 		
 		return null;
 	}
@@ -59,7 +59,7 @@ public class Manager extends javax.microedition.media.Manager
 			player.prefetch();
 			return player;
 		} 
-		catch (Exception e) { Mobile.log(Mobile.LOG_ERROR, Manager.class.getPackage().getName() + "." + Manager.class.getSimpleName() + ": " + "Failed to create player from locator:" + e.getMessage()); }
+		catch (Exception e) { Mobile.log(Mobile.LOG_ERROR, Manager.class.getName() + ": " + "Failed to create player from locator:" + e.getMessage()); }
 		
 		return null;
     }
