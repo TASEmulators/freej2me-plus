@@ -486,7 +486,7 @@ public final class FJGUI
 	final JCheckBox siemensFriendlyDrawing = new JCheckBox("Siemens-friendly drawing methods", false);
 	final JCheckBox ignoreVolumeChanges = new JCheckBox("Ignore volume changes", false);
 	final JCheckBox MCV3HorFovFix = new JCheckBox("MascotCapsuleV3 Horizontal FOV Fix", false);
-	final JCheckBox nightbikefix = new JCheckBox("NightBike(yorunobaiku) Fix", false);
+	final JCheckBox nightbikefix = new JCheckBox("Allow VCENTER anchor flag on strings", false);
 	final JCheckBox makeFieldsVolatile = new JCheckBox("Make all MIDlet fields volatile", true);
 	final JCheckBox unsyncMethods = new JCheckBox("Un-sync MIDlet methods", false);
 
@@ -701,8 +701,8 @@ public final class FJGUI
 			"Media playback is probably the J2ME subsystem whose implementation and utilization varies the most by vendor. Some applications go as far as setting volume changes to streams they already stopped beforehand, which can cause playback issues. Enabling this option helps work around this."));
 		gridPanel.add(createSettingCard(MCV3HorFovFix, "MascotCapsuleV3 Horizontal FOV Fix",
 			"Might help games meant for portrait resolutions work better in landscape resolutions. Usually not needed unless you're running a game that uses this 3D engine, and is forcing a different resolution than the app's expected one."));
-		gridPanel.add(createSettingCard(nightbikefix, "J-Phone NightBike(yorunobaiku) Fix",
-			"Allows the VCENTER anchoring flag to be used for string rendering, which is not allowed in MIDP spec but some vendors like J-Phone/SoftBank do seem to allow it."));
+		gridPanel.add(createSettingCard(nightbikefix, "Allow VCENTER anchor flag on strings",
+			"Allows the VCENTER anchoring flag to be used for string rendering, which is not allowed in MIDP spec but some vendors like J-Phone/SoftBank do seem to allow it. Fixes NightBike, SD Gundam Battle and maybe a few others."));
 
 
 		// Wrap grid in container so it doesn't stretch items infinitely

@@ -1032,10 +1032,10 @@ struct retro_core_option_v2_definition core_options[] =
 	},
 	{
 		"freej2me_compatNightBikeFix",
-		"Compatibility Settings > J-Phone NightBike(yorunobaiku) Fix",
-		"J-Phone NightBike(yorunobaiku) Fix",
-		"Allows the VCENTER anchoring flag to be used for string rendering, which is not allowed in MIDP spec but some vendors like J-Phone/SoftBank do seem to allow it.",
-		"Allows the VCENTER anchoring flag to be used for string rendering, which is not allowed in MIDP spec but some vendors like J-Phone/SoftBank do seem to allow it.",
+		"Compatibility Settings > Allow VCENTER anchor flag on strings",
+		"Allow VCENTER anchor flag on strings",
+		"Allows the VCENTER anchoring flag to be used for string rendering, which is not allowed in MIDP spec but some vendors like J-Phone/SoftBank do seem to allow it. Fixes NightBike, SD Gundam Battle and maybe a few others.",
+		"Allows the VCENTER anchoring flag to be used for string rendering, which is not allowed in MIDP spec but some vendors like J-Phone/SoftBank do seem to allow it. Fixes NightBike, SD Gundam Battle and maybe a few others.",
 		"compat_settings",
 		{
 			{ "on",  "Enabled"            },
@@ -1759,8 +1759,8 @@ struct retro_core_option_definition core_options_v1 [] =
 	},
 	{
 		"freej2me_compatNightBikeFix",
-		"J-Phone NightBike(yorunobaiku) Fix",
-		"Allows the VCENTER anchoring flag to be used for string rendering, which is not allowed in MIDP spec but some vendors like J-Phone/SoftBank do seem to allow it.",
+		"Allow VCENTER anchor flag on strings",
+		"Allows the VCENTER anchoring flag to be used for string rendering, which is not allowed in MIDP spec but some vendors like J-Phone/SoftBank do seem to allow it. Fixes NightBike, SD Gundam Battle and maybe a few others.",
 		{
 			{ "on",  "Enabled"            },
 			{ "off", "Disabled (Default)" },
@@ -2009,9 +2009,9 @@ static const struct retro_variable vars[] =
 		"freej2me_compatmcv3horfovfix",
 		"MascotCapsuleV3 Horizontal FOV Fix; off|on"
 	},
-	{ /* Fix for J-Phone/Vodafone's NightBike(yorunobaiku) */
+	{ /* Allow VCENTER anchor flag on strings */
 		"freej2me_compatNightBikeFix",
-		"NightBike Fix; off|on"
+		"Allow VCENTER anchor flag on strings; off|on"
 	},
 	{ /* M3G draw only vertex colors */
 		"freej2me_m3grenderuntextured",

@@ -101,7 +101,7 @@ public abstract class SpriteCanvas extends Canvas
 		if (width > 0 && height > 0) { graphics.copyArea(sx, sy, width, height, tx, ty); }
 	}
 
-	public void drawFrameBuffer(final int tx, final int ty)
+	public synchronized void drawFrameBuffer(final int tx, final int ty)
 	{
 		if(fbImage == null) { throw new IllegalStateException("FrameBuffer is not ready!"); }
 		if(Mobile.getDisplay().getCurrent() != this) { return; }
@@ -109,9 +109,17 @@ public abstract class SpriteCanvas extends Canvas
 		fbTx = tx;
 		fbTy = ty;
 
-		// Effectively calls the repaintRequest override below, as this draws
-		// to the real screen.
-		repaint();
+		// Transfers the framebuffer's data to the real screen according to 
+		// the spec, and basically seems to be a synchronized blit to screen so
+		// we must do that then clear any pending repaints. Fixes UNO, and no
+		// regressions were found on GEOBLASTER ZeroX and SD Gundam Battle.
+		synchronized(paintLock)
+		{
+			Mobile.getPlatform().getLcdFrontbufferGraphics().drawImage(fbImage, fbTx, fbTy);
+			if (!fullscreen && !commands.isEmpty()) { paintCommandsBar(); }
+			Mobile.getDisplay().clearPendingRepaint();
+			needsRepaint = false;
+		}
 	}
 
 	public void setPalette(int index, int palette)

@@ -110,6 +110,16 @@ public class Display implements Controllable
 		}
 	}
 
+	// For Vodafone's SpriteCanvas, clears pending repaints whenever
+	// drawFramebuffer is called, as that one is a synchronized blit to screen
+	public void clearPendingRepaint()
+	{
+		synchronized (eventLock)
+		{
+			paintEvent.set(null);
+		}
+	}
+
 	public void postInputEvent(final Runnable r)
 	{
 		if (r == null) { return; }
