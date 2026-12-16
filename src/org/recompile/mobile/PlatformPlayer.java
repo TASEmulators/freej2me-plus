@@ -201,6 +201,7 @@ public class PlatformPlayer implements Player
 								{
 									for(int i = 0; i < MLDDecoder.pcmData.size(); i++)
 									{
+										if(MLDDecoder.pcmData.get(i) == null) { continue; } // MLD Vendor PCM slots can have gaps
 										MLDDecoder.pcmData.set(i, Manager.dumpAudioStream(MLDDecoder.pcmData.get(i), contentType));
 									}
 								}

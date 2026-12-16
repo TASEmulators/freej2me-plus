@@ -743,9 +743,7 @@ public final class MLDDecoder
 		private static final int[] LOW_BANK_PROGRAMS = new int[] { 0, 9, 16, 24, 13, 74 };
 		private static final int MIDI_DRUM_CHANNEL = 9;
 
-		private MLDMelodyDecoder()
-		{
-		}
+		private MLDMelodyDecoder() { }
 
 		static DecodeResult build(List<byte[]> trackPayloads, int declaredTrackCount, int noteExtraBytes, int exstSize)
 				throws IOException, InvalidMidiDataException
@@ -787,19 +785,16 @@ public final class MLDDecoder
 			// PCM events go first, they have a specific tick anyway, and packing them at the start
 			// may even help visualize them on editors later.
 			extractPcmTriggers(decodedTracks, tempoPoints, channelTracks, warnings);
+			extractVendorPcm(execution.events, tempoPoints, channelTracks, warnings);
 
 			List<MessageEvent> messageEvents = new ArrayList<MessageEvent>();
 			ControlCollector controlCollector = new ControlCollector(messageEvents);
 			ChannelState[] channels = createChannelStates();
 			int[] partChannelMap = createIdentityPartChannelMap(Math.max(MIDI_CHANNEL_COUNT, effectiveTrackCount * 4));
-			RenderState renderState = new RenderState(
-					messageEvents,
-					controlCollector,
-					channels,
-					partChannelMap,
-					new LinkedHashMap<Integer, ActiveNote>(),
-					new ArrayList<Long>(),
-					outputLanes.percussionNoteMask);
+			RenderState renderState = new RenderState(messageEvents,
+				controlCollector, channels, partChannelMap,
+				new LinkedHashMap<Integer, ActiveNote>(), new ArrayList<Long>(),
+				outputLanes.percussionNoteMask);
 			emitInitialMidiDefaults(controlCollector, channels, 0L);
 
 			long maxTick = 0L;
@@ -836,10 +831,7 @@ public final class MLDDecoder
 				for (int i = messageEvents.size() - 1; i >= 0; i--)
 				{
 					MessageEvent event = messageEvents.get(i);
-					if (event.noteStartTick >= contentEndTick)
-					{
-						messageEvents.remove(i);
-					}
+					if (event.noteStartTick >= contentEndTick) { messageEvents.remove(i); }
 					else if (event.status == ShortMessage.NOTE_OFF && event.tick > contentEndTick)
 					{
 						messageEvents.set(i, MessageEvent.noteOff(event.midiChannel, contentEndTick,
@@ -957,8 +949,10 @@ public final class MLDDecoder
 						{
 							throw new IOException("Machine-dependent payload overruns track " + trackIndex);
 						}
+						byte[] vendorPCM = new byte[length];
+						System.arraycopy(payload, offset, vendorPCM, 0, length);
 						offset += length;
-						events.add(new SystemEvent(trackIndex, rawTick, command, -1, -1, -1));
+						events.add(new SystemEvent(trackIndex, rawTick, command, -1, -1, -1, vendorPCM));
 						continue;
 					}
 
@@ -1010,15 +1004,8 @@ public final class MLDDecoder
 					offset += skip;
 				}
 
-				events.add(new NoteEvent(
-						trackIndex,
-						rawTick,
-						(status >> 6) & 0x03,
-						status & 0x3F,
-						gate,
-						velocity,
-						octaveShift,
-						noteExtraBytes > 0));
+				events.add(new NoteEvent(trackIndex, rawTick, (status >> 6) & 0x03,
+					status & 0x3F, gate, velocity, octaveShift, noteExtraBytes > 0));
 			}
 
 			return events;
@@ -1034,20 +1021,15 @@ public final class MLDDecoder
 					// PCM resource commands use one packed part/value byte.
 					return 1;
 				default:
-					if (command < 0x80)
-					{
-						// Short EXTA-style resource bodies include the configured EXST bytes.
-						return 1 + Math.max(0, exstSize);
-					}
+					// PCM contains part/value + the EXST chunk
+					if (command < 0x80) { return 1 + Math.max(0, exstSize); }
 					return 1;
 			}
 		}
 
-		private static ScheduledExecution scheduleEvents(
-				List<List<TrackEvent>> decodedTracks,
-				int effectiveTrackCount,
-				List<String> warnings,
-				PlaybackTimeline timeline)
+		private static ScheduledExecution scheduleEvents(List<List<TrackEvent>> decodedTracks,
+			int effectiveTrackCount, List<String> warnings,
+			PlaybackTimeline timeline)
 		{
 			// A DD loop saves and restores every track, not just track 0 where its command lives.
 			TrackCursor[] cursors = new TrackCursor[decodedTracks.size()];
@@ -1366,25 +1348,26 @@ public final class MLDDecoder
 			{
 				NoteEvent event = (NoteEvent) source;
 				return new NoteEvent(
-						event.trackIndex,
-						rawTick,
-						event.voice,
-						event.pitch,
-						event.gate,
-						event.velocity,
-						event.octaveShift,
-						event.hasExtraByte);
+					event.trackIndex,
+					rawTick,
+					event.voice,
+					event.pitch,
+					event.gate,
+					event.velocity,
+					event.octaveShift,
+					event.hasExtraByte);
 			}
 			if (source instanceof SystemEvent)
 			{
 				SystemEvent event = (SystemEvent) source;
 				return new SystemEvent(
-						event.trackIndex,
-						rawTick,
-						event.command,
-						event.value,
-						event.part,
-						event.timebase);
+					event.trackIndex,
+					rawTick,
+					event.command,
+					event.value,
+					event.part,
+					event.timebase,
+					event.vendorPCM);
 			}
 			if (source instanceof ResourceEvent)
 			{
@@ -1540,6 +1523,267 @@ public final class MLDDecoder
 						warnings.add("Unsupported 3D positioning (PCM) event at raw tick " + resourceEvent.rawTick + ".");
 					}
 				}
+			}
+		}
+
+		/*
+		 * Vendor PCM can be carried inside 0xFF 0xFF SysEx chip-specific
+		 * events, looking at vavi-sound and MLD_Player's sources, this is what
+		 * we can realistically handle due to java Clip limitations:
+		 *   0x106  (71|41|61) 84 : counted 0x8001 G.726 slot, BE32 count, op 0/1/2/3
+		 *   0x109  61 83         : inline  0x8001 G.726 slot (payload to body end)
+		 *   0x002  (21|41|71) 83 : 0x8000 Yamaha ADPCM (high nibble first), load+start
+		 *   0x003  (21|41|71) 86 : cached 0x8000 (same as above, control byte + op table)
+		 *   0x400  11 01 F0 07   : compact AWC2 (0x8002)
+		 *   0x401  11 01 F1      : control command: op 3/4 start cached slot, 5 stop
+		 *   0x402  31 10         : mixed command: code 7 -> 0x400, 9/15 start, 10 stop (can have AWC2 PCM commands, as well as control ones)
+		 *   legacy NEC           : 11 F0 02 <slot> <rate> <data>, 11 F1 20 <slot> <gate>, 11 F2 01 <level>
+		 *   legacy Fujitsu       : 21 01 03 <slot> <rate> <data>, 21 01 05 <slot> <gate>, 21 01 06 <level>
+		 * 
+		 * There are other commands for panning and such, but really all that
+		 * java Clip supports is setting volume, everything else is mixer-dependent,
+		 * or not available at all.
+		 */
+		private static void extractVendorPcm(List<TrackEvent> executedEvents,
+			List<TempoPoint> tempoPoints, Track[] channelTracks, List<String> warnings)
+		{
+			byte[][] slots = new byte[64][];
+			boolean[] loaded = new boolean[64];
+			int legacyLevel = 127;
+			int highestSlot = -1;
+
+			for (int i = 0; i < executedEvents.size(); i++)
+			{
+				TrackEvent event = executedEvents.get(i);
+				if (!(event instanceof SystemEvent)) { continue; }
+				
+				SystemEvent se = (SystemEvent) event;
+				if (se.command != 0xFF || se.vendorPCM == null) { continue; }
+				
+				byte[] body = se.vendorPCM;
+				if (body.length < 2) { continue; }
+				
+				int d0 = body[0] & 0xFF, d1 = body[1] & 0xFF;
+
+				// counted 0x8001 G.726
+				if ((d0 == 0x71 || d0 == 0x41 || d0 == 0x61) && d1 == 0x84)
+				{
+					if (body.length < 9) { continue; }
+					int channelSlot = body[2] & 0xFF, opFormat = body[3] & 0xFF;
+					int slot = channelSlot & 0x3F, op = (opFormat >> 6) & 3, fmt = opFormat & 0x3F;
+					int[] rc = getG726Format(fmt);
+					if (rc == null) { warnings.add("Unsupported machine G.726 format " + fmt + " at raw tick " + se.rawTick); continue; }
+					
+					int count = ((body[5] & 0xFF) << 24) | ((body[6] & 0xFF) << 16) | ((body[7] & 0xFF) << 8) | (body[8] & 0xFF);
+					int n = Math.min(count, body.length - 9);
+					if (op == 0 || op == 1)
+					{
+						slots[slot] = WAVG726Decoder.decodeADPCM(copyPcmData(body, 9, 9 + n), rc[0], 1, rc[1]);
+						loaded[slot] = true;
+						highestSlot = Math.max(highestSlot, slot);
+						Mobile.log(Mobile.LOG_DEBUG, MLDDecoder.class.getName() + ": vendor PCM slot " + slot + " type 0x106 " + fmt + " (" + rc[0] + "Hz/" + rc[1] + "bit) " + n + " bytes, op " + op);
+					}
+					if (op == 1 || op == 2) { if (loaded[slot]) { emitVendorPcmTrigger(channelTracks, tempoPoints, se.rawTick, slot, 127); } }
+					continue;
+				}
+
+				// inline 0x8001 G.726
+				if (d0 == 0x61 && d1 == 0x83)
+				{
+					if (body.length < 3) { continue; }
+					int channelSlot = body[2] & 0xFF, opFormat = body[3] & 0xFF;
+					int slot = channelSlot & 0x3F, op = (opFormat >> 6) & 3, fmt = opFormat & 0x3F;
+					int[] rc = getG726Format(fmt);
+					if (rc == null) { warnings.add("Unsupported G.726 format " + fmt + " at raw tick " + se.rawTick); continue; }
+					
+					if (body.length < 6) { continue; }
+					if (op == 0 || op == 1)
+					{
+						slots[slot] = WAVG726Decoder.decodeADPCM(copyPcmData(body, 5, body.length), rc[0], 1, rc[1]);
+						loaded[slot] = true;
+						highestSlot = Math.max(highestSlot, slot);
+					}
+					if (op == 1 || op == 2) { if (loaded[slot]) { emitVendorPcmTrigger(channelTracks, tempoPoints, se.rawTick, slot, 127); } }
+					continue;
+				}
+
+				// 0x8000 4-bit Yamaha ADPCM (high nibble first)
+				if ((d0 == 0x21 || d0 == 0x41 || d0 == 0x71) && (d1 == 0x83 || d1 == 0x86))
+				{
+					boolean cached = d1 == 0x86;
+					if (body.length < 6) { continue; }
+					int channelSlot = body[2] & 0xFF, opFormat = body[3] & 0xFF;
+					int slot = channelSlot & 0x3F, op = (opFormat >> 6) & 3, fmt = opFormat & 0x3F;
+					int rate = fmt == 4 ? 4000 : (fmt == 5 ? 8000 : ((cached && fmt == 6) ? 16000 : -1));
+					if (rate < 0) { warnings.add("Unsupported machine 0x8000 format " + fmt + " at raw tick " + se.rawTick); continue; }
+					
+					// 0x002: op 0/1 = load+start, op 2 = start, op 3 = nop.
+					// 0x003: op 0 = load, op 1 = load+start, op 2 = start, op 3 = nop.
+					boolean load = (op == 0 || op == 1);
+					
+					// 0x002 (direct): ops 0/1 load, and ops 0/1/2 all start (op 3 = nop).
+					// 0x003 (cached): ops 0/1 load, ops 1/2 start.
+					boolean start = cached ? (op == 1 || op == 2) : (op != 3);
+					if (load)
+					{
+						// 0x8000 ADPCM: high nibble first, data after 3-byte header
+						slots[slot] = WAVYamahaADPCMDecoder.ADPCMZDecode(copyPcmData(body, 5, body.length), rate, 1, true);
+						loaded[slot] = true;
+						highestSlot = Math.max(highestSlot, slot);
+					}
+					if (start) { if (loaded[slot]) { emitVendorPcmTrigger(channelTracks, tempoPoints, se.rawTick, slot, 127); } }
+					continue;
+				}
+
+				// Compact AWC2 (4-bit Yamaha ADPCM, low nibble first)
+				if (d0 == 0x11 && d1 == 0x01 && body.length >= 8 && (body[2] & 0xFF) == 0xF0 && (body[3] & 0xFF) == 0x07)
+				{
+					int slot = body[4] & 0xFF, control = body[5] & 0xFF;
+					int channels = ((control >> 7) & 1) + 1;
+					int rate = ((body[6] & 0xFF) << 8) | (body[7] & 0xFF);
+					if (slot > 63 || rate <= 0) { continue; }
+					
+					// AWC2: low nibble first (reverseNibbles = false)
+					slots[slot] = WAVYamahaADPCMDecoder.ADPCMZDecode(copyPcmData(body, 8, body.length), rate, channels, false);
+					loaded[slot] = true;
+					highestSlot = Math.max(highestSlot, slot);
+					continue;
+				}
+
+				// Control command
+				if (d0 == 0x11 && d1 == 0x01 && body.length >= 4 && (body[2] & 0xFF) == 0xF1)
+				{
+					int command = body[3] & 0xFF;
+					int opcode = command & 0x0F;
+					if ((opcode == 3 || opcode == 4) && body.length >= 6)
+					{
+						int slot = body[4] & 0x1F, level = body[5] & 0x7F;
+						if (slot < 64 && loaded[slot]) { emitVendorPcmTrigger(channelTracks, tempoPoints, se.rawTick, slot, level); }
+					}
+					// opcode 5 stop, 6 pan, 7 sustain are ignored since java Clip doesn't support those
+					continue;
+				}
+
+				// mixed command (can have AWC2 PCM commands, as well as control ones)
+				if (d0 == 0x31 && d1 == 0x10 && body.length >= 3)
+				{
+					int code = (body[2] & 0xFF) & 0x3F;
+					if (code == 7 && body.length >= 7)
+					{
+						int slot = body[3] & 0xFF, control = body[4] & 0xFF;
+						int channels = ((control >> 7) & 1) + 1;
+						int rate = ((body[5] & 0xFF) << 8) | (body[6] & 0xFF);
+						if (slot <= 63 && rate > 0 && body.length > 7)
+						{
+							slots[slot] = WAVYamahaADPCMDecoder.ADPCMZDecode(copyPcmData(body, 7, body.length), rate, channels, false);
+							loaded[slot] = true;
+							highestSlot = Math.max(highestSlot, slot);
+						}
+					}
+					else if ((code == 9 || code == 15) && body.length >= 5)
+					{
+						int slot = body[3] & 0x1F, level = body[4] & 0x7F;
+						if (slot < 64 && loaded[slot]) { emitVendorPcmTrigger(channelTracks, tempoPoints, se.rawTick, slot, level); }
+					}
+					continue;
+				}
+
+				// legacy NEC commands
+				if (d0 == 0x11 && d1 == 0xF0 && body.length >= 6 && (body[2] & 0xFF) == 0x02)
+				{
+					int slot = body[3] & 0xFF, rsel = body[4] & 0xFF;
+					if (slot <= 62 && rsel <= 1)
+					{
+						int rate = rsel == 0 ? 4000 : 8000;
+						slots[slot] = WAVYamahaADPCMDecoder.ADPCMZDecode(copyPcmData(body, 5, body.length), rate, 1, false);
+						loaded[slot] = true;
+						highestSlot = Math.max(highestSlot, slot);
+					}
+					continue;
+				}
+				if (d0 == 0x11 && d1 == 0xF1 && body.length == 5 && ((body[2] & 0xFF) & 0x3F) == 0x20)
+				{
+					int slot = body[3] & 0xFF, gate = body[4] & 0xFF;
+					if (slot >= 1 && slot <= 62 && gate != 0 && loaded[slot]) { emitVendorPcmTrigger(channelTracks, tempoPoints, se.rawTick, slot, legacyLevel); }
+					continue;
+				}
+				if (d0 == 0x11 && d1 == 0xF2 && body.length == 4 && (body[2] & 0xFF) == 0x01)
+				{
+					if ((body[3] & 0xFF) <= 0x3F) { legacyLevel = Math.min(127, (body[3] & 0xFF) * 2); }
+					continue;
+				}
+
+				// legacy Fujitsu commands
+				if (d0 == 0x21 && d1 == 0x01 && body.length >= 4)
+				{
+					int cmd = body[2] & 0xFF;
+					if (cmd == 0x03 && body.length >= 6)
+					{
+						int slot = body[3] & 0xFF, rsel = body[4] & 0xFF;
+						if (slot <= 62 && rsel <= 1)
+						{
+							int rate = rsel == 0 ? 4000 : 8000;
+							slots[slot] = WAVYamahaADPCMDecoder.ADPCMZDecode(copyPcmData(body, 5, body.length), rate, 1, false);
+							loaded[slot] = true;
+							highestSlot = Math.max(highestSlot, slot);
+						}
+					}
+					else if (cmd == 0x05 && body.length == 5)
+					{
+						int slot = body[3] & 0xFF, gate = body[4] & 0xFF;
+						if (slot >= 1 && slot <= 62 && gate != 0 && loaded[slot]) { emitVendorPcmTrigger(channelTracks, tempoPoints, se.rawTick, slot, legacyLevel); }
+					}
+					else if (cmd == 0x06 && body.length == 4 && (body[3] & 0xFF) <= 0x3F)
+					{
+						legacyLevel = Math.min(127, (body[3] & 0xFF) * 2);
+					}
+					continue;
+				}
+				// 0x103 metadata, level/pan controls, route maps and synth bridge: not PCM so we're ignoring them.
+			}
+
+			for (int s = 0; s <= highestSlot; s++)
+			{
+				pcmData.add(slots[s] == null ? null : new ByteArrayInputStream(slots[s]));
+			}
+		}
+
+		private static int[] getG726Format(int fmt)
+		{
+			switch (fmt)
+			{
+				case 4:  return new int[] { 8000, 2 };
+				case 5:  return new int[] { 8000, 4 };
+				case 12: return new int[] { 16000, 2 };
+				case 13: return new int[] { 16000, 4 };
+				case 20: return new int[] { 32000, 2 };
+				case 21: return new int[] { 32000, 4 };
+				default: return null;
+			}
+		}
+
+		private static byte[] copyPcmData(byte[] src, int from, int to)
+		{
+			int end = Math.min(to, src.length);
+			byte[] out = new byte[Math.max(0, end - from)];
+			System.arraycopy(src, from, out, 0, out.length);
+			return out;
+		}
+
+		private static void emitVendorPcmTrigger(Track[] channelTracks, List<TempoPoint> tempoPoints, int rawTick, int slot, int level)
+		{
+			long tick = rawToMidiTick(tempoPoints, rawTick);
+			Track target = (slot >= 0 && slot < channelTracks.length) ? channelTracks[slot] : channelTracks[0];
+			try
+			{
+				MetaMessage pcmMeta = new MetaMessage();
+				byte[] metaData = new byte[] { (byte) slot, (byte) Math.max(0, Math.min(127, level)) };
+				pcmMeta.setMessage(0x7F, metaData, metaData.length);
+				target.add(new MidiEvent(pcmMeta, tick));
+			}
+			catch (InvalidMidiDataException e)
+			{
+				Mobile.log(Mobile.LOG_ERROR, MLDDecoder.class.getName() + ": Failed to build machine PCM trigger: " + e.getMessage());
 			}
 		}
 
@@ -2529,14 +2773,21 @@ public final class MLDDecoder
 			final int value;
 			final int part;
 			final int timebase;
+			final byte[] vendorPCM;
 
 			SystemEvent(int trackIndex, int rawTick, int command, int value, int part, int timebase)
+			{
+				this(trackIndex, rawTick, command, value, part, timebase, null);
+			}
+
+			SystemEvent(int trackIndex, int rawTick, int command, int value, int part, int timebase, byte[] vendorPCM)
 			{
 				super(trackIndex, rawTick);
 				this.command = command;
 				this.value = value;
 				this.part = part;
 				this.timebase = timebase;
+				this.vendorPCM = vendorPCM;
 			}
 		}
 
