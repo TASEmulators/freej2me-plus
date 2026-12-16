@@ -68,6 +68,8 @@ public abstract class Canvas extends Displayable
 	public static final int KEY_VOL_DOWN = 195;
 
 	private int barHeight;
+	private int lastSizeW = -1;
+	private int lastSizeH = -1;
 	private boolean suppressKeyEvents = false; // For GameCanvas
 	protected boolean fullscreen = false;
 
@@ -403,15 +405,43 @@ public abstract class Canvas extends Displayable
 
 	public void setFullScreenMode(boolean mode)
 	{
-		if (mode != fullscreen) { fullscreen = mode; }
+		if (mode != fullscreen)
+		{
+			int prevW = getWidth();
+			int prevH = getHeight();
+			fullscreen = mode;
+			if (Mobile.getDisplay() != null && isShown())
+			{
+				notifySizeChanged(prevW, prevH);
+				repaint();
+			}
+		}
 	}
 
 	public void showNotify() { }
 
-	protected void sizeChanged(int w, int h)
+	private void notifySizeChanged(int prevW, int prevH)
 	{
+		int newW = getWidth();
+		int newH = getHeight();
+		boolean changed = (lastSizeW == -1 || lastSizeH == -1)
+			? (prevW != newW || prevH != newH)
+			: (lastSizeW != newW || lastSizeH != newH);
+		lastSizeW = newW;
+		lastSizeH = newH;
+		if (changed) { sizeChanged(newW, newH); }
+	}
+
+	protected void sizeChanged(int w, int h) { }
+
+	@Override
+	public void doSizeChanged(int w, int h)
+	{
+		int prevW = getWidth();
+		int prevH = getHeight();
 		width = w;
 		height = h;
+		notifySizeChanged(prevW, prevH);
 	}
 
 	public int getHeight() { return (height - ((!fullscreen ) ? barHeight : 0)); }

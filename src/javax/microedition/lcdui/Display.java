@@ -359,15 +359,15 @@ public class Display implements Controllable
 					// as well.
 					if (current instanceof Canvas)
 					{
-						current.sizeChanged(current.getWidth(), current.getHeight());
+						current.doSizeChanged(Mobile.getPlatform().lcdWidth, Mobile.getPlatform().lcdHeight);
 
 						// Call upon showNotify right before the new canvas is made visible (flushed
 						// to screen)
 						((Canvas) current).showNotify();
 					}
-					else
+					else if (current.width != Mobile.getPlatform().lcdWidth || current.height != Mobile.getPlatform().lcdHeight)
 					{
-						current.sizeChanged(Mobile.getPlatform().lcdWidth, Mobile.getPlatform().lcdHeight);
+						current.doSizeChanged(Mobile.getPlatform().lcdWidth, Mobile.getPlatform().lcdHeight);
 					}
 
 					// Call upon hideNotify right after removing the previous canvas from the display
@@ -382,14 +382,15 @@ public class Display implements Controllable
 				// Paint displayable block
 				try
 				{
+					if (current != next) { return; }
+
 					// Displayables other than canvas have drawing dictated
 					// entirely by us, so always force a draw to happen on
 					// setCurrent through notifySetCurrent(), and explicitly
 					// after the prior Displayable was hidden.
 					if(!(current instanceof Canvas)) { current.notifySetCurrent(); }
 
-					// Some apps like Need For Speed Most Wanted 2005 and
-					// Ratatouille seem to expect a repaint here? Spec does not
+					// Some apps seem to expect a repaint here? Spec does not
 					// disclose whether this should be done, and doing it breaks
 					// other apps, so this must be a compatibility setting.
 					if(Mobile.compatRepaintOnSetCurrent)
@@ -397,12 +398,12 @@ public class Display implements Controllable
 						if(current instanceof Canvas)
 							{ ((Canvas) current).repaint(0, 0, current.getWidth(), current.getHeight()); }
 					}
-					else
+					else if(current instanceof Canvas)
 					{
-						// Flush the displayable's contents to the screen.
-						Mobile.getPlatform().flushGraphics(current.platformImage,
-							0, 0, current.getWidth(), current.getHeight()
-						);
+						// After showNotify, a paint call is issued with a graphics
+						// that spans the whole canvas area, as per the spec.
+						current.graphics.reset(0, 0, current.getWidth(), current.getHeight());
+						((Canvas) current).paint(current.graphics);
 					}
 
 				}
@@ -434,10 +435,16 @@ public class Display implements Controllable
 			@Override
 			public void run()
 			{
+				Displayable prev = current;
 				try
 				{
 					alert.setNextScreen(next);
 					current = alert;
+					if (prev instanceof Canvas) { ((Canvas) prev).hideNotify(); }
+					if (current.width != Mobile.getPlatform().lcdWidth || current.height != Mobile.getPlatform().lcdHeight)
+					{
+						current.doSizeChanged(Mobile.getPlatform().lcdWidth, Mobile.getPlatform().lcdHeight);
+					}
 					current.notifySetCurrent();
 
 					Mobile.log(Mobile.LOG_DEBUG, Display.class.getName() + ": " + "Set Current Alert "+current.width+", "+current.height);

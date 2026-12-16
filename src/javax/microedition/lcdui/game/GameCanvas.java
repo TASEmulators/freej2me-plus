@@ -76,5 +76,5 @@ public abstract class GameCanvas extends Canvas
 	public int getKeyStates() { return isShown() ? MobilePlatform.keyState : 0; }
 
 	@Override
-	public void doSizeChanged(int w, int h) { super.sizeChanged(w, h); }
+	public void doSizeChanged(int w, int h) { super.doSizeChanged(w, h); }
 }
