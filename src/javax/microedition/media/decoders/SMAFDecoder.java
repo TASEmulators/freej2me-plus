@@ -184,6 +184,8 @@ public final class SMAFDecoder
 	private static final String[] sequenceTypes = {"Stream Sequence", "Sub-Sequence (UNTESTED)"};
 	private static final String[] channelTypes = {"No Care", "Melody", "No Melody", "Rhythm"};
 	private static final String[] noteTypes = {"Invalid", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B", "C", "Invalid", "Invalid", "Invalid"};
+	private static final String[] voiceDeviceTypes = {"Unknown", "Unknown", "Unknown", "Legacy SMAF Phrase", "Unknown", "SMAF Phrase Exclusive"};
+	private static final String[] voiceTypes = {"VMA Voice", "Unknown", "VM35 Voice"};
 
 	@SuppressWarnings("unchecked")
 	private static final List<SimpleEntry<Byte, String>> timebases = Arrays.asList(
@@ -540,21 +542,38 @@ public final class SMAFDecoder
 		byte wavBank = (byte) input[decodePos++];
 		byte wavProgram = (byte) input[decodePos++];
 
-		int samplingFrequency = (input[decodePos++] & 0xFF) << 8 | (input[decodePos++] & 0xFF);
+		int samplingFrequency = 8000; // Default to 8KHz for VMA Voice
+		int loopPoint = 0;
+		int endPoint = 0;
+		byte wavID = 0;
+		boolean isRomWave = false;
+		byte exvoWavID = 0;
+		byte eox = 0;
 
-		// These 9 bytes are:
-		// 1   -> Panpot
-		// 2-7 -> chip-specific commands (lfo, eam, dvb)
-		// 8-9 -> unknown
-		decodePos += 9;
-		
-		int loopPoint = (input[decodePos++] & 0xFF) << 8 | (input[decodePos++] & 0xFF);
-		int endPoint = (input[decodePos++] & 0xFF) << 8 | (input[decodePos++] & 0xFF);
-		byte wavID = (byte) (input[decodePos++] & 0x7F);
-		boolean isRomWave = ((wavID & 0x80) != 0);
-		byte exvoWavID = (byte) (wavID & 0x7F);
-		
-		byte eox = (byte) input[decodePos++];
+		// Exclusive type '43 03' is a VMA FM voice, which is the legacy
+		// MA-1/MA-2 voice format (named ExclusiveType_VMAVoice by smaf825).
+		// Differs quite a bit from VM35: no sampling frequency (maybe 8KHz default?),
+		// no panpot/LFO block, no loop/end point, no wavID and no EOX.
+		boolean isVMAVoice = (manufacturerID == 0x43 && deviceID == 0x03);
+
+		if (!isVMAVoice)
+		{
+			samplingFrequency = (input[decodePos++] & 0xFF) << 8 | (input[decodePos++] & 0xFF);
+
+			// These 9 bytes are:
+			// 1   -> Panpot
+			// 2-7 -> chip-specific commands (lfo, eam, dvb)
+			// 8-9 -> unknown
+			decodePos += 9;
+
+			loopPoint = (input[decodePos++] & 0xFF) << 8 | (input[decodePos++] & 0xFF);
+			endPoint = (input[decodePos++] & 0xFF) << 8 | (input[decodePos++] & 0xFF);
+			wavID = (byte) (input[decodePos++] & 0x7F);
+			isRomWave = ((wavID & 0x80) != 0);
+			exvoWavID = (byte) (wavID & 0x7F);
+
+			eox = (byte) input[decodePos++];
+		}
 
 		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " +"-------------------------- " + exvo + " HEADER --------------------------");
 		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " +"EXVOChunkSize: " + exvoChunkSize);
@@ -562,17 +581,21 @@ public final class SMAFDecoder
 		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " +"Status2: " + (status2 == (byte) 0xF0 ? "Valid" : "Unknown"));
 		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " +"Length: " + (len == (byte) 0x16 ? "Valid" : "Unknown"));
 		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " +"Manufacturer: " + (manufacturerID == (byte) 0x43 ? "YAMAHA" : "Unknown"));
-		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " +"Device: " + (deviceID == (byte) 0x05 ? "SMAF Phrase Exclusive" : "Unknown"));
-		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " +"Voice Type: " + (voiceType == (byte) 0x02 ? "VM35 Voice" : "Unknown"));
+		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " +"Device: " + voiceDeviceTypes[deviceID]);
+		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " +"Voice Type: " + (voiceTypes[voiceType]));
 		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " +"Bank: 0x" + String.format("%02X", wavBank));
 		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " +"Program: 0x" + String.format("%02X", wavProgram));
 		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " +"samplingFrequency: " + samplingFrequency + "Hz");
-		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " +"LoopPoint: " + loopPoint);
-		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " +"EndPoint: " + endPoint);
-		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " +"Is Rom WAV? " + (isRomWave ? "Yes" : "No"));
-		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " +"wavID: " + exvoWavID);
-		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " +"Ends with EOX? " + (eox == (byte) 0xF7 ? "Yes" : "No"));
-
+		if(!isVMAVoice)
+		{
+			
+			Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " +"LoopPoint: " + loopPoint);
+			Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " +"EndPoint: " + endPoint);
+			Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " +"Is Rom WAV? " + (isRomWave ? "Yes" : "No"));
+			Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " +"wavID: " + exvoWavID);
+			Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " +"Ends with EOX? " + (eox == (byte) 0xF7 ? "Yes" : "No"));
+		}
+		
 		if (exvwWaveData != null)
 		{ 
 			pcmData.add(new ByteArrayInputStream(WAVYamahaADPCMDecoder.ADPCMBDecode(exvwWaveData, samplingFrequency, 1)));
