@@ -225,7 +225,7 @@ public class DiscoveryAgent
 					transport.waitForServices(dev.getBluetoothAddress(), uuidStr);
 				if (services.length > 0)
 				{
-					return "btl2cap://" + dev.getBluetoothAddress() + ":" + services[0].psm;
+					return (services[0].isL2cap ? "btl2cap://" : "btspp://") + dev.getBluetoothAddress() + ":" + services[0].psm;
 				}
 			}
 		}

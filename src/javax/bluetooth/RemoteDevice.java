@@ -62,6 +62,10 @@ public class RemoteDevice
 		{
 			return ((javax.bluetooth.impls.L2CAPConnectionImpl) conn).getRemoteDevice();
 		}
+		if (conn instanceof javax.bluetooth.impls.RFCOMMConnectionImpl)
+		{
+			return ((javax.bluetooth.impls.RFCOMMConnectionImpl) conn).getRemoteDevice();
+		}
 		throw new IllegalArgumentException("Connection is not a recognized Bluetooth connection");
 	}
 

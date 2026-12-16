@@ -25,17 +25,25 @@ import java.net.InetSocketAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
 
+import javax.bluetooth.RemoteDevice;
 import javax.microedition.io.StreamConnection;
 
 public class RFCOMMConnectionImpl implements StreamConnection
 {
+	private RemoteDevice remoteDevice;
 	private Socket socket;
 	private DataInputStream in;
 	private DataOutputStream out;
 	private volatile boolean closed = false;
 
 	RFCOMMConnectionImpl(Socket socket) throws IOException
+ 	{
+		this(socket, null);
+	}
+  
+	RFCOMMConnectionImpl(Socket socket, RemoteDevice remoteDevice) throws IOException
 	{
+		this.remoteDevice = remoteDevice;
 		this.socket = socket;
 		this.socket.setTcpNoDelay(true);
 		this.in = new DataInputStream(socket.getInputStream());
@@ -77,18 +85,31 @@ public class RFCOMMConnectionImpl implements StreamConnection
 		NetworkTransport.ServiceInfo target = null;
 		for (NetworkTransport.ServiceInfo svc : services)
 		{
-			if (svc.psm == channel) { target = svc; break; }
+			if (!svc.isL2cap && svc.psm == channel) { target = svc; break; }
 		}
 
-		if (target == null) { throw new IOException("No RFCOMM service with channel " + channel + " on " + btAddr); }
+		if (target == null)
+		{
+			throw new IOException("No RFCOMM service with channel " + channel + " on " + btAddr
+				+ " (saw " + services.length + " services: " + java.util.Arrays.toString(services) + ")");
+		}
 
 		Socket sock = new Socket();
 		sock.connect(new InetSocketAddress(target.tcpHost, target.tcpPort), 5000);
+		try { this.remoteDevice = new NetplayRemoteDevice(btAddr, "Peer"); }
+		catch (Exception e)
+		{
+			try { sock.close(); }
+			catch (IOException ignored) { }
+			throw new IOException("Failed to create RemoteDevice", e);
+		}
 		this.socket = sock;
 		this.socket.setTcpNoDelay(true);
 		this.in = new DataInputStream(sock.getInputStream());
 		this.out = new DataOutputStream(sock.getOutputStream());
 	}
+
+	public RemoteDevice getRemoteDevice() { return remoteDevice; }
 
 	public InputStream openInputStream() throws java.io.UnsupportedEncodingException, java.io.EOFException { return in; }
 	public OutputStream openOutputStream() { return out; }
@@ -108,5 +129,14 @@ public class RFCOMMConnectionImpl implements StreamConnection
 		
 		try { if (socket != null) socket.close(); }
 		catch (IOException e) { } // Ignore it
+	}
+
+	private static final class NetplayRemoteDevice extends RemoteDevice
+	{
+		NetplayRemoteDevice(String address, String name) throws IOException
+		{
+			super(address);
+			setFriendlyName(name);
+		}
 	}
 }

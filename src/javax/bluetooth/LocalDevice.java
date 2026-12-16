@@ -18,6 +18,7 @@ package javax.bluetooth;
 
 import java.util.Hashtable;
 import javax.microedition.io.Connection;
+import javax.bluetooth.impls.RFCOMMConnectionNotifierImpl;
 import javax.bluetooth.impls.L2CAPConnectionNotifierImpl;
 import javax.bluetooth.impls.NetworkTransport;
 
@@ -105,6 +106,10 @@ public class LocalDevice
 		if (notifier instanceof L2CAPConnectionNotifierImpl)
 		{
 			return ((L2CAPConnectionNotifierImpl) notifier).getServiceRecord();
+		}
+		else if (notifier instanceof RFCOMMConnectionNotifierImpl)
+		{
+			return ((RFCOMMConnectionNotifierImpl) notifier).getServiceRecord();
 		}
 		throw new IllegalArgumentException("Notifier is not a registered Bluetooth notifier");
 	}

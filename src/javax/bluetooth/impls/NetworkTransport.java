@@ -88,7 +88,8 @@ public class NetworkTransport
 	private volatile boolean running = true;
 	private volatile boolean announceRequested = false; // Set to send an announcement round immediately
 	private Thread broadcastThread;
-	private Thread listenerThread;
+	private Thread unicastListenerThread;
+	private Thread rendezvousListenerThread;
 
 	// Port peers unicast announcements to. Ephemeral and therefore EXCLUSIVE
 	// to this process, so delivery never depends on who bound the shared
@@ -228,6 +229,25 @@ public class NetworkTransport
 								}
 								catch (Exception e) { }
 							}
+
+
+							// Push directly to every known peer's exclusive unicast
+							// port so later instances binding the shared rendezvous
+							// port cannot cut off existing peers, and service updates
+							// also arrive immediately. Pretty much required for
+							// more complex BT multiplayer setups involving RFCOMM
+							// channels.
+							for (PeerAnnouncement peer : discoveredPeers.values())
+							{
+								if (peer.port <= 0 || peer.ip == null || peer.ip.length() == 0) { continue; }
+								try
+								{
+									InetAddress peerAddr = InetAddress.getByName(peer.ip);
+									DatagramPacket pkt = new DatagramPacket(announceMsg, announceMsg.length, peerAddr, peer.port);
+									sock.send(pkt);
+								}
+								catch (Exception e) { } // Peer may be gone; pruneThread cleans it up
+							}
 						}
 						catch (Exception e) { }
 
@@ -259,8 +279,8 @@ public class NetworkTransport
 		broadcastThread.setDaemon(true);
 		broadcastThread.start();
 
-		// Start UDP listener thread (discover other peers)
-		listenerThread = new Thread(new Runnable() {
+		// Start UDP unicast listener thread (discover other peers)
+		unicastListenerThread = new Thread(new Runnable() {
 			@Override
 			public void run()
 			{
@@ -269,15 +289,8 @@ public class NetworkTransport
 
 				while (running)
 				{
-					// Bind the exclusive unicast socket first: it is the one
-					// that guarantees delivery no matter who started first,
-					// and is thus one of the pillars of order-independent
-					// discovery (absolutely needed for proper Netplay).
 					if (unicastSock == null)
 					{
-						// Bind the unicast listener on an EXCLUSIVE port, this is
-						// the core of order-independent discovery (at least
-						// locally) since exclusive ports don't collide.
 						DatagramSocket us = null;
 						try
 						{
@@ -298,9 +311,24 @@ public class NetworkTransport
 						Mobile.log(Mobile.LOG_INFO, NetworkTransport.class.getName() + ": " + "Announcement listener on port: " + listenPort);
 					}
 
-					// The shared rendezvous port has to be listened on too, it
-					// will carry multicast traffic and announcements from a
-					// future Netplay relay.
+					pollSocket(unicastSock, buf);
+				}
+
+				if (unicastSock != null) { unicastSock.close(); }
+			}
+		}, "Netplay-UnicastListener");
+		unicastListenerThread.setDaemon(true);
+		unicastListenerThread.start();
+
+		// Shared rendezvous listener thread
+		rendezvousListenerThread = new Thread(new Runnable() {
+			@Override
+			public void run()
+			{
+				byte[] buf = new byte[8192];
+
+				while (running)
+				{
 					if (rendezvousSock == null)
 					{
 						rendezvousSock = bindListenerSocket();
@@ -312,19 +340,21 @@ public class NetworkTransport
 						else
 						{
 							Mobile.log(Mobile.LOG_WARNING, NetworkTransport.class.getName() + ": " + "Rendezvous port " + MULTICAST_PORT + " unavailable; relying on the exclusive port only");
+								try { Thread.sleep(SERVICE_WAIT_MS); }
+								catch (InterruptedException e) { break; }
+								continue;
 						}
 					}
-
+		
 					pollSocket(unicastSock, buf);
 					pollSocket(rendezvousSock, buf);
 				}
-
-				if (unicastSock != null) { unicastSock.close(); }
+	
 				if (rendezvousSock != null) { rendezvousSock.close(); }
 			}
-		}, "Netplay-Listener");
-		listenerThread.setDaemon(true);
-		listenerThread.start();
+		}, "Netplay-RendezvousListener");
+		rendezvousListenerThread.setDaemon(true);
+		rendezvousListenerThread.start();
 
 		// Peers may go offline as often as others come online, we can't keep
 		// an infinitely-growing list of these, so clean offline ones.
@@ -344,6 +374,7 @@ public class NetworkTransport
 						java.util.Map.Entry<String, PeerAnnouncement> entry = it.next();
 						if (entry.getValue().lastSeen < cutoff)
 						{
+							Mobile.log(Mobile.LOG_INFO, NetworkTransport.class.getName() + ": Pruned peer " + entry.getKey());
 							it.remove();
 							// Remove all echo entries for this peer
 							String prefix = entry.getKey() + "@";
@@ -468,7 +499,8 @@ public class NetworkTransport
 				.append(encodeField(svc.uuid)).append(';')
 				.append(encodeField(svc.tcpHost)).append(';')
 				.append(svc.tcpPort).append(';')
-				.append(encodeField(svc.serviceName));
+				.append(encodeField(svc.serviceName)).append(';')
+				.append(svc.isL2cap ? "L2CAP" : "RFCOMM");
 		}
 		
 		// The port slot advertises where THIS instance listens, so that
@@ -485,7 +517,7 @@ public class NetworkTransport
 		for (int i = 0; i < records.length; i++)
 		{
 			String[] f = records[i].split(";", -1);
-			if (f.length < 5) { continue; }
+			if (f.length < 6) { continue; }
 			try
 			{
 				list.add(new ServiceInfo(
@@ -493,7 +525,8 @@ public class NetworkTransport
 					decodeField(f[1]),
 					decodeField(f[4]),
 					decodeField(f[2]),
-					Integer.parseInt(f[3])
+					Integer.parseInt(f[3]),
+					!"RFCOMM".equalsIgnoreCase(decodeField(f[5]))
 				));
 			}
 			catch (NumberFormatException e) { } // Ignore malformed record.
@@ -657,7 +690,8 @@ public class NetworkTransport
 	{
 		running = false;
 		if (broadcastThread != null) { broadcastThread.interrupt(); }
-		if (listenerThread != null) { listenerThread.interrupt(); }
+		if (unicastListenerThread != null) { unicastListenerThread.interrupt(); }
+		if (rendezvousListenerThread != null) { rendezvousListenerThread.interrupt(); }
 		if (unicastSock != null) { try { unicastSock.close(); } catch (Exception e) { } } // Ignore it
 		if (rendezvousSock != null) { try { rendezvousSock.close(); } catch (Exception e) { } } // Ignore it
 	}
@@ -718,7 +752,7 @@ public class NetworkTransport
 			return results;
 		}
 
-		HashSet<Integer> seenPsm = new HashSet<Integer>();
+		HashSet<String> seenServices = new HashSet<String>();
 
 		// On JSR-82, a null/empty uuids array means "all services".
 		if (uuids == null || uuids.length == 0)
@@ -726,11 +760,12 @@ public class NetworkTransport
 			for (ServiceInfo svc : services)
 			{
 				if (cancelled) { break; }
-				if (!seenPsm.add(Integer.valueOf(svc.psm))) { continue; }
+				if (!seenServices.add((svc.isL2cap ? "L2CAP|" : "RFCOMM|") + svc.psm)) { continue; }
+				
 				try
 				{ 
 					results.add(new javax.bluetooth.impls.ServiceRecordImpl(targetDevice, svc.psm,
-						new UUID(svc.uuid, svc.uuid.length() <= 8), svc.psm, true));
+						new UUID(svc.uuid, svc.uuid.length() <= 8), svc.psm, svc.isL2cap));
 				}
 				catch (Exception e) { Mobile.log(Mobile.LOG_ERROR, NetworkTransport.class.getName() + ": " + "Error building ServiceRecord: " + e.getMessage()); }
 			}
@@ -747,12 +782,12 @@ public class NetworkTransport
 			{
 				if (cancelled) { break; }
 				if (!uuidMatches(uuidStr, svc.uuid)) { continue; }
-				if (!seenPsm.add(Integer.valueOf(svc.psm))) { continue; }
+				if (!seenServices.add((svc.isL2cap ? "L2CAP|" : "RFCOMM|") + svc.psm)) { continue; }
 
 				try
 				{ 
 					results.add(new javax.bluetooth.impls.ServiceRecordImpl(targetDevice, svc.psm,
-						new UUID(uuidStr, uuidStr.length() <= 8), svc.psm, true));
+						new UUID(uuidStr, uuidStr.length() <= 8), svc.psm, svc.isL2cap));
 				}
 				catch (Exception e) { Mobile.log(Mobile.LOG_ERROR, NetworkTransport.class.getName() + ": " + "Error building ServiceRecord: " + e.getMessage()); }
 			}
@@ -763,10 +798,11 @@ public class NetworkTransport
 
 	// Register a service from this instance. Every subsequent announcement will
 	// carry the newly offered service.
-	public void registerService(int psm, String uuid, String tcpHost, int tcpPort, String serviceName)
+	public void registerService(int psm, String uuid, String tcpHost, int tcpPort, String serviceName, boolean isL2cap)
 	{
-		localServices.put(psm + "|" + uuid, new ServiceInfo(psm, uuid, serviceName, tcpHost, tcpPort));
-		Mobile.log(Mobile.LOG_INFO, NetworkTransport.class.getName() + ": " + "Service registered: PSM=" + psm + " UUID=" + uuid + " @ " + tcpHost + ":" + tcpPort);
+		String proto = isL2cap ? "L2CAP" : "RFCOMM";
+		localServices.put(proto + "|" + psm + "|" + uuid, new ServiceInfo(psm, uuid, serviceName, tcpHost, tcpPort, isL2cap));
+		Mobile.log(Mobile.LOG_INFO, NetworkTransport.class.getName() + ": " + "Service registered: " + proto + (isL2cap ? " PSM=" : " ch=") + psm + " UUID=" + uuid + " @ " + tcpHost + ":" + tcpPort);
 
 		// Peers should learn about the new service right away instead of
 		// waiting for the next periodic announcement round.
@@ -775,10 +811,11 @@ public class NetworkTransport
 
 	// Remove a service previously registered on this instance so subsequent
 	// announcements stop advertising it.
-	public void unregisterService(int psm)
+	public void unregisterService(int psm, boolean isL2cap)
 	{
 		boolean removed = false;
-		String prefix = psm + "|"; // trailing '|' prevents "1" matching "10"
+		String proto = isL2cap ? "L2CAP" : "RFCOMM";
+		String prefix = proto + "|" + psm + "|"; // trailing '|' prevents "1" matching "10"
 		for (java.util.Iterator<String> it = localServices.keySet().iterator(); it.hasNext(); )
 		{
 			if (it.next().startsWith(prefix))
@@ -789,7 +826,7 @@ public class NetworkTransport
 		}
 		if (removed)
 		{
-			Mobile.log(Mobile.LOG_INFO, NetworkTransport.class.getName() + ": " + "Service unregistered: PSM=" + psm);
+			Mobile.log(Mobile.LOG_INFO, NetworkTransport.class.getName() + ": " + "Service unregistered: " + proto + (isL2cap ? " PSM=" : " ch=") + psm);
 			requestImmediateAnnounce();
 		}
 	}
@@ -873,14 +910,16 @@ public class NetworkTransport
 		public final String serviceName;
 		public final String tcpHost;
 		public final int tcpPort;
+		public final boolean isL2cap;
 
-		public ServiceInfo(int psm, String uuid, String serviceName, String tcpHost, int tcpPort)
+		public ServiceInfo(int psm, String uuid, String serviceName, String tcpHost, int tcpPort, boolean isL2cap)
 		{
 			this.psm = psm;
 			this.uuid = uuid;
 			this.serviceName = serviceName;
 			this.tcpHost = tcpHost;
 			this.tcpPort = tcpPort;
+			this.isL2cap = isL2cap;
 		}
 	}
 

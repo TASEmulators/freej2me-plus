@@ -101,7 +101,7 @@ public class L2CAPConnectionImpl implements L2CAPConnection
 		NetworkTransport.ServiceInfo targetService = null;
 		for (NetworkTransport.ServiceInfo svc : services)
 		{
-			if (svc.psm == this.psm) { targetService = svc; break; }
+			if (svc.isL2cap && svc.psm == this.psm) { targetService = svc; break; }
 		}
 
 		if (targetService == null)

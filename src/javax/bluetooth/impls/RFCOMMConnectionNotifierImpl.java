@@ -25,6 +25,11 @@ import java.net.InetSocketAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
 
+import javax.bluetooth.DataElement;
+import javax.bluetooth.LocalDevice;
+import javax.bluetooth.RemoteDevice;
+import javax.bluetooth.ServiceRecord;
+import javax.bluetooth.UUID;
 import javax.microedition.io.StreamConnection;
 import javax.microedition.io.StreamConnectionNotifier;
 
@@ -37,6 +42,7 @@ public class RFCOMMConnectionNotifierImpl implements StreamConnectionNotifier
 
 	private final ServerSocket serverSocket;
 	private final int channel;
+	private final ServiceRecord serviceRecord;
 	private volatile boolean closed = false;
 
 	public RFCOMMConnectionNotifierImpl(String url) throws IOException
@@ -54,31 +60,47 @@ public class RFCOMMConnectionNotifierImpl implements StreamConnectionNotifier
 			throw new IOException("Invalid UUID in btspp server URL: " + url);
 		}
 
-		String uuid;
-		try { uuid = new javax.bluetooth.UUID(uuidStr, false).toString(); }
+		UUID serviceUuid;
+		try { serviceUuid = new UUID(uuidStr, uuidStr.length() <= 8); }
 		catch (IllegalArgumentException e) { throw new IOException("Invalid UUID in btspp server URL: " + url, e); }
+		String uuid = serviceUuid.toString();
+
+		String serviceName = "";
+		if (semi >= 0)
+		{
+			for (String param : remainder.substring(semi + 1).split(";"))
+			{
+				if (param.regionMatches(true, 0, "name=", 0, 5))
+				{
+					String val = param.substring(5).trim();
+					if (!val.isEmpty()) { serviceName = val; }
+				}
+			}
+		}
+
+		LocalDevice local = LocalDevice.getLocalDevice();
+		RemoteDevice hostAsRemote;
+		try { hostAsRemote = new NetplayRemoteDevice(local.getBluetoothAddress(), local.getFriendlyName()); }
+		catch (Exception e) { throw new IOException("Failed to create host RemoteDevice", e); }
 
 		this.channel = allocateChannel();
 		ServerSocket sock = null;
 		try
 		{
 			sock = new ServerSocket(0);
+
+			ServiceRecordImpl record = new ServiceRecordImpl(hostAsRemote, channel, serviceUuid, channel, false);
+			if (serviceName.length() > 0)
+			{
+				record.setAttributeValue(0x0100, new DataElement(DataElement.STRING, serviceName));
+			}
+			this.serviceRecord = record;
+
 			NetworkTransport transport = NetworkTransport.getInstance();
 			if (transport != null)
 			{
-				String name = "RFCOMM_Ch_" + channel;
-				if (semi >= 0)
-				{
-					for (String param : remainder.substring(semi + 1).split(";"))
-					{
-						if (param.regionMatches(true, 0, "name=", 0, 5))
-						{
-							String val = param.substring(5).trim();
-							if (!val.isEmpty()) { name = val; }
-						}
-					}
-				}
-				transport.registerService(channel, uuid, transport.getLocalIp(), sock.getLocalPort(), name);
+				String name = serviceName.length() > 0 ? serviceName : ("RFCOMM_Ch_" + channel);
+				transport.registerService(channel, uuid, transport.getLocalIp(), sock.getLocalPort(), name, false);
 			}
 		}
 		catch (IOException e)
@@ -93,13 +115,19 @@ public class RFCOMMConnectionNotifierImpl implements StreamConnectionNotifier
 		}
 		this.serverSocket = sock;
 
-		Mobile.log(Mobile.LOG_INFO, L2CAPConnectionNotifierImpl.class.getName() + ": " + "Notifier on channel " + channel + " UUID " + uuid + " (TCP port " + serverSocket.getLocalPort() + ")");
+		Mobile.log(Mobile.LOG_INFO, RFCOMMConnectionNotifierImpl.class.getName() + ": " + "Notifier on channel " + channel + " UUID " + uuid + " (TCP port " + serverSocket.getLocalPort() + ")");
 	}
+
+	public ServiceRecord getServiceRecord() { return serviceRecord; }
 
 	public StreamConnection acceptAndOpen() throws IOException
 	{
 		if (closed) { throw new IOException("RFCOMM notifier is closed"); }
-		return new RFCOMMConnectionImpl(serverSocket.accept());
+		Socket clientSocket = serverSocket.accept();
+		RemoteDevice remoteDev;
+		try { remoteDev = new NetplayRemoteDevice("000000000000", "Connecting_Peer"); }
+		catch (Exception e) { throw new IOException("Failed to create RemoteDevice", e); }
+		return new RFCOMMConnectionImpl(clientSocket, remoteDev);
 	}
 
 	public synchronized void close()
@@ -109,7 +137,7 @@ public class RFCOMMConnectionNotifierImpl implements StreamConnectionNotifier
 		try
 		{
 			NetworkTransport transport = NetworkTransport.getInstance();
-			if (transport != null) { transport.unregisterService(channel); }
+			if (transport != null) { transport.unregisterService(channel, false); }
 			serverSocket.close();
 		}
 		catch (IOException e) { }
@@ -123,5 +151,14 @@ public class RFCOMMConnectionNotifierImpl implements StreamConnectionNotifier
 		
 		usedChannels |= 1 << ch;
 		return ch;
+	}
+
+	private static final class NetplayRemoteDevice extends RemoteDevice
+	{
+		NetplayRemoteDevice(String address, String name) throws IOException
+		{
+			super(address);
+			setFriendlyName(name);
+		}
 	}
 }

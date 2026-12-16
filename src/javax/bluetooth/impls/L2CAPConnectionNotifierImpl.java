@@ -76,7 +76,7 @@ public class L2CAPConnectionNotifierImpl implements L2CAPConnectionNotifier
 		NetworkTransport transport = NetworkTransport.getInstance();
 		if (transport != null)
 		{
-			transport.registerService(psm, serviceUuid.toString(), transport.getLocalIp(), boundTcpPort, serviceName);
+			transport.registerService(psm, serviceUuid.toString(), transport.getLocalIp(), boundTcpPort, serviceName, true);
 		}
 
 		Mobile.log(Mobile.LOG_INFO, L2CAPConnectionNotifierImpl.class.getName() + ": " + "Notifier listening on PSM " + psm + " (TCP port " + boundTcpPort + ")");
@@ -153,7 +153,12 @@ public class L2CAPConnectionNotifierImpl implements L2CAPConnectionNotifier
 	{
 		if (closed) { return; }
 		closed = true;
-		try { serverSocket.close(); }
+		try
+		{
+			NetworkTransport transport = NetworkTransport.getInstance();
+			if (transport != null) { transport.unregisterService(psm, true); }
+			serverSocket.close();
+		}
 		catch (IOException e) { } // Ignore it
 	}
 
