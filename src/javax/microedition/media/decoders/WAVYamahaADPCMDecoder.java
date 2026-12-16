@@ -169,14 +169,14 @@ public final class WAVYamahaADPCMDecoder
 			{
 				// lower nibble
 				step = (buffer[i] & 0x0F);
-				decodedSample = ADPCMZStep(step, history, stepSize, ch) * 128 / 255;
+				decodedSample = ADPCMZStep(step, history, stepSize, ch);
 				outBuffer[outputIndex++] = (byte) (decodedSample & 0xFF);        // LSB
 				outBuffer[outputIndex++] = (byte) ((decodedSample >> 8) & 0xFF); // MSB
 				if (numChannels > 1) { ch ^= 1; }
 	
 				// upper nibble
 				step = (buffer[i] >> 4) & 0x0F;
-				decodedSample = ADPCMZStep(step, history, stepSize, ch) * 128 / 255;
+				decodedSample = ADPCMZStep(step, history, stepSize, ch);
 				outBuffer[outputIndex++] = (byte) (decodedSample & 0xFF);        // LSB
 				outBuffer[outputIndex++] = (byte) ((decodedSample >> 8) & 0xFF); // MSB
 				if (numChannels > 1) { ch ^= 1; }
@@ -185,14 +185,14 @@ public final class WAVYamahaADPCMDecoder
 			{
 				// upper nibble
 				step = (buffer[i] >> 4) & 0x0F;
-				decodedSample = ADPCMZStep(step, history, stepSize, ch) * 128 / 255;
+				decodedSample = ADPCMZStep(step, history, stepSize, ch);
 				outBuffer[outputIndex++] = (byte) (decodedSample & 0xFF);        // LSB
 				outBuffer[outputIndex++] = (byte) ((decodedSample >> 8) & 0xFF); // MSB
 				if (numChannels > 1) { ch ^= 1; }
 				
 				// lower nibble
 				step = (buffer[i] & 0x0F);
-				decodedSample = ADPCMZStep(step, history, stepSize, ch) * 128 / 255;
+				decodedSample = ADPCMZStep(step, history, stepSize, ch);
 				outBuffer[outputIndex++] = (byte) (decodedSample & 0xFF);        // LSB
 				outBuffer[outputIndex++] = (byte) ((decodedSample >> 8) & 0xFF); // MSB
 				if (numChannels > 1) { ch ^= 1; }
