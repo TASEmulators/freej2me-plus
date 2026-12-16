@@ -281,7 +281,8 @@ public abstract class Displayable
 			if(commandlistener!=null)
 			{
 				commandlistener.commandAction(cmd, this);
-				_invalidate();
+				if (this instanceof Canvas && !listCommands) { ((Canvas) this).repaint(); }
+				else { _invalidate(); }
 			}
 
 			// Only return that the command was handled if its type isn't SCREEN
@@ -297,12 +298,16 @@ public abstract class Displayable
 		if(commands.size()>2 && !listCommands)
 		{
 			listCommands = true;
+			if (this instanceof Canvas) { ((Canvas) this).hideNotify(); }
 			_invalidate();
 		}
 		else if(commands.size()>2 && listCommands)
 		{
-			handled = doCommand(currentCommand);
 			listCommands = false;
+			if (this instanceof Canvas) { ((Canvas) this).showNotify(); }
+			handled = doCommand(currentCommand);
+			if (this instanceof Canvas) { ((Canvas) this).repaint(); }
+			else { _invalidate(); }
 		}
 		else if(commands.size()>0 && commands.size()<=2)
 		{
@@ -331,6 +336,12 @@ public abstract class Displayable
 					if(listCommands)
 					{
 						listCommands = false;
+						if (this instanceof Canvas)
+						{
+							((Canvas) this).showNotify();
+							((Canvas) this).repaint();
+						}
+						else { _invalidate(); }
 						return handled;
 					}
 					handled = doCommand(i);

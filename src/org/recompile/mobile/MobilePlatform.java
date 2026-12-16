@@ -245,6 +245,11 @@ public class MobilePlatform
 				try { Mobile.midlet.callStartApp(); }
 				catch (Exception e) { e.printStackTrace(); }
 
+				if (Mobile.compatRepaintOnSetCurrent && Mobile.getDisplay().getCurrent() == displayable)
+				{
+					((Canvas) displayable).repaint(0, 0, displayable.getWidth(), displayable.getHeight());
+				}
+
 				painter.run();
 			}
 		}

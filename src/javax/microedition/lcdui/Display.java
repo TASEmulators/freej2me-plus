@@ -400,8 +400,9 @@ public class Display implements Controllable
 					}
 					else if(current instanceof Canvas)
 					{
-						// After showNotify, a paint call is issued with a graphics
-						// that spans the whole canvas area, as per the spec.
+						// After showNotify, the platform issues a paint call
+						// with a graphics object that spans the whole canvas
+						// area, as per the spec.
 						current.graphics.reset(0, 0, current.getWidth(), current.getHeight());
 						((Canvas) current).paint(current.graphics);
 					}
