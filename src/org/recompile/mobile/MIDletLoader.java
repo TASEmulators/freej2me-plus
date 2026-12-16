@@ -278,6 +278,7 @@ public class MIDletLoader extends URLClassLoader
 		properties.put("microedition.media.version", "1.1");
 		properties.put("microedition.m3g.version", "1.1");
 		properties.put("microedition.platform", "FreeJ2ME-Plus, a Cross-Platform J2ME Emulator.");
+		if (Mobile.isDoJa) { applyDoJaPlatformProperty(); } // Because this must match DoJa's HTTP User-Agent
 		properties.put("microedition.profiles", "MIDP-2.0");
 		properties.put("microedition.pim.version", "1.0");
 		properties.put("microedition.sensor.version", "1.0");
@@ -374,6 +375,41 @@ public class MIDletLoader extends URLClassLoader
 		return buffer.toByteArray();
 	}
 
+	// Per NTT DoCoMo specifications, microedition.platform matches HTTP
+	// User-Agent, so override the platform's strings in those cases.
+	private void applyDoJaPlatformProperty()
+	{
+		String platform = MIDletLoader.isStar ? getStarPlatformString() : getDoJaPlatformString();
+		System.setProperty("microedition.platform", platform);
+		properties.put("microedition.platform", platform);
+	}
+
+	private static String getDoJaPlatformString()
+	{
+		if (Mobile.DoJaVersion <= 10) { return "P503i"; } // DoJa 1.0
+		if (Mobile.DoJaVersion <= 20) { return "P504i"; } // DoJa 2.0
+		if (Mobile.DoJaVersion <= 30) { return "P505i"; } // DoJa 3.0
+		if (Mobile.DoJaVersion <= 35) { return "P900i"; } // DoJa 3.5
+		if (Mobile.DoJaVersion <= 40) { return "P901i"; } // DoJa 4.0
+		if (Mobile.DoJaVersion <= 41) { return "P902i"; } // DoJa 4.1
+		if (Mobile.DoJaVersion <= 50) { return "P903i"; } // DoJa 5.0
+		return "P905i";                                   // DoJa 5.1 (and default "200" API Level)
+	}
+
+	// Only used if we're really running a Star appli (that way both DoJa and Star
+	// apps can use the default "200" API Level more often).
+	private static String getStarPlatformString()
+	{
+		// NTT DoCoMo's User-Agent strings apparently omit the device hyphens,
+		// at least that's the case in some sources.
+		if (Mobile.DoJaVersion <= 100) { return "P01A"; } // Star 1.0 (P-01A)
+		if (Mobile.DoJaVersion <= 110) { return "P06C"; } // Star 1.1 (P-06C)
+		if (Mobile.DoJaVersion <= 120) { return "P01B"; } // Star 1.2 (P-01B)
+		if (Mobile.DoJaVersion <= 130) { return "P06B"; } // Star 1.3 (P-06B)
+		if (Mobile.DoJaVersion <= 150) { return "P03C"; } // Star 1.5 (P-03C)
+		return "P03D";                                    // Star 2.0 (P-03D)
+	}
+
 	public void start() throws MIDletStateChangeException
 	{
 		Method start = null;
@@ -401,12 +437,14 @@ public class MIDletLoader extends URLClassLoader
 
 				if(MIDletLoader.isStar)
 				{
+					applyDoJaPlatformProperty();
 					StarApplicationManager.initAppProperties(properties);
 					StarAppliInst = (StarApplication)constructor.newInstance();
 					StarAppliInst.setApplicationManager(new StarApplicationManager());
 				}
 				else if (Mobile.isDoJa)
 				{
+					applyDoJaPlatformProperty();
 					IApplication.initAppProperties(properties);
 					IAppliInst = (IApplication) constructor.newInstance();
 				}
