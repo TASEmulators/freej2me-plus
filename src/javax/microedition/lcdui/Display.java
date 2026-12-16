@@ -130,6 +130,11 @@ public class Display implements Controllable
 		}
 	}
 
+	public void wakeEventThread()
+	{
+		synchronized (eventLock) { eventLock.notifyAll(); }
+	}
+
 	private void processEvents()
 	{
 		Runnable call = null;
@@ -150,9 +155,9 @@ public class Display implements Controllable
 				synchronized (eventLock)
 				{
 					// If we have no serial events to process, and no current displayable change, wait.
-					while(serializedEvents.isEmpty() && inputEvents.isEmpty()
+					while(Mobile.startAppPending || (serializedEvents.isEmpty() && inputEvents.isEmpty()
 						&& paintEvent.get() == null  &&
-						setCurrentRequest.get() == null)
+						setCurrentRequest.get() == null))
 					{
 						try { eventLock.wait(); }
 						catch (Exception e) { }

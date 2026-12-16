@@ -123,6 +123,9 @@ public class Mobile
 	public static String netplayDeviceName = "FreeJ2ME-Plus";
 	public static String netPlayCMD = null; // Set when restarting to connect to another player
 
+	// Whether the app has started, so we can run the event thread.
+	public static volatile boolean startAppPending = false;
+
 	// Display rotation in degrees.
 	public static int rotateDisplay = 0;
 
@@ -406,6 +409,12 @@ public class Mobile
 	public static Display getDisplay() { return display; }
 
 	public static void setDisplay(Display d) { display = d; }
+
+	public static void setStartAppPending(boolean pending)
+	{
+		startAppPending = pending;
+		if (!pending && display != null) { display.wakeEventThread(); }
+	}
 
 	public static InputStream getResourceAsStream(Class c, String resource)
 	{

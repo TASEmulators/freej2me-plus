@@ -456,6 +456,7 @@ public class MIDletLoader extends URLClassLoader
 						mainClass = loadClass(mainClass.getName(), true);
 					}
 				}
+				Mobile.setStartAppPending(true);
 				start.invoke(Mobile.isDoJa ? IAppliInst : midletInst);
 			}
 		}
@@ -465,6 +466,7 @@ public class MIDletLoader extends URLClassLoader
 			e.printStackTrace();
 			return;
 		}
+		finally { Mobile.setStartAppPending(false); } // App started, notify so that the event thread can run
 	}
 
 	public static void parseDescriptorInto(InputStream is, Map<String, String> keyValueMap)
