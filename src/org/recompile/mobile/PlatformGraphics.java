@@ -2245,7 +2245,10 @@ public abstract class PlatformGraphics implements DirectGraphics,
 	{
 		if(contextDisposed) { throw new UIException(UIException.ILLEGAL_STATE, "This graphics context has been disposed"); }
 
-		copyArea(x, y, width, height, dx, dy, 0);
+		// This call uses relative offsets for dx and dy, whereas the one we're
+		// offloading to expects absolute offsets, so append the current
+		// translation to them.
+		copyArea(x, y, width, height, x + dx + getTranslateX(), y + dy + getTranslateY(), 0);
 	}
 
 	// Text appears to be rendered with BASELINE anchoring, at least, it's what most DoJa jars seem to like better

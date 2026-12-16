@@ -194,19 +194,27 @@ public class MobilePlatform
 			Mobile.isPaused = true;
 
 			// Pause active players
-			for (int i = 0; i < Manager.runningPlayers.size(); i++)
+			final BasicPlayer[] players;
+			synchronized (Manager.runningPlayers)
 			{
-				BasicPlayer player = Manager.runningPlayers.get(i);
-				player.stop(); // Safe to call, as now the player will ignore meta/line events
+				players = Manager.runningPlayers.toArray(new BasicPlayer[0]);
+			}
+			for (int i = 0; i < players.length; i++)
+			{
+				players[i].stop(); // Safe to call, as now the player will ignore meta/line events
 			}
 		}
 		else
 		{
 			// Resume only the players that were running before the pause
-			for (int i = 0; i < Manager.runningPlayers.size(); i++)
+			final BasicPlayer[] players;
+			synchronized (Manager.runningPlayers)
 			{
-				BasicPlayer player = Manager.runningPlayers.get(i);
-				player.start(); // Safe to call, as now the player will ignore meta/line events
+				players = Manager.runningPlayers.toArray(new BasicPlayer[0]);
+			}
+			for (int i = 0; i < players.length; i++)
+			{
+				players[i].start(); // Safe to call, as now the player will ignore meta/line events
 			}
 
 			Mobile.isPaused = false;

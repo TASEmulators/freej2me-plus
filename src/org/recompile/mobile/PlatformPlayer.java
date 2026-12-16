@@ -92,6 +92,7 @@ public class PlatformPlayer implements Player
 
 	private com.nttdocomo.ui.MediaListener doJaListener;
 	private com.nttdocomo.ui.AudioPresenter doJaPresenter;
+	private boolean doJaRestartPending = false;
 
 	private com.nec.media.AudioClip necClip;
 	public com.nec.media.AudioListener necListener;
@@ -422,6 +423,8 @@ public class PlatformPlayer implements Player
 		doJaPresenter = presenter;
 	}
 
+	public void setDoJaRestartPending(boolean restartPending) { doJaRestartPending = restartPending; }
+
 	// JBlend/Vodafone/KDDI, etc Phrase listeners
 	public void setPhraseListener(com.jblend.media.smaf.phrase.PhraseTrackListener listener)
 	{
@@ -491,9 +494,17 @@ public class PlatformPlayer implements Player
 		if(doJaListener != null)
 		{
 			int doJaData = getState() == Player.CLOSED ? 0 : (int) getMediaTime();
-			if(event == PlayerListener.CLOSED) { doJaListener.mediaAction(doJaPresenter, com.nttdocomo.ui.AudioPresenter.AUDIO_STOPPED, doJaData); }
-			else if(event == PlayerListener.STARTED && doJaData == 0) { doJaListener.mediaAction(doJaPresenter, com.nttdocomo.ui.AudioPresenter.AUDIO_PLAYING, doJaData); }
-			else if(event == PlayerListener.STARTED && doJaData != 0) { doJaListener.mediaAction(doJaPresenter, com.nttdocomo.ui.AudioPresenter.AUDIO_RESTARTED, doJaData); }
+			if(event == PlayerListener.CLOSED)
+			{
+				doJaRestartPending = false;
+				doJaListener.mediaAction(doJaPresenter, com.nttdocomo.ui.AudioPresenter.AUDIO_STOPPED, doJaData);
+			}
+			else if(event == PlayerListener.STARTED)
+			{
+				int doJaEvent = doJaRestartPending ? com.nttdocomo.ui.AudioPresenter.AUDIO_RESTARTED : com.nttdocomo.ui.AudioPresenter.AUDIO_PLAYING;
+				doJaRestartPending = false;
+				doJaListener.mediaAction(doJaPresenter, doJaEvent, doJaData);
+			}
 			else if(event == PlayerListener.STOPPED)  { doJaListener.mediaAction(doJaPresenter, com.nttdocomo.ui.AudioPresenter.AUDIO_PAUSED, doJaData); }
 			else if(event == PlayerListener.END_OF_MEDIA) { doJaListener.mediaAction(doJaPresenter, com.nttdocomo.ui.AudioPresenter.AUDIO_COMPLETE, doJaData); }
 			else if(event == PlayerListener.LOOPED) { doJaListener.mediaAction(doJaPresenter, com.nttdocomo.ui.AudioPresenter.AUDIO_LOOPED, doJaData); }

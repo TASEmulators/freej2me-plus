@@ -63,6 +63,8 @@ public class MP3Player extends BasicPlayer
 
 	public void start()
 	{
+		if (Mobile.isPaused && (platform.state != Player.STARTED || mp3Player == null)) { return; }
+
 		try
 		{
 			playerThread = new Thread(new Runnable()
@@ -99,7 +101,10 @@ public class MP3Player extends BasicPlayer
 								}
 
 								// Same idea as on start()
-								if(!Mobile.isPaused) { Manager.runningPlayers.remove(this); }
+								if(!Mobile.isPaused)
+								{
+									synchronized (Manager.runningPlayers) { while (Manager.runningPlayers.remove(MP3Player.this)) { } }
+								}
 								mp3Player.reset();
 								mp3PlayerRunning = false;
 								platform.notifyListeners(PlayerListener.END_OF_MEDIA, getMediaTime());
@@ -117,7 +122,13 @@ public class MP3Player extends BasicPlayer
 
 			// Only track running players when unpaused, as pause/unpause logic calls
 			// for start/stop
-			if(!Mobile.isPaused) { Manager.runningPlayers.add(this); }
+			if(!Mobile.isPaused)
+			{
+				synchronized (Manager.runningPlayers)
+				{
+					if (!Manager.runningPlayers.contains(this)) { Manager.runningPlayers.add(this); }
+				}
+			}
 			else { return; } // Don't send listener events when paused.
 
 			platform.notifyListeners(PlayerListener.STARTED, getMediaTime());
@@ -130,7 +141,10 @@ public class MP3Player extends BasicPlayer
 		mp3PlayerRunning = false;
 
 		// Same idea as on start()
-		if(!Mobile.isPaused) { Manager.runningPlayers.remove(this); }
+		if(!Mobile.isPaused)
+		{
+			synchronized (Manager.runningPlayers) { while (Manager.runningPlayers.remove(this)) { } }
+		}
 		else { return; } // Emulator Paused? Don't send the listener event.
 
 		platform.state =  Player.PREFETCHED;

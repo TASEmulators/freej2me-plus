@@ -134,6 +134,8 @@ public class SMAFPlayer extends BasicPlayer implements MetaEventListener, LineLi
 	@Override
 	public void start()
 	{
+		if (Mobile.isPaused && (!isPlaying || !synthReserved || midi == null || midi.getSequence() == null)) { return; }
+
 		isExplicitStop = false;
 		try
 		{
@@ -150,6 +152,16 @@ public class SMAFPlayer extends BasicPlayer implements MetaEventListener, LineLi
 					if (this.midi.isRunning()) { this.midi.stop(); }
 
 					this.midi.setSequence(midiSequence);
+					if (sequencerLoopConfigured)
+					{
+						applySequencerLoop();
+					}
+					else
+					{
+						this.midi.setLoopCount(0);
+						this.midi.setLoopStartPoint(0);
+						this.midi.setLoopEndPoint(-1);
+					}
 				}
 
 				this.midi.removeMetaEventListener(this);
@@ -169,7 +181,13 @@ public class SMAFPlayer extends BasicPlayer implements MetaEventListener, LineLi
 
 			// Only track running players when unpaused, as pause/unpause logic calls
 			// for start/stop
-			if(!Mobile.isPaused) { Manager.runningPlayers.add(this); }
+			if(!Mobile.isPaused)
+			{
+				synchronized (Manager.runningPlayers)
+				{
+					if (!Manager.runningPlayers.contains(this)) { Manager.runningPlayers.add(this); }
+				}
+			}
 			else { return; } // Don't send listener events.
 			
 			platform.notifyListeners(PlayerListener.STARTED, getMediaTime());
@@ -191,7 +209,10 @@ public class SMAFPlayer extends BasicPlayer implements MetaEventListener, LineLi
 		curTime = getMediaTime();
 
 		// Same idea as on start()
-		if(!Mobile.isPaused) { Manager.runningPlayers.remove(this); }
+		if(!Mobile.isPaused)
+		{
+			synchronized (Manager.runningPlayers) { while (Manager.runningPlayers.remove(this)) { } }
+		}
 		else { return; } // Emulator Paused? Don't release the subsystem nor send event.
 
 		releaseMidiSubsystem();
@@ -274,6 +295,9 @@ public class SMAFPlayer extends BasicPlayer implements MetaEventListener, LineLi
 					channels[i].controlChange(7, 127); // Reset Channel Volume back to full (CC 7)
 				}
 				
+				this.midi.setLoopCount(0);
+				this.midi.setLoopStartPoint(0);
+				this.midi.setLoopEndPoint(-1);
 				Manager.releaseSynthIndex(synthIdx);
 				synthReserved = false;
 				this.midi.removeMetaEventListener(this);
@@ -452,6 +476,9 @@ public class SMAFPlayer extends BasicPlayer implements MetaEventListener, LineLi
 			midiSequence = MidiSystem.getSequence(sequence);
 			hasMidiPlaybackEvents = hasMidiPlaybackEvents(midiSequence);
 			sequencerLoopConfigured = false;
+			pendingLoopStart = 0;
+			pendingLoopEnd = -1;
+			pendingLoopCount = 0;
 		}
 		catch (Exception e)
 		{
@@ -524,11 +551,22 @@ public class SMAFPlayer extends BasicPlayer implements MetaEventListener, LineLi
 		{
 			synchronized (this.midi)
 			{
-				this.midi.setLoopStartPoint(loopStartTick);
-				this.midi.setLoopEndPoint(loopEndTick);
-				this.midi.setLoopCount(pendingLoopCount);
+				applySequencerLoop();
 			}
 		}
+	}
+
+	private void applySequencerLoop()
+	{
+		long tickLength = this.midi.getTickLength();
+		long startTick = Math.max(0L, pendingLoopStart);
+		long endTick = pendingLoopEnd;
+		if (tickLength > 0L && startTick >= tickLength) { startTick = 0L; }
+		if (endTick >= 0L && (endTick <= startTick || (tickLength > 0L && endTick > tickLength))) { endTick = -1L; }
+		this.midi.setLoopEndPoint(-1L);
+		this.midi.setLoopStartPoint(startTick);
+		this.midi.setLoopEndPoint(endTick);
+		this.midi.setLoopCount(pendingLoopCount);
 	}
 
 	protected void configurePlayback() throws InvalidMidiDataException { }
@@ -568,7 +606,7 @@ public class SMAFPlayer extends BasicPlayer implements MetaEventListener, LineLi
 
 					if (sequencerLoopConfigured)
 					{
-						Manager.runningPlayers.remove(this);
+						synchronized (Manager.runningPlayers) { while (Manager.runningPlayers.remove(SMAFPlayer.this)) { } }
 						releaseMidiSubsystem();
 						platform.notifyListeners(PlayerListener.END_OF_MEDIA, curTime);
 					}
@@ -580,7 +618,7 @@ public class SMAFPlayer extends BasicPlayer implements MetaEventListener, LineLi
 					}
 					else
 					{
-						Manager.runningPlayers.remove(this);
+						synchronized (Manager.runningPlayers) { while (Manager.runningPlayers.remove(SMAFPlayer.this)) { } }
 						releaseMidiSubsystem();
 						platform.notifyListeners(PlayerListener.END_OF_MEDIA, curTime);
 					}

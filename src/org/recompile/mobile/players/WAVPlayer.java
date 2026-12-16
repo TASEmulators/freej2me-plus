@@ -118,6 +118,8 @@ public class WAVPlayer extends BasicPlayer implements LineListener
 
 	public void start()
 	{
+		if (Mobile.isPaused && (platform.state != Player.STARTED || wavClip == null || !wavClip.isOpen())) { return; }
+
 		isExplicitStop = false;
 
 		if(getMediaTime() >= getDuration()) { setMediaTime(0); }
@@ -129,7 +131,13 @@ public class WAVPlayer extends BasicPlayer implements LineListener
 
 		// Only track running players when unpaused, as pause/unpause logic calls
 		// for start/stop
-		if(!Mobile.isPaused) { Manager.runningPlayers.add(this); }
+		if(!Mobile.isPaused)
+		{
+			synchronized (Manager.runningPlayers)
+			{
+				if (!Manager.runningPlayers.contains(this)) { Manager.runningPlayers.add(this); }
+			}
+		}
 		else { return; } // Don't send listener events when paused.
 
 		platform.notifyListeners(PlayerListener.STARTED, getMediaTime());
@@ -141,7 +149,10 @@ public class WAVPlayer extends BasicPlayer implements LineListener
 		wavClip.stop();
 
 		// Same idea as on start()
-		if(!Mobile.isPaused) { Manager.runningPlayers.remove(this); }
+		if(!Mobile.isPaused)
+		{
+			synchronized (Manager.runningPlayers) { while (Manager.runningPlayers.remove(this)) { } }
+		}
 		else { return; } // Emulator Paused? Don't release the subsystem nor send event.
 
 		platform.state = Player.PREFETCHED;
@@ -229,7 +240,7 @@ public class WAVPlayer extends BasicPlayer implements LineListener
 					else
 					{
 						// Same idea as on start()
-						Manager.runningPlayers.remove(this);
+						synchronized (Manager.runningPlayers) { while (Manager.runningPlayers.remove(WAVPlayer.this)) { } }
 						platform.notifyListeners(PlayerListener.END_OF_MEDIA, getMediaTime());
 					}
 				}

@@ -129,6 +129,7 @@ public class AudioPresenter implements MediaPresenter
 		if(mediaSound.getPlayer().getState() >= Player.REALIZED) { mediaSound.getPlayer().setMediaTime(time * 1000); }
 		if(mediaSound.getPlayer().getState() >= Player.REALIZED && mediaSound.getPlayer().getState() < Player.STARTED) { mediaSound.getPlayer().setLoopCount(loopCount); }
 		((PlatformPlayer)mediaSound.getPlayer()).setDoJaListener(listener, this);
+		((PlatformPlayer)mediaSound.getPlayer()).setDoJaRestartPending(false);
 		mediaSound.getPlayer().start();
 		if(mediaSound.getPlayer().getState() >= Player.STARTED)
 		{
@@ -160,6 +161,7 @@ public class AudioPresenter implements MediaPresenter
 		{ throw new UIException(UIException.ILLEGAL_STATE, "Player is in an invalid state"); }
 
 		((PlatformPlayer)mediaSound.getPlayer()).setDoJaListener(listener, this);
+		((PlatformPlayer)mediaSound.getPlayer()).setDoJaRestartPending(true);
 		mediaSound.getPlayer().start();
 		if(mediaSound.getPlayer().getState() >= Player.STARTED)
 		{

@@ -100,6 +100,8 @@ public class MIDIPlayer extends BasicPlayer implements MetaEventListener
 	@Override
 	public void start()
 	{
+		if (Mobile.isPaused && (!synthReserved || midi == null || midi.getSequence() == null)) { return; }
+
 		isExplicitStop = false;
 		try
 		{
@@ -113,6 +115,9 @@ public class MIDIPlayer extends BasicPlayer implements MetaEventListener
 					if (this.midi.isRunning()) { this.midi.stop(); }
 
 					this.midi.setSequence(midiSequence);
+					this.midi.setLoopCount(0);
+					this.midi.setLoopStartPoint(0);
+					this.midi.setLoopEndPoint(-1);
 				}
 
 				this.midi.removeMetaEventListener(this);
@@ -130,7 +135,13 @@ public class MIDIPlayer extends BasicPlayer implements MetaEventListener
 
 			// Only track running players when unpaused, as pause/unpause logic calls
 			// for start/stop
-			if(!Mobile.isPaused) { Manager.runningPlayers.add(this); }
+			if(!Mobile.isPaused)
+			{
+				synchronized (Manager.runningPlayers)
+				{
+					if (!Manager.runningPlayers.contains(this)) { Manager.runningPlayers.add(this); }
+				}
+			}
 			else { return; } // Don't send listener events.
 			platform.notifyListeners(PlayerListener.STARTED, getMediaTime());
 		}
@@ -152,7 +163,10 @@ public class MIDIPlayer extends BasicPlayer implements MetaEventListener
 		curTime = getMediaTime();
 
 		// Same idea as on start()
-		if(!Mobile.isPaused) { Manager.runningPlayers.remove(this); }
+		if(!Mobile.isPaused)
+		{
+			synchronized (Manager.runningPlayers) { while (Manager.runningPlayers.remove(this)) { } }
+		}
 		else { return; } // Emulator Paused? Don't release the subsystem.
 
 		releaseMidiSubsystem();
@@ -283,6 +297,9 @@ public class MIDIPlayer extends BasicPlayer implements MetaEventListener
 					channels[i].controlChange(7, 127); // Reset Channel Volume back to full (CC 7)
 				}
 
+				this.midi.setLoopCount(0);
+				this.midi.setLoopStartPoint(0);
+				this.midi.setLoopEndPoint(-1);
 				Manager.releaseSynthIndex(synthIdx);
 				synthReserved = false;
 				this.midi.removeMetaEventListener(this);
@@ -321,7 +338,7 @@ public class MIDIPlayer extends BasicPlayer implements MetaEventListener
 					}
 					else
 					{
-						Manager.runningPlayers.remove(this);
+						synchronized (Manager.runningPlayers) { while (Manager.runningPlayers.remove(MIDIPlayer.this)) { } }
 						releaseMidiSubsystem();
 						platform.notifyListeners(PlayerListener.END_OF_MEDIA, getMediaTime());
 					}

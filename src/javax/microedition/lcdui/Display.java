@@ -410,6 +410,14 @@ public class Display implements Controllable
 						// area, as per the spec.
 						current.graphics.reset(0, 0, current.getWidth(), current.getHeight());
 						((Canvas) current).paint(current.graphics);
+
+						// Flush the displayable's contents to the screen. We're
+						// only reading from the Displayable's image to draw to
+						// the screen, so this isn't a spec violation or anything
+						// like that.
+						Mobile.getPlatform().flushGraphics(current.platformImage,
+							0, 0, current.getWidth(), current.getHeight()
+						);
 					}
 
 				}
