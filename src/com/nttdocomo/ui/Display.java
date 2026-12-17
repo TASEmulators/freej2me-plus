@@ -18,6 +18,7 @@ package com.nttdocomo.ui;
 
 import org.recompile.mobile.Mobile;
 import org.recompile.mobile.MobilePlatform;
+import org.recompile.mobile.PlatformGraphics;
 
 public class Display
 {
@@ -95,15 +96,155 @@ public class Display
 
 	protected static volatile Frame current = null;
 
+	// DoJa's Final Fantasy 1 port made one thing very clear: DoJa apps can simply not implement
+	// Canvas.paint() at all and rely on the platform's Display refresh to flush whatever it is
+	// drawing internally to the back buffer... so there's no way around it, we need a thread
+	// just to flush the back buffer to the screen (when it is unlocked, of course), as
+	// the prior setup of using unlock() calls as the only indicator to flush to the screen
+	// was missing tons of screen updates.
+	private static Thread refreshThread = null;
+	private static final Object refreshLock = new Object();
+	private static volatile boolean flushPending = false; // unlock() called, but not flushed yet
+	private static long refreshTick = 0; // incremented after every refresh (vsync count)
+	private static boolean syncCountSet = false; // Has Graphics2.syncUnlock been called yet
+	private static long syncCountMark = 0; // The sync the previous syncUnlock waited for
+
+	// Screen refresh rate in nanosecs, used to measure vsync intervals
+	private static long refreshPeriodNs()
+	{
+		return (Mobile.limitFPS > 0 && !Mobile.isFastForwarding) ? (1000000000L / Mobile.limitFPS) : 0;
+	}
+
+	// Graphics2's getSyncUnlockInterval() uses this to report refresh rate.
+	public static int getRefreshIntervalMs() { return (int) ((refreshPeriodNs() + 500L) / 1000L); }
+	
+	// Graphics2's syncUnlock needs to return how many vsyncs were waited for,
+	// so this method waits for them and returns how many.
+	public static int waitForSync(final int interval)
+	{
+		if (interval <= 0) { throw new IllegalArgumentException("interval must be greater than 0: " + interval); }
+
+		startRefresh();
+
+		synchronized (refreshLock)
+		{
+			// The first call of an i-Appli behaves like interval 1, as the
+			// spec says: there is no previous sync to count from yet.
+			final int effective = syncCountSet ? interval : 1;
+			final long origin = syncCountSet ? syncCountMark : refreshTick;
+
+			long target = origin + effective;
+			if (refreshTick >= target) { target = refreshTick + 1; } // sync gone, take the next
+
+			while (refreshTick < target)
+			{
+				try { refreshLock.wait(); }
+				catch (InterruptedException e) { Thread.currentThread().interrupt(); return 0; }
+			}
+
+			syncCountSet = true;
+			syncCountMark = target;
+
+			return (int) Math.min(target - origin, Integer.MAX_VALUE);
+		}
+	}
+
+	private static void startRefresh()
+	{
+		if (refreshThread != null) { return; }
+
+		final long period = refreshPeriodNs();
+
+		refreshThread = new Thread(new Runnable()
+		{
+			public void run()
+			{
+				long nextRefresh = System.nanoTime();
+
+				while (true)
+				{
+					nextRefresh += period;
+
+					final long wait = nextRefresh - System.nanoTime();
+					if (wait > 0)
+					{
+						try { Thread.sleep(wait / 1000000L, (int) (wait % 1000000L)); }
+						catch (InterruptedException e) { return; }
+					}
+					else { nextRefresh = System.nanoTime(); } // fell behind, so resync
+
+					// This is pretty much what unlock() did in PlatformGraphics
+					// before... 
+					if (Mobile.isPaused || MobilePlatform.appTerminated) { continue; }
+			
+					final Frame frame = current;
+					if (frame == null) { continue; }
+			
+					if (frame instanceof Canvas)
+					{
+						// A locked Graphics is the app asking for double
+						// buffering, don't show the buffer until unlocked.
+						synchronized (refreshLock)
+						{
+							if (!flushPending && PlatformGraphics.isDoJaLocked()) { continue; }
+						}
+			
+						final Canvas canvas = (Canvas) frame;
+						if (canvas.labelVisible) { Mobile.getPlatform().setPostFlushDraw(canvas.postFlushDraw); }
+					}
+			
+					Mobile.getPlatform().flushGraphics(frame.platformImage, 0, 0, frame.getWidth(), frame.getHeight());
+
+					// Stop updating the display if paused.
+					if (!Mobile.isPaused)
+					{ 
+						synchronized (refreshLock)
+						{
+							flushPending = false;
+							refreshTick++;
+							refreshLock.notifyAll();
+						}
+					}
+				}
+			}
+		}, "DoJa-DisplayRefresh");
+		refreshThread.setDaemon(true);
+		refreshThread.start();
+	}
+
+	// Called as soon as an unlock must result in a flush to the screen.
+	public static void flagFlush()
+	{
+		synchronized (refreshLock) { flushPending = true; refreshLock.notifyAll(); }
+	}
+
+	// lock/unlock flush synchronization, so apps cannot stomp through a flush
+	// by unlocking and immediately locking again.
+	public static void waitForFlush()
+	{
+		// Nothing is ever presented before there is a current frame
+		if (!flushPending || current == null) { return; }
+
+		final long deadline = System.nanoTime() + (2 * refreshPeriodNs());
+
+		synchronized (refreshLock)
+		{
+			while (flushPending && !Mobile.isPaused && !MobilePlatform.appTerminated)
+			{
+				final long left = (deadline - System.nanoTime()) / 1000000L;
+				if (left <= 0) { return; }
+				try { refreshLock.wait(left); }
+				catch (InterruptedException e) { Thread.currentThread().interrupt(); return; }
+			}
+		}
+	}
+
 	public void postInputEvent(final Runnable r)
 	{
 		if(r != null) { r.run(); }
 	}
 
-	public static Frame getCurrent()
-	{
-		return current;
-	}
+	public static Frame getCurrent() { return current; }
 
 	public static int getHeight() { return MobilePlatform.lcdHeight; }
 
@@ -117,6 +258,8 @@ public class Display
 	{
 		if (frame == null) { throw new NullPointerException("Frame cannot be null."); }
 		if (frame instanceof Dialog) { throw new IllegalArgumentException("Cannot set a dialog as the current frame."); }
+
+		startRefresh();
 
 		Frame prev = current;
 		if (frame == prev) { return; }
@@ -132,14 +275,19 @@ public class Display
 				canvas.initStar();
 				if(Mobile.compatRepaintOnSetCurrent) { canvas.repaint(); }
 			}
-			// Flush the frame's contents to the screen.
-			Mobile.getPlatform().flushGraphics(current.platformImage,
-				0, 0, current.getWidth(), current.getHeight()
-			);
+			
+			// Unlike MIDP, don't flush to screen. As Doja states: "if a frame
+			// transition occurs while the buffer has not yet been flushed, the
+			// state of the canvas when it is next displayed is device
+			// dependent".
+			// 
+			// So we're extending that for everything (other Frame types are
+			// implemented by FJ2ME+ itself), and don't explicitly flush
+			// because that's the Refresh Thread's job.
 		}
 		catch (Exception e)
 		{
-			Mobile.log(Mobile.LOG_ERROR, Display.class.getName() + ": " + "SetCurrent paint block failed: " + e.getMessage());
+			Mobile.log(Mobile.LOG_ERROR, Display.class.getName() + ": " + "SetCurrent init block failed: " + e.getMessage());
 			e.printStackTrace();
 		}
 

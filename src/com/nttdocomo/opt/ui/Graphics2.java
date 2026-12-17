@@ -19,6 +19,7 @@ package com.nttdocomo.opt.ui;
 import com.nttdocomo.ui.Image;
 import com.nttdocomo.ui.impls.ImageImpl;
 import org.recompile.mobile.Mobile;
+import org.recompile.mobile.MobilePlatform;
 
 public class Graphics2 extends com.nttdocomo.ui.Graphics
 { 
@@ -112,9 +113,33 @@ public class Graphics2 extends com.nttdocomo.ui.Graphics
 		return subArea;
 	}
 
-	// For a display device with a vertical synchronization rate of exactly 60 times per second, 1000000/60 = 16667 is returned
-	public int getSyncUnlockInterval() { return 16667; }
+	// Gets the screen refresh interval, pretty much.
+	public int getSyncUnlockInterval() { return com.nttdocomo.ui.Display.getRefreshIntervalMs(); }
 
-	// Do we actually need to implement this? Return 'interval' for now
-	public int syncUnlock(int interval) { /* TODO */ return interval; }
+	public int syncUnlock(int interval)
+	{
+		// TODO: Doubt it'll matter, but according to the spec "no other Java
+		// thread runs while this waits", which is just nonsense and is
+		// probably referring to app paint threads rather than ALL Java threads.
+		// 
+		// If it truly means all threads, such behavior cannot be recreated
+		// here... so it MAY result in breakages on apps that use this, though
+		// unlikely.
+		if (interval <= 0) { throw new IllegalArgumentException("interval must be greater than 0: " + interval); }
+
+		// Nothing to sync to: just end double buffering as a normal
+		// unlock(forced) would and returns 0 because no double-buffer is in
+		// place, the target was disposed, or the graphics isn't tied to the
+		// screen.
+		if (contextDisposed || dojaLockCount == 0) { return 0; }
+		if (!(baseImage == MobilePlatform.getLcdBackbuffer()))
+		{
+			unlock(true);
+			return 0;
+		}
+
+		final int waited = com.nttdocomo.ui.Display.waitForSync(interval);
+		unlock(true);
+		return waited;
+	}
 }

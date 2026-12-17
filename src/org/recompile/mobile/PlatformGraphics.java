@@ -156,7 +156,7 @@ public abstract class PlatformGraphics implements DirectGraphics,
 	protected com.nttdocomo.ui.Font dojaFont = com.nttdocomo.ui.Font.getDefaultFont();
 	protected int strokeStyle = SOLID;
 
-	protected int dojaLockCount = 0;
+	protected static volatile int dojaLockCount = 0;
 	protected int dojaflipMode = 0;
 	protected boolean usePictoColor = false;
 	protected boolean contextDisposed = false;
@@ -401,6 +401,11 @@ public abstract class PlatformGraphics implements DirectGraphics,
 		{
 			int hAlign = anchor & (LEFT | HCENTER | RIGHT);
 			int vAlign = anchor & (TOP | BOTTOM | BASELINE | VCENTER);
+
+			// no hAlign flag set? Default to LEFT
+			if(hAlign == 0) { hAlign = LEFT; }
+			// no vAlign flag set? Default to TOP
+			if(vAlign == 0) { vAlign = TOP; }
 
 			if (hAlign != LEFT && hAlign != HCENTER && hAlign != RIGHT) {
 				throw new IllegalArgumentException("Invalid horizontal anchor");
@@ -881,7 +886,7 @@ public abstract class PlatformGraphics implements DirectGraphics,
 			int vAlign = anchor & (TOP | BOTTOM | BASELINE | VCENTER);
 
 			// no hAlign flag set? Default to LEFT
-			if(hAlign == 0) { vAlign = LEFT; }
+			if(hAlign == 0) { hAlign = LEFT; }
 			// no vAlign flag set? Default to TOP
 			if(vAlign == 0) { vAlign = TOP; }
 
@@ -2410,12 +2415,22 @@ public abstract class PlatformGraphics implements DirectGraphics,
 		gc.setFont(dojaFont.awtFont);
 	}
 
+	// DoJa lock and unlock only matter for Graphics instances that CAN tie
+	// into the double-buffering setup (so it must be tied to the back buffer)
 	public void lock()
 	{
 		if(contextDisposed) { throw new UIException(UIException.ILLEGAL_STATE, "This graphics context has been disposed"); }
 
-		dojaLockCount++;
+		if (baseImage == MobilePlatform.getLcdBackbuffer())
+		{ 
+			// Don't lock immediately if we're in the middle of a post-unlock
+			// flush.
+			com.nttdocomo.ui.Display.waitForFlush();
+			dojaLockCount++;
+		}
 	}
+
+	public static boolean isDoJaLocked() { return dojaLockCount > 0; }
 
 	public void unlock(boolean forced)
 	{
@@ -2424,28 +2439,26 @@ public abstract class PlatformGraphics implements DirectGraphics,
 			throw new UIException(UIException.ILLEGAL_STATE, "This graphics context has been disposed");
 		}
 
-		// Count is already 0 and we're not forced to flush? Do nothing.
-		if (dojaLockCount == 0 && !forced) { return; }
-
-		if (forced) { dojaLockCount = 0; }
-		else if (dojaLockCount > 0) { dojaLockCount--; }
-
-		if (dojaLockCount == 0)
+		// DoJa says that once this is unlocked, rendering is "reflected on the
+		// screen". A distinction is that it doesn't say "immediately", so
+		// DoJa Display's refresh thread is what actually presents the buffer
+		// in its next refresh. Final Fantasy does need this, DoJa Graphics2 has
+		// vblank sync methods that prove that's the expected way to do things,
+		// and so far, found no regressions.
+		if (baseImage == MobilePlatform.getLcdBackbuffer())
 		{
-			final com.nttdocomo.ui.Frame currentFrame = com.nttdocomo.ui.Display.getCurrent();
-			if (currentFrame instanceof com.nttdocomo.ui.Canvas)
-			{
-				if (currentFrame.labelVisible)
-				{
-					Mobile.getPlatform().setPostFlushDraw(((com.nttdocomo.ui.Canvas)currentFrame).postFlushDraw);
-				}
+			if (forced) { dojaLockCount = 0; }
+			else if (dojaLockCount > 0) { dojaLockCount--; }
 
-				// Instead of calling repaint (which was apparently wrong),
-				// just flush the Frame's image to the screen instead.
-				Mobile.getPlatform().flushGraphics(currentFrame.platformImage,
-					0, 0, currentFrame.getWidth(), currentFrame.getHeight()
-				);
-			}
+			// So we don't update immediately, cool, but what happens when something
+			// like Rockman: The Puzzle Battle exists, and after unlocking,
+			// immediately locks again to continue drawing? Buffer never gets shown
+			// on screen because it's always seen as "locked", thus what we do is
+			// to synchronize lock and unlock on the Display refresh code, and once
+			// fully unlocked, we flag the buffer for flushing and force lock() to
+			// wait for it. That way we still satisfy the spec by not forcing an
+			// immediate flush.
+			if(!isDoJaLocked()) { com.nttdocomo.ui.Display.flagFlush(); }
 		}
 	}
 
