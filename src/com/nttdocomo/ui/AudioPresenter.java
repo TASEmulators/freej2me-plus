@@ -59,15 +59,18 @@ public class AudioPresenter implements MediaPresenter
 	protected static final int MIN_VENDOR_AUDIO_EVENT = 64;
 	protected static final int MAX_VENDOR_AUDIO_EVENT = 127;
 
+	private static int curPort = 0;
+	private static final Object portLock = new Object();
+	private static Map<Integer, AudioPresenter> activePorts = new HashMap<Integer, AudioPresenter>();
+
 	private MediaData mediaData = null;
 	private MediaSoundImpl mediaSound = null;
 	private MediaListener listener = null;
 
-	private int priority, loopCount = 1, volume = 100, tempo = 100; // Tempo is in % of normal rate
-
-	private static int curPort = 0;
-
-	private static Map<Integer, AudioPresenter> usedPorts =  new HashMap<Integer, AudioPresenter>();
+	private volatile int priority = NORM_PRIORITY;
+	private int loopCount = 1, volume = 100, tempo = 100; // Tempo is in % of normal rate
+	
+	private int port = -1;
 
 	protected AudioPresenter() { }
 
@@ -90,10 +93,14 @@ public class AudioPresenter implements MediaPresenter
 		if((Mobile.DoJaVersion <= 35 && port >= 2) || (Mobile.DoJaVersion >= 40 && port >= 4))
 		{ throw new UIException(UIException.NO_RESOURCES, "This port is not available"); }
 
-		// If the port is already in use, we override its currently placed AudioPresenter.
-		usedPorts.put(port, new AudioPresenter());
-
-		return usedPorts.get(port);
+		// Port gets saved in the instance itself, that way we can manage
+		// ports during playback (pausing/stopping releases that port from other
+		// media assigned to it, playing/resuming claims this port to it, if
+		// nothing is playing or its priority is higher than what's currently
+		// there)
+		AudioPresenter presenter = new AudioPresenter();
+		presenter.port = port;
+		return presenter;
 	}
 
 	public static AudioTrackPresenter getAudioTrackPresenter() { return new AudioTrackPresenter(); }
@@ -123,9 +130,11 @@ public class AudioPresenter implements MediaPresenter
 		{ throw new UIException(UIException.ILLEGAL_STATE, "Player is in an invalid state"); }
 		if(time < 0) { throw new IllegalArgumentException("Invalid value received for time");}
 
+		// See if we can claim the port for this player first.
+		if(!retrieveAvailablePort()) { return; }
+		
 		// If media is playing, it must be stopped first
 		if(mediaSound.getPlayer().getState() >= Player.STARTED) { mediaSound.getPlayer().stop(); }
-
 		if(mediaSound.getPlayer().getState() >= Player.REALIZED) { mediaSound.getPlayer().setMediaTime(time * 1000); }
 		if(mediaSound.getPlayer().getState() >= Player.REALIZED && mediaSound.getPlayer().getState() < Player.STARTED) { mediaSound.getPlayer().setLoopCount(loopCount); }
 		((PlatformPlayer)mediaSound.getPlayer()).setDoJaListener(listener, this);
@@ -136,7 +145,7 @@ public class AudioPresenter implements MediaPresenter
 			((PlatformPlayer.volumeControl)mediaSound.getPlayer().getControl("VolumeControl")).setLevel(volume);
 			((PlatformPlayer.tempoControl)mediaSound.getPlayer().getControl("TempoControl")).setRate(tempo*1000); // javax' tempoControl operates in the thousands for rate
 		}
-
+		else { releasePort(); }
 	}
 
 	public void stop()
@@ -147,6 +156,7 @@ public class AudioPresenter implements MediaPresenter
 		)
 		{ throw new UIException(UIException.ILLEGAL_STATE, "Player is in an invalid state"); }
 
+		releasePort();
 		mediaSound.getPlayer().stop();
 		if(mediaSound.getPlayer().getState() >= Player.REALIZED) { mediaSound.getPlayer().setMediaTime(0); }
 	}
@@ -160,6 +170,8 @@ public class AudioPresenter implements MediaPresenter
 		)
 		{ throw new UIException(UIException.ILLEGAL_STATE, "Player is in an invalid state"); }
 
+		if(!retrieveAvailablePort()) { return; }
+		
 		((PlatformPlayer)mediaSound.getPlayer()).setDoJaListener(listener, this);
 		((PlatformPlayer)mediaSound.getPlayer()).setDoJaRestartPending(true);
 		mediaSound.getPlayer().start();
@@ -168,6 +180,7 @@ public class AudioPresenter implements MediaPresenter
 			((PlatformPlayer.volumeControl)mediaSound.getPlayer().getControl("VolumeControl")).setLevel(volume);
 			((PlatformPlayer.tempoControl)mediaSound.getPlayer().getControl("TempoControl")).setRate(tempo*1000); // javax' tempoControl operates in the thousands for rate
 		}
+		else { releasePort(); }
 	}
 
 	public void pause()
@@ -178,6 +191,10 @@ public class AudioPresenter implements MediaPresenter
 		)
 		{ throw new UIException(UIException.ILLEGAL_STATE, "Player is in an invalid state"); }
 
+		// TODO: Do paused players still occupy a port? DoJa spec doesn't
+		// specify and releasing should be safe here, but not sure if it
+		// matches real device behavior
+		releasePort();
 		mediaSound.getPlayer().stop();
 	}
 
@@ -191,10 +208,7 @@ public class AudioPresenter implements MediaPresenter
 		this.mediaData = data;
 	}
 
-	public void setSound(MediaSound sound)
-	{
-		this.mediaSound = (MediaSoundImpl) sound;
-	}
+	public void setSound(MediaSound sound) { this.mediaSound = (MediaSoundImpl) sound; }
 
 	public void setAttribute(int attribute, int value)
 	{
@@ -203,7 +217,7 @@ public class AudioPresenter implements MediaPresenter
 			case PRIORITY:
 				if(Mobile.DoJaVersion < 20) { throw new IllegalArgumentException("PRIORITY attribute doesn't exist on DoJa < 2.0"); }
 				if(value < MIN_PRIORITY || value > MAX_PRIORITY) { throw new IllegalArgumentException("Invalid priority value: " + value); }
-				Mobile.log(Mobile.LOG_WARNING, AudioPresenter.class.getName() + ": " + "setPriority (unused):" + value);
+				Mobile.log(Mobile.LOG_DEBUG, AudioPresenter.class.getName() + ": " + "setPriority:" + value);
 				this.priority = value;
 				break;
 			case SYNC_MODE:
@@ -239,5 +253,52 @@ public class AudioPresenter implements MediaPresenter
 	public void setSyncEvent(int channel, int key)
 	{
 		Mobile.log(Mobile.LOG_WARNING, AudioPresenter.class.getName() + ": " + "setSyncEvent not implemented. channel: " + channel + " key:" + key);
+	}
+
+	private boolean retrieveAvailablePort()
+	{
+		AudioPresenter prevToStop = null;
+		synchronized (portLock)
+		{
+			AudioPresenter prev = activePorts.get(port);
+			if (prev != null && prev != this)
+			{
+				MediaSoundImpl prevSound = prev.mediaSound;
+				Player prevPlayer = (prevSound != null && !prevSound.isDisposed()) ? prevSound.getPlayer() : null;
+				boolean prevActive = prevPlayer != null && prevPlayer.getState() >= Player.STARTED;
+				if (prevActive && prevPlayer != mediaSound.getPlayer())
+				{
+					// Per spec, if this player has lower priority than
+					// whatever is in the port right now, this player's start
+					// or resume request is ignored.
+					if (this.priority < prev.priority) { return false; }
+					prevToStop = prev;
+				}
+			}
+			activePorts.put(port, this);
+		}
+		
+		if (prevToStop != null)
+		{
+			MediaSoundImpl prevSound = prevToStop.mediaSound;
+			if (prevSound != null && !prevSound.isDisposed())
+			{
+				Player prevPlayer = prevSound.getPlayer();
+				if (prevPlayer != null && prevPlayer != mediaSound.getPlayer() && prevPlayer.getState() >= Player.STARTED)
+				{
+					prevPlayer.stop();
+					if (prevPlayer.getState() >= Player.REALIZED) { prevPlayer.setMediaTime(0); }
+				}
+			}
+		}
+		return true;
+	}
+
+	private void releasePort()
+	{
+		synchronized (portLock)
+		{
+			if (activePorts.get(port) == this) { activePorts.remove(port); }
+		}
 	}
 }
