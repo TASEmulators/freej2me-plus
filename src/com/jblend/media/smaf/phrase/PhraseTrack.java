@@ -33,7 +33,7 @@ public class PhraseTrack extends PhraseTrackBase
 		}
 		else // Clear sync relation
 		{
-			getPhraseSyncMaster().removeSlavePhrase(this);
+			if(getPhraseSyncMaster() != null) { getPhraseSyncMaster().removeSlavePhrase(this); }
 			setPhraseSyncMaster(null);
 		}
 	}
