@@ -52,7 +52,7 @@ public class PlatformFont
 
 	public static byte screenType = -4;
 	protected int face, style, size;
-	protected int ascent, descent, height;
+	protected int ascent, descent, height, sizeOverride; // DoJa allows creating fonts of arbitrary sizes
 
 	protected static com.nttdocomo.ui.Font defaultDoJaFont = null;
 	protected static Font defaultFont = null;
@@ -65,50 +65,56 @@ public class PlatformFont
 
 	public PlatformFont(int face, int style, int size, boolean isLCDUI)
 	{
+		this(face, style, size, isLCDUI, 0);
+	}
+	
+	public PlatformFont(int face, int style, int size, boolean isLCDUI, int sizeOverride)
+	{
 		// Validate font settings first
 		if(isLCDUI)
 		{
-		    if (face != Font.FACE_SYSTEM && face != Font.FACE_PROPORTIONAL && face != Font.FACE_MONOSPACE)
-		    {
-		        throw new IllegalArgumentException("Invalid LCDUI font face: " + face);
-		    }
+			if (face != Font.FACE_SYSTEM && face != Font.FACE_PROPORTIONAL && face != Font.FACE_MONOSPACE)
+			{
+				throw new IllegalArgumentException("Invalid LCDUI font face: " + face);
+			}
 
-		    if (size != Font.SIZE_SMALL && size != Font.SIZE_MEDIUM && size != Font.SIZE_LARGE)
-		    {
-		        throw new IllegalArgumentException("Invalid LCDUI font size: " + size);
-		    }
+			if (size != Font.SIZE_SMALL && size != Font.SIZE_MEDIUM && size != Font.SIZE_LARGE)
+			{
+				throw new IllegalArgumentException("Invalid LCDUI font size: " + size);
+			}
 
-		    int validStyleMask = Font.STYLE_PLAIN | Font.STYLE_BOLD | Font.STYLE_ITALIC | Font.STYLE_UNDERLINED;
-		    if (style < 0 || (style & ~validStyleMask) != 0)
-		    {
-		        throw new IllegalArgumentException("Invalid LCDUI font style: " + style);
-		    }
+			int validStyleMask = Font.STYLE_PLAIN | Font.STYLE_BOLD | Font.STYLE_ITALIC | Font.STYLE_UNDERLINED;
+			if (style < 0 || (style & ~validStyleMask) != 0)
+			{
+				throw new IllegalArgumentException("Invalid LCDUI font style: " + style);
+			}
 		}
 		else
 		{
 			if (face != com.nttdocomo.ui.Font.FACE_SYSTEM &&
-		        face != com.nttdocomo.ui.Font.FACE_PROPORTIONAL &&
-		        face != com.nttdocomo.ui.Font.FACE_MONOSPACE)
-		    {
-		        throw new IllegalArgumentException("Invalid DoJa font face: " + face);
-		    }
+				face != com.nttdocomo.ui.Font.FACE_PROPORTIONAL &&
+				face != com.nttdocomo.ui.Font.FACE_MONOSPACE)
+			{
+				throw new IllegalArgumentException("Invalid DoJa font face: " + face);
+			}
 
-		    if (size != com.nttdocomo.ui.Font.SIZE_SMALL &&
-		        size != com.nttdocomo.ui.Font.SIZE_MEDIUM &&
-		        size != com.nttdocomo.ui.Font.SIZE_LARGE)
-		    {
-		        throw new IllegalArgumentException("Invalid DoJa font size: " + size);
-		    }
+			if (size != com.nttdocomo.ui.Font.SIZE_TINY &&
+				size != com.nttdocomo.ui.Font.SIZE_SMALL &&
+				size != com.nttdocomo.ui.Font.SIZE_MEDIUM &&
+				size != com.nttdocomo.ui.Font.SIZE_LARGE)
+			{
+				throw new IllegalArgumentException("Invalid DoJa font size: " + size);
+			}
 
-		    int validDojaStyleMask = com.nttdocomo.ui.Font.STYLE_PLAIN |
-		        com.nttdocomo.ui.Font.STYLE_BOLD |
-                com.nttdocomo.ui.Font.STYLE_ITALIC |
-                com.nttdocomo.ui.Font.STYLE_BOLDITALIC;
+			int validDojaStyleMask = com.nttdocomo.ui.Font.STYLE_PLAIN |
+				com.nttdocomo.ui.Font.STYLE_BOLD |
+				com.nttdocomo.ui.Font.STYLE_ITALIC |
+				com.nttdocomo.ui.Font.STYLE_BOLDITALIC;
 
-		    if (style < 0 || (style & ~validDojaStyleMask) != 0)
-		    {
-		        throw new IllegalArgumentException("Invalid DoJa font style: " + style);
-		    }
+			if (style < 0 || (style & ~validDojaStyleMask) != 0)
+			{
+				throw new IllegalArgumentException("Invalid DoJa font style: " + style);
+			}
 		}
 
 		// Set over-arching font attributes (awtFont is internal and so are its face, size, etc properties)
@@ -116,7 +122,7 @@ public class PlatformFont
 		this.face = face;
 		this.style = style;
 		this.size = size;
-
+		this.sizeOverride = sizeOverride;
 
 		// Check the custom font path and use the custom font if enabled
 		if(!textfontDir.isDirectory())
@@ -134,20 +140,21 @@ public class PlatformFont
 		String[] fontfiles = textfontDir.list(new FilenameFilter()
 		{
 			@Override
-			public boolean accept(File f, String textfont) {
+			public boolean accept(File f, String textfont)
+			{
 				String lowerCaseFont = textfont.toLowerCase();
 				return lowerCaseFont.endsWith(".ttf") ||
-						lowerCaseFont.endsWith(".otf") ||
-						lowerCaseFont.endsWith(".ttc");
+					lowerCaseFont.endsWith(".otf") ||
+					lowerCaseFont.endsWith(".ttc");
 			}
 		});
 
 		if (Mobile.useCustomTextFont && fontfiles != null && fontfiles.length > 0) // Load a custom font if enabled, and there is one
 		{
-            try
+			try
 			{
-                awtFont = java.awt.Font.createFont(java.awt.Font.TRUETYPE_FONT, new File(textfontDir, fontfiles[0])).deriveFont(isLCDUI ? getStyle() : convertDoJaToLCDUIStyle(getStyle()), getPointSize());
-            }
+				awtFont = java.awt.Font.createFont(java.awt.Font.TRUETYPE_FONT, new File(textfontDir, fontfiles[0])).deriveFont(isLCDUI ? getStyle() : convertDoJaToLCDUIStyle(getStyle()), getPointSize());
+			}
 			catch (Exception e) // If there's an issue loading it, we can still fallback to the default
 			{
 				Mobile.log(Mobile.LOG_ERROR, PlatformFont.class.getName() + ": " + "Failed to load custom font:" + e.getMessage());
@@ -157,8 +164,8 @@ public class PlatformFont
 				else if((isLCDUI ? getFace() : convertDoJaToLCDUIFace(getFace())) == Font.FACE_PROPORTIONAL) { fontFace = "Dialog"; }
 
 				awtFont = new java.awt.Font(fontFace, isLCDUI ? getStyle() : convertDoJaToLCDUIStyle(getStyle()), getPointSize());
-            }
-        }
+			}
+		}
 		else if(!Mobile.useCustomTextFont) // If the user is not going to use custom fonts, or there are no custom fonts in the directory, load the defaults
 		{
 			// We'll use SansSerif for SYSTEM
@@ -182,9 +189,9 @@ public class PlatformFont
 		if(gc == null) { gc = new BufferedImage(1, 1, BufferedImage.TYPE_INT_RGB).getGraphics(); }
 		gc.setFont(awtFont);
 		metrics = gc.getFontMetrics();
-		height = gc.getFontMetrics().getHeight();
-		ascent = gc.getFontMetrics().getAscent();
-		descent = gc.getFontMetrics().getDescent();
+		descent = Math.max(1, Math.round(getPointSize() * 0.16f));
+		height  = getPointSize();
+		ascent  = getPointSize() - descent;
 	}
 
 	// Common lcdui.Font and nntdocomo.ui.Font methods
@@ -273,6 +280,8 @@ public class PlatformFont
 
 	private int convertSize(int size)
 	{
+		if(sizeOverride > 0) { return Math.max(4, sizeOverride + Mobile.fontSizeOffset); }
+		
 		if(!isLCDUI) { size = convertDoJaToLCDUISize(size);}
 		switch(size)
 		{

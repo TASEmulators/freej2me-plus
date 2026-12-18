@@ -43,9 +43,21 @@ public class Font extends PlatformFont
 
 	private static final int[] supportedSizes = { 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17 };
 
+	// These are used to parse the font type in getFont()
+	private static final int BASE = 0x70000000;
+	private static final int FACE_MASK  = 0x7F000000;
+	private static final int STYLE_MASK = 0x00FF0000;
+	private static final int SIZE_MASK  = 0x0000FF00;
+	private static final int TYPE_MASK  = 0x000000FF;
+
 	public Font(int face, int style, int size)
 	{
 		super(face, style, size, false);
+	}
+
+	private Font(int face, int style, int size, int dots)
+	{
+		super(face, style, size, false, dots);
 	}
 
 	public int getBBoxHeight(String str) { return getHeight(); }
@@ -58,9 +70,67 @@ public class Font extends PlatformFont
 
 	public int getBBoxWidth(XString xStr, int off, int len) { return substringWidth(xStr.toString(), off, len); }
 
-	public static Font getFont(int type) { return getDefaultFont(); }
+	public static Font getFont(int type)
+	{
+		final int face  = type & FACE_MASK;
+		final int style = type & STYLE_MASK;
+		final int size  = type & SIZE_MASK;
 
-	public static Font getFont(int type, int fontSize) { return getDefaultFont(); }
+		final boolean faceSet = face != 0 && face != BASE;
+
+		if (!faceSet && style == 0 && size == 0)
+		{
+			if (type == TYPE_DEFAULT) { return getDefaultFont(); }
+
+			if (type == TYPE_HEADING) { return new Font(FACE_SYSTEM, STYLE_BOLD, SIZE_LARGE); }
+
+			throw new IllegalArgumentException("Invalid DoJa font type: " + type);
+		}
+
+		if ((faceSet && !validFace(face)) || (style != 0 && !validStyle(style)) ||
+		    (size != 0 && !validSize(size)))
+		{
+			throw new IllegalArgumentException("Invalid DoJa font constant: 0x" + Integer.toHexString(type));
+		}
+
+		return new Font(faceSet ? face : FACE_SYSTEM,
+			style == 0 ? STYLE_PLAIN : (style | BASE),
+			size  == 0 ? SIZE_MEDIUM : (size | BASE));
+	}
+
+	public static Font getFont(int type, int fontSize)
+	{
+		final int face  = type & FACE_MASK;
+		final int style = type & STYLE_MASK;
+		final boolean faceSet = face != 0 && face != BASE;
+
+		// TYPE_DEFAULT is 0, so it has to be rejected explicitly: the spec says this
+		// method does not accept the type-only constants at all. A size inside type is
+		// ignored instead of rejected.
+		if (type == TYPE_DEFAULT || (type & TYPE_MASK) != 0)
+		{
+			throw new IllegalArgumentException("TYPE_DEFAULT / TYPE_HEADING are not valid here: 0x" +
+				Integer.toHexString(type));
+		}
+		
+		if ((faceSet && !validFace(face)) || (style != 0 && !validStyle(style)))
+		{
+			throw new IllegalArgumentException("Invalid DoJa font constant: 0x" + Integer.toHexString(type));
+		}
+
+		boolean supported = false;
+		for (int i = 0; i < supportedSizes.length; i++)
+		{
+			if (supportedSizes[i] == fontSize) { supported = true; break; }
+		}
+		if (!supported)
+		{
+			throw new IllegalArgumentException("Unsupported DoJa font size: " + fontSize + " dots");
+		}
+
+		return new Font(faceSet ? face : FACE_SYSTEM,
+			style == 0 ? STYLE_PLAIN : (style | BASE), SIZE_MEDIUM, fontSize);
+	}
 
 	public static Font getDefaultFont() { return defaultDoJaFont; }
 
@@ -87,4 +157,22 @@ public class Font extends PlatformFont
 	public int stringWidth(XString xStr) { return stringWidth(xStr.getString()); }
 	
 	public int stringWidth(XString xStr, int off, int len) { return substringWidth(xStr.getString(), off, len); }
+
+	private static boolean validFace(int field)
+	{
+		return field == (FACE_SYSTEM & FACE_MASK) || field == (FACE_PROPORTIONAL & FACE_MASK) ||
+		       field == (FACE_MONOSPACE & FACE_MASK);
+	}
+
+	private static boolean validStyle(int field)
+	{
+		return field == (STYLE_PLAIN & STYLE_MASK) || field == (STYLE_BOLD & STYLE_MASK) ||
+		       field == (STYLE_ITALIC & STYLE_MASK) || field == (STYLE_BOLDITALIC & STYLE_MASK);
+	}
+
+	private static boolean validSize(int field)
+	{
+		return field == (SIZE_TINY & SIZE_MASK) || field == (SIZE_SMALL & SIZE_MASK) ||
+		       field == (SIZE_MEDIUM & SIZE_MASK) || field == (SIZE_LARGE & SIZE_MASK);
+	}
 }
