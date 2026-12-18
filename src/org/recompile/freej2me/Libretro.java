@@ -82,6 +82,9 @@ public class Libretro
 
 		/* Once it finishes parsing all arguments, it's time to set up freej2me-lr */
 
+		// Load the system settings on boot, we use it to set the UI language
+		// and netplay name (though UI language is useless in libretro anyway)
+		Mobile.config.loadSystemSettings();
 		Mobile.setPlatform(new MobilePlatform(lcdWidth, lcdHeight), new Runnable() { public void run() { settingsChanged(); } });
 		lcdData = Mobile.getPlatform().getLcdFrontbuffer().getDataBuffer();
 

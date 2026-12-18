@@ -335,9 +335,10 @@ public class FreeJ2ME
 
 		// Setup Device //
 		boolean fullscreenAtStartup = false;
+		String langOverride = null;
 		int argIndex = 0;
 		
-		if(args.length > argIndex)
+		if(args.length > argIndex && !args[argIndex].startsWith("--"))
 		{
 			try { MobilePlatform.fileName = getFormattedLocation(URLDecoder.decode(args[0], Mobile.textEncoding)); }
 			catch(Exception e) { }
@@ -357,6 +358,13 @@ public class FreeJ2ME
 				Mobile.log(Mobile.LOG_INFO, FreeJ2ME.class.getName() + ": " + "Netplay Bluetooth peer set to " + peer);
 			}
 			
+			argIndex++;
+		}
+
+		// UI language override works the same way as netplay.
+		if (args.length > argIndex && args[argIndex].startsWith("--lang="))
+		{
+			langOverride = args[argIndex].substring("--lang=".length());
 			argIndex++;
 		}
 
@@ -395,6 +403,11 @@ public class FreeJ2ME
 
 		lcd = new LCD();
 		lcd.setFocusable(true);
+
+		// Load the system settings on boot, we use it to set the UI language
+		// and netplay name
+		Mobile.config.loadSystemSettings();
+		Internationalization.init((langOverride != null) ? langOverride : Mobile.config.sysSettings.get("lang"));
 
 		fjGUI = new FJGUI(Mobile.config);
 
@@ -871,6 +884,8 @@ public class FreeJ2ME
 		{
 			lcd.setPreferredSize(new Dimension(lcdWidth * scaleFactor, lcdHeight * scaleFactor));
 			main.setJMenuBar(fjGUI.getJMenuBar());
+			final Dimension frameSize = main.getSize();
+			main.setSize(Math.max(frameSize.width, fjGUI.getMenuBarWidth()), frameSize.height);
 			main.pack();
 			main.setLocationRelativeTo(null);
 		}

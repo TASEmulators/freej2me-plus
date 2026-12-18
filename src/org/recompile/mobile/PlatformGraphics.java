@@ -407,13 +407,16 @@ public abstract class PlatformGraphics implements DirectGraphics,
 			// no vAlign flag set? Default to TOP
 			if(vAlign == 0) { vAlign = TOP; }
 
-			if (hAlign != LEFT && hAlign != HCENTER && hAlign != RIGHT) {
+			if (hAlign != LEFT && hAlign != HCENTER && hAlign != RIGHT)
+			{
 				throw new IllegalArgumentException("Invalid horizontal anchor");
 			}
-			if (vAlign != TOP && vAlign != BOTTOM && vAlign != BASELINE && vAlign != VCENTER) {
+			if (vAlign != TOP && vAlign != BOTTOM && vAlign != BASELINE && vAlign != VCENTER)
+			{
 				throw new IllegalArgumentException("Invalid vertical anchor");
 			}
-			if (anchor != (hAlign | vAlign)) {
+			if (anchor != (hAlign | vAlign))
+			{
 				throw new IllegalArgumentException("Invalid anchor combination");
 			}
 		}

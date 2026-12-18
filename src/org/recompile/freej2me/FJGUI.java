@@ -28,6 +28,7 @@ import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.GridLayout;
 import java.awt.Insets;
+import java.awt.Window;
 
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
@@ -96,6 +97,7 @@ public final class FJGUI
 	private boolean fileLoaded = false;
 	private boolean firstLoad = true;
 	private boolean allowRestartDialog = false;
+	private boolean guiReady = false;
 
 	/* String that points to the jar file that has to be loaded */
 	String jarfile = "";
@@ -111,71 +113,76 @@ public final class FJGUI
 	final JMenuBar menuBar = new JMenuBar();
 
 	/* JMenuBar's menus */
-	final JMenu fileMenu = new JMenu("File");
-	final JMenu optionMenu = new JMenu("Settings");
-	final JMenu speedHackMenu = new JMenu("SpeedHacks");
-	final JMenu debugMenu = new JMenu("Debug");
+	final JMenu fileMenu = new JMenu(Internationalization.textFor("ui.menu.file", "File"));
+	final JMenu optionMenu = new JMenu(Internationalization.textFor("ui.menu.settings", "Settings"));
+	final JMenu speedHackMenu = new JMenu(Internationalization.textFor("ui.menu.speedhacks", "SpeedHacks"));
+	final JMenu debugMenu = new JMenu(Internationalization.textFor("ui.menu.debug", "Debug"));
 
 	/* Sub JMenus (for now, all of them are located in "Settings") */
-	final JMenu fpsCap = new JMenu("FPS Limit");
-	final JMenu unlockFPSHack = new JMenu("Unlock FPS Hack");
-	final JMenu showFPS = new JMenu("Show FPS Counter");
-	final JMenu phoneType = new JMenu("Phone Key Layout");
-	final JMenu doJaVersion = new JMenu("DoJa API Version");
-	final JMenu numExclusiveSynths = new JMenu("Number of MIDI Synthesizers");
-	final JMenu screenRotation = new JMenu("Screen Rotation (Ctrl+Alt+R)");
-	final JMenu backlightColor = new JMenu("Backlight Color");
-	final JMenu fontOffset = new JMenu("Font Size Offset");
+	final JMenu fpsCap = new JMenu(Internationalization.textFor("ui.menu.settings.fpslimit", "FPS Limit"));
+	final JMenu unlockFPSHack = new JMenu(Internationalization.textFor("ui.menu.settings.fpshack", "Unlock FPS Hack"));
+	final JMenu showFPS = new JMenu(Internationalization.textFor("ui.menu.settings.fpscounter", "Show FPS Counter"));
+	final JMenu phoneType = new JMenu(Internationalization.textFor("ui.menu.settings.keylayout", "Phone Key Layout"));
+	final JMenu doJaVersion = new JMenu(Internationalization.textFor("ui.menu.settings.dojaapi", "DoJa API Version"));
+	final JMenu numExclusiveSynths = new JMenu(Internationalization.textFor("ui.menu.settings.synths", "Number of MIDI Synthesizers"));
+	final JMenu screenRotation = new JMenu(Internationalization.textFor("ui.menu.settings.rotation", "Screen Rotation (Ctrl+Alt+R)"));
+	final JMenu backlightColor = new JMenu(Internationalization.textFor("ui.menu.settings.backlight", "Backlight Color"));
+	final JMenu fontOffset = new JMenu(Internationalization.textFor("ui.menu.settings.fontoffset", "Font Size Offset"));
 
 	public final String[] supportedResolutions = {"96x65","101x64","101x80","128x128","130x130","120x160","128x160","160x128","132x176","208x173","176x208","176x220","220x176","208x208","220x220","180x320","320x180","240x240","240x260","208x320","240x320","320x240","240x400","400x240","320x320","240x432","240x480","360x360","352x416","480x320","360x480","480x360","360x640","640x360","480x640","640x480","345x800","800x345","480x800","800x480", "480x854", "854x480"};
 
 	/* JDialogs for resolution changes, restart notifications, MemStats and info about FreeJ2ME */
 	final JDialog[] swingDialogs =
 	{
-		new JDialog(main , "Set LCD Resolution", true),
-		new JDialog(main , "About FreeJ2ME", true),
-		new JDialog(main, "FreeJ2ME MemStat", false),
-		new JDialog(main, "Restart Required", true),
-		new JDialog(main, "Key Mapping", true),
-		new JDialog(main, "Console Log", false),
-		new JDialog(main, "Compatibility Settings", false),
+		new JDialog(main , Internationalization.textFor("ui.dialog.res", "Set LCD Resolution"), true),
+		new JDialog(main , Internationalization.textFor("ui.menu.settings.about", "About FreeJ2ME"), true),
+		new JDialog(main, Internationalization.textFor("ui.menu.settings.memstat", "FreeJ2ME MemStat"), false),
+		new JDialog(main, Internationalization.textFor("ui.dialog.restart", "Restart Required"), true),
+		new JDialog(main, Internationalization.textFor("ui.dialog.keymap", "Key Mapping"), true),
+		new JDialog(main, Internationalization.textFor("ui.dialog.console", "Console Log"), false),
+		new JDialog(main, Internationalization.textFor("ui.compat.title", "Compatibility Settings"), false),
 	};
 
 	private ObjectMemoryViewerDialog memViewDialog = null;
 
 	final JButton[] swingButtons =
 	{
-		new JButton("Close"),
-		new JButton("Restart Now"),
-		new JButton("Restart later"),
-		new JButton("Apply"),
-		new JButton("Cancel"),
-		new JButton("Close Dialog"),
-		new JButton("Keyboard"), // Toggles input layouts on the mapping screen
-		new JButton("Refresh") // Gamepad refresh button
+		new JButton(Internationalization.textFor("ui.btn.close", "Close")),
+		new JButton(Internationalization.textFor("ui.btn.restartnow", "Restart Now")),
+		new JButton(Internationalization.textFor("ui.btn.restartlater", "Restart later")),
+		new JButton(Internationalization.textFor("ui.btn.apply", "Apply")),
+		new JButton(Internationalization.textFor("ui.btn.cancel", "Cancel")),
+		new JButton(Internationalization.textFor("ui.btn.closedialog", "Close Dialog")),
+		new JButton(Internationalization.textFor("ui.btn.keyboard", "Keyboard")), // Toggles input layouts on the mapping screen
+		new JButton(Internationalization.textFor("ui.btn.refresh", "Refresh")) // Gamepad refresh button
 	};
 
 	/* Log Level submenu */
-	final JMenu logLevel = new JMenu("Log Level");
+	final JMenu logLevel = new JMenu(Internationalization.textFor("ui.menu.settings.loglevel", "Log Level"));
+
+	/* Language submenu. Note: contents are built from available translation files. */
+	final JMenu languageMenu = new JMenu(Internationalization.textFor("ui.menu.settings.language", "Language"));
+	JCheckBoxMenuItem[] languageOptions;
+	String[] languageValues;
 
 	/* Main MascotCapsuleV3 submenu */
-	final JMenu MCV3Settings = new JMenu("MascotCapsuleV3 Settings");
+	final JMenu MCV3Settings = new JMenu(Internationalization.textFor("ui.menu.mcv3", "MascotCapsuleV3 Settings"));
 	
 	/* Main M3G submenu */
-	final JMenu M3GSettings = new JMenu("M3G Settings");
+	final JMenu M3GSettings = new JMenu(Internationalization.textFor("ui.menu.m3g", "M3G Settings"));
 
-	final JMenu m3gAAMenu = new JMenu("Anti-Aliasing");
-	final JMenu m3gBilinearMenu = new JMenu("Bilinear Filtering");
-	final JMenu m3gDitheringMenu = new JMenu("Dithering");
-	final JMenu m3gPerspCorrMenu = new JMenu("Perspective Correction");
-	final JMenu m3gPerspCorrFactMenu = new JMenu("Perspective Correction Quality");
-	final JMenu m3gMipmapMenu = new JMenu("Mipmapping");
-
-	/* M3G Debug submenu */
-	final JMenu M3GDebug = new JMenu("M3G Debugging");
+	final JMenu m3gAAMenu = new JMenu(Internationalization.textFor("ui.menu.m3g.antialias", "Anti-Aliasing"));
+	final JMenu m3gBilinearMenu = new JMenu(Internationalization.textFor("ui.menu.m3g.bilinear", "Bilinear Filtering"));
+	final JMenu m3gDitheringMenu = new JMenu(Internationalization.textFor("ui.menu.m3g.dithering", "Dithering"));
+	final JMenu m3gPerspCorrMenu = new JMenu(Internationalization.textFor("ui.menu.m3g.perspcorr", "Perspective Correction"));
+	final JMenu m3gPerspCorrFactMenu = new JMenu(Internationalization.textFor("ui.menu.m3g.perspquality", "Perspective Correction Quality"));
+	final JMenu m3gMipmapMenu = new JMenu(Internationalization.textFor("ui.menu.m3g.mipmap", "Mipmapping"));
 
 	/* M3G Debug submenu */
-	final JMenu MCV3Debug = new JMenu("MascotCapsuleV3 Debugging");
+	final JMenu M3GDebug = new JMenu(Internationalization.textFor("ui.menu.m3g.debug", "M3G Debugging"));
+
+	/* M3G Debug submenu */
+	final JMenu MCV3Debug = new JMenu(Internationalization.textFor("ui.menu.mcv3.debug", "MascotCapsuleV3 Debugging"));
 
 	/* Input mapping keys */
 	final JButton inputButtons[] = new JButton[]
@@ -271,238 +278,238 @@ public final class FJGUI
 	/* Items for each of the bar's JMenus */
 	final UIListener menuItemListener = new UIListener(this);
 
-	final JMenuItem aboutMenuItem = new JMenuItem("About FreeJ2ME");
-	final JMenuItem resChangeMenuItem = new JMenuItem("Change Phone Resolution");
+	final JMenuItem aboutMenuItem = new JMenuItem(Internationalization.textFor("ui.menu.settings.about", "About FreeJ2ME"));
+	final JMenuItem resChangeMenuItem = new JMenuItem(Internationalization.textFor("ui.menu.settings.resolution", "Change Phone Resolution"));
 
-	final JMenuItem openMenuItem = new JMenuItem("Open JAR / JAD / KJX / MSD File");
-	final JMenuItem openSpMenuItem = new JMenuItem("Open DoJa SP / SP0 File");
-	final JMenuItem restartMenuItem = new JMenuItem("Restart Running App");
-	final JMenuItem closeMenuItem = new JMenuItem("Close Running App");
-	final JMenuItem scrShot = new JMenuItem("Take Screenshot");
-	final JMenuItem pauseRes = new JMenuItem("Pause / Resume");
-	final JMenuItem bgFgMenuItem = new JMenuItem("Move App to BG/FG");
-	final JMenuItem exitMenuItem = new JMenuItem("Exit FreeJ2ME");
-	final JMenuItem mapInputs = new JMenuItem("Manage Inputs");
-	final JMenuItem compatSettingsMenu = new JMenuItem("Compatibility Settings");
-	final JMenuItem netplayMenu = new JMenuItem("Netplay - Find Players");
+	final JMenuItem openMenuItem = new JMenuItem(Internationalization.textFor("ui.menu.file.open", "Open JAR / JAD / KJX / MSD File"));
+	final JMenuItem openSpMenuItem = new JMenuItem(Internationalization.textFor("ui.menu.file.opendoja", "Open DoJa SP / SP0 File"));
+	final JMenuItem restartMenuItem = new JMenuItem(Internationalization.textFor("ui.menu.file.restart", "Restart Running App"));
+	final JMenuItem closeMenuItem = new JMenuItem(Internationalization.textFor("ui.menu.file.close", "Close Running App"));
+	final JMenuItem scrShot = new JMenuItem(Internationalization.textFor("ui.menu.file.screenshot", "Take Screenshot"));
+	final JMenuItem pauseRes = new JMenuItem(Internationalization.textFor("ui.menu.file.pause", "Pause / Resume"));
+	final JMenuItem bgFgMenuItem = new JMenuItem(Internationalization.textFor("ui.menu.file.bgfg", "Move App to BG/FG"));
+	final JMenuItem exitMenuItem = new JMenuItem(Internationalization.textFor("ui.menu.file.exit", "Exit FreeJ2ME"));
+	final JMenuItem mapInputs = new JMenuItem(Internationalization.textFor("ui.menu.file.inputs", "Manage Inputs"));
+	final JMenuItem compatSettingsMenu = new JMenuItem(Internationalization.textFor("ui.compat.title", "Compatibility Settings"));
+	final JMenuItem netplayMenu = new JMenuItem(Internationalization.textFor("ui.menu.file.netplay", "Netplay - Find Players"));
 
-	final JMenuItem showPlayer = new JMenuItem("J2ME Media Player");
+	final JMenuItem showPlayer = new JMenuItem(Internationalization.textFor("ui.menu.file.player", "J2ME Media Player"));
 
-	final JCheckBoxMenuItem fullScreen = new JCheckBoxMenuItem("Toggle Fullscreen (Ctrl+Alt+F)", false);
-	final JCheckBoxMenuItem enableAudio = new JCheckBoxMenuItem("Enable Audio", true);
-	final JCheckBoxMenuItem useCustomMidi = new JCheckBoxMenuItem("Use custom midi soundfont", false);
+	final JCheckBoxMenuItem fullScreen = new JCheckBoxMenuItem(Internationalization.textFor("ui.menu.file.fullscreen", "Toggle Fullscreen (Ctrl+Alt+F)"), false);
+	final JCheckBoxMenuItem enableAudio = new JCheckBoxMenuItem(Internationalization.textFor("ui.menu.settings.audio", "Enable Audio"), true);
+	final JCheckBoxMenuItem useCustomMidi = new JCheckBoxMenuItem(Internationalization.textFor("ui.menu.settings.soundfont", "Use custom midi soundfont"), false);
 
 	final JCheckBoxMenuItem[] exclusiveSynths =
 	{
-		new JCheckBoxMenuItem("1 Synthesizer", false),
-		new JCheckBoxMenuItem("2 Synthesizers", false),
-		new JCheckBoxMenuItem("3 Synthesizers", false),
-		new JCheckBoxMenuItem("4 Synthesizers", true)
+		new JCheckBoxMenuItem(Internationalization.textFor("ui.opt.synths1", "1 Synthesizer"), false),
+		new JCheckBoxMenuItem(Internationalization.textFor("ui.opt.synths2", "2 Synthesizers"), false),
+		new JCheckBoxMenuItem(Internationalization.textFor("ui.opt.synths3", "3 Synthesizers"), false),
+		new JCheckBoxMenuItem(Internationalization.textFor("ui.opt.synths4", "4 Synthesizers"), true)
 	};
 	final String[] excSynthValues = {"1", "2", "3", "4"};
 	
-	final JCheckBoxMenuItem useCustomFont = new JCheckBoxMenuItem("Use custom text font", false);
+	final JCheckBoxMenuItem useCustomFont = new JCheckBoxMenuItem(Internationalization.textFor("ui.menu.settings.textfont", "Use custom text font"), false);
 
 	final JCheckBoxMenuItem[] dojaVersions =
 	{
-		new JCheckBoxMenuItem("DoJa-1.0", false),
-		new JCheckBoxMenuItem("DoJa-2.0 & 1.5 OE", false),
-		new JCheckBoxMenuItem("DoJa-3.0 & 2.5 OE", false),
-		new JCheckBoxMenuItem("DoJa-3.5", false),
-		new JCheckBoxMenuItem("DoJa-4.0", false),
-		new JCheckBoxMenuItem("DoJa-4.1", false),
-		new JCheckBoxMenuItem("DoJa-5.0", false),
-		new JCheckBoxMenuItem("DoJa-5.1", false),
-		new JCheckBoxMenuItem("Star-1.0", false),
-		new JCheckBoxMenuItem("Star-1.1", false),
-		new JCheckBoxMenuItem("Star-1.2", false),
-		new JCheckBoxMenuItem("Star-1.3", false),
-		new JCheckBoxMenuItem("Star-1.5", false),
-		new JCheckBoxMenuItem("Star-2.0", true)
+		new JCheckBoxMenuItem(Internationalization.textFor("ui.opt.doja10", "DoJa-1.0"), false),
+		new JCheckBoxMenuItem(Internationalization.textFor("ui.opt.doja20", "DoJa-2.0 & 1.5 OE"), false),
+		new JCheckBoxMenuItem(Internationalization.textFor("ui.opt.doja30", "DoJa-3.0 & 2.5 OE"), false),
+		new JCheckBoxMenuItem(Internationalization.textFor("ui.opt.doja35", "DoJa-3.5"), false),
+		new JCheckBoxMenuItem(Internationalization.textFor("ui.opt.doja40", "DoJa-4.0"), false),
+		new JCheckBoxMenuItem(Internationalization.textFor("ui.opt.doja41", "DoJa-4.1"), false),
+		new JCheckBoxMenuItem(Internationalization.textFor("ui.opt.doja50", "DoJa-5.0"), false),
+		new JCheckBoxMenuItem(Internationalization.textFor("ui.opt.doja51", "DoJa-5.1"), false),
+		new JCheckBoxMenuItem(Internationalization.textFor("ui.opt.star10", "Star-1.0"), false),
+		new JCheckBoxMenuItem(Internationalization.textFor("ui.opt.star11", "Star-1.1"), false),
+		new JCheckBoxMenuItem(Internationalization.textFor("ui.opt.star12", "Star-1.2"), false),
+		new JCheckBoxMenuItem(Internationalization.textFor("ui.opt.star13", "Star-1.3"), false),
+		new JCheckBoxMenuItem(Internationalization.textFor("ui.opt.star15", "Star-1.5"), false),
+		new JCheckBoxMenuItem(Internationalization.textFor("ui.opt.star20", "Star-2.0"), true)
 	};
 	final String[] dojaVersionValues = {"10", "20", "30", "35", "40", "41", "50", "51", "100", "110", "120", "130", "150", "200"};
 
 	final JCheckBoxMenuItem[] rotations =
 	{
-		new JCheckBoxMenuItem("No rotation", true),
-		new JCheckBoxMenuItem("90 degrees",  false),
-		new JCheckBoxMenuItem("180 degrees", false),
-		new JCheckBoxMenuItem("270 degrees", false)
+		new JCheckBoxMenuItem(Internationalization.textFor("ui.opt.norotation", "No rotation"), true),
+		new JCheckBoxMenuItem(Internationalization.textFor("ui.opt.rot90", "90 degrees"),  false),
+		new JCheckBoxMenuItem(Internationalization.textFor("ui.opt.rot180", "180 degrees"), false),
+		new JCheckBoxMenuItem(Internationalization.textFor("ui.opt.rot270", "270 degrees"), false)
 	};
 	final String[] rotationValues = {"0", "90", "180", "270"};
 
 	final JCheckBoxMenuItem[] layoutOptions =
 	{
-		new JCheckBoxMenuItem("Default", true),
-		new JCheckBoxMenuItem("BlackBerry 8xxx/9xxx", false),
-		new JCheckBoxMenuItem("KDDI", false),
-		new JCheckBoxMenuItem("LG", false),
-		new JCheckBoxMenuItem("Motorola/SoftBank/Sharp", false),
-		new JCheckBoxMenuItem("Motorola V8", false),
-		new JCheckBoxMenuItem("Motorola Triplets", false),
-		new JCheckBoxMenuItem("Motorola A1000", false),
-		new JCheckBoxMenuItem("Motorola iDEN", false),
-		new JCheckBoxMenuItem("Nokia Full Keyboard", false),
-		new JCheckBoxMenuItem("Sagem", false),
-		new JCheckBoxMenuItem("Siemens", false),
-		new JCheckBoxMenuItem("SKT", false)
+		new JCheckBoxMenuItem(Internationalization.textFor("ui.opt.default", "Default"), true),
+		new JCheckBoxMenuItem(Internationalization.textFor("ui.opt.pad.blackberry", "BlackBerry 8xxx/9xxx"), false),
+		new JCheckBoxMenuItem(Internationalization.textFor("ui.opt.pad.kddi", "KDDI"), false),
+		new JCheckBoxMenuItem(Internationalization.textFor("ui.opt.pad.lg", "LG"), false),
+		new JCheckBoxMenuItem(Internationalization.textFor("ui.opt.pad.motorola", "Motorola/SoftBank/Sharp"), false),
+		new JCheckBoxMenuItem(Internationalization.textFor("ui.opt.pad.motov8", "Motorola V8"), false),
+		new JCheckBoxMenuItem(Internationalization.textFor("ui.opt.pad.mototriplets", "Motorola Triplets"), false),
+		new JCheckBoxMenuItem(Internationalization.textFor("ui.opt.pad.motoa1000", "Motorola A1000"), false),
+		new JCheckBoxMenuItem(Internationalization.textFor("ui.opt.pad.motoident", "Motorola iDEN"), false),
+		new JCheckBoxMenuItem(Internationalization.textFor("ui.opt.pad.nokia", "Nokia Full Keyboard"), false),
+		new JCheckBoxMenuItem(Internationalization.textFor("ui.opt.pad.sagem", "Sagem"), false),
+		new JCheckBoxMenuItem(Internationalization.textFor("ui.opt.pad.siemens", "Siemens"), false),
+		new JCheckBoxMenuItem(Internationalization.textFor("ui.opt.pad.skt", "SKT"), false)
 	};
 	final String[] layoutValues = {"Standard", "BlackBerry89", "KDDI", "LG", "Motorola", "MotoV8", "MotoTriplets", "MotoA1000", "MotoiDEN", "NokiaKeyboard", "Sagem", "Siemens", "SKT"};
 
 	final JCheckBoxMenuItem[] backlightOptions =
 	{
-		new JCheckBoxMenuItem("White/Disabled", true),
-		new JCheckBoxMenuItem("Green", false),
-		new JCheckBoxMenuItem("Cyan", false),
-		new JCheckBoxMenuItem("Orange", false),
-		new JCheckBoxMenuItem("Violet", false),
-		new JCheckBoxMenuItem("Red", false)
+		new JCheckBoxMenuItem(Internationalization.textFor("ui.opt.white", "White/Disabled"), true),
+		new JCheckBoxMenuItem(Internationalization.textFor("ui.opt.green", "Green"), false),
+		new JCheckBoxMenuItem(Internationalization.textFor("ui.opt.cyan", "Cyan"), false),
+		new JCheckBoxMenuItem(Internationalization.textFor("ui.opt.orange", "Orange"), false),
+		new JCheckBoxMenuItem(Internationalization.textFor("ui.opt.violet", "Violet"), false),
+		new JCheckBoxMenuItem(Internationalization.textFor("ui.opt.red", "Red"), false)
 	};
 	final String[] backlightValues = {"Disabled", "Green", "Cyan", "Orange", "Violet", "Red"};
 
 	final JCheckBoxMenuItem[] fpsOptions =
 	{
-		new JCheckBoxMenuItem("No Limit", false),
-		new JCheckBoxMenuItem("60 FPS", true),
-		new JCheckBoxMenuItem("55 FPS", false),
-		new JCheckBoxMenuItem("50 FPS", false),
-		new JCheckBoxMenuItem("45 FPS", false),
-		new JCheckBoxMenuItem("40 FPS", false),
-		new JCheckBoxMenuItem("35 FPS", false),
-		new JCheckBoxMenuItem("30 FPS", false),
-		new JCheckBoxMenuItem("25 FPS", false),
-		new JCheckBoxMenuItem("20 FPS", false),
-		new JCheckBoxMenuItem("15 FPS", false),
-		new JCheckBoxMenuItem("10 FPS", false)
+		new JCheckBoxMenuItem(Internationalization.textFor("ui.opt.fps.nolimit", "No Limit"), false),
+		new JCheckBoxMenuItem(Internationalization.textFor("ui.opt.fps.60", "60 FPS"), true),
+		new JCheckBoxMenuItem(Internationalization.textFor("ui.opt.fps.55", "55 FPS"), false),
+		new JCheckBoxMenuItem(Internationalization.textFor("ui.opt.fps.50", "50 FPS"), false),
+		new JCheckBoxMenuItem(Internationalization.textFor("ui.opt.fps.45", "45 FPS"), false),
+		new JCheckBoxMenuItem(Internationalization.textFor("ui.opt.fps.40", "40 FPS"), false),
+		new JCheckBoxMenuItem(Internationalization.textFor("ui.opt.fps.35", "35 FPS"), false),
+		new JCheckBoxMenuItem(Internationalization.textFor("ui.opt.fps.30", "30 FPS"), false),
+		new JCheckBoxMenuItem(Internationalization.textFor("ui.opt.fps.25", "25 FPS"), false),
+		new JCheckBoxMenuItem(Internationalization.textFor("ui.opt.fps.20", "20 FPS"), false),
+		new JCheckBoxMenuItem(Internationalization.textFor("ui.opt.fps.15", "15 FPS"), false),
+		new JCheckBoxMenuItem(Internationalization.textFor("ui.opt.fps.10", "10 FPS"), false)
 	};
 	final String[] fpsValues = {"0", "60", "55", "50", "45", "40", "35", "30", "25", "20", "15", "10"};
 
 	final JCheckBoxMenuItem[] fpsHackOptions =
 	{
-		new JCheckBoxMenuItem("Disabled", true),
-		new JCheckBoxMenuItem("Safe", false),
-		new JCheckBoxMenuItem("Extended", false),
-		new JCheckBoxMenuItem("Aggressive", false)
+		new JCheckBoxMenuItem(Internationalization.textFor("ui.opt.disabled", "Disabled"), true),
+		new JCheckBoxMenuItem(Internationalization.textFor("ui.opt.safe", "Safe"), false),
+		new JCheckBoxMenuItem(Internationalization.textFor("ui.opt.extended", "Extended"), false),
+		new JCheckBoxMenuItem(Internationalization.textFor("ui.opt.aggressive", "Aggressive"), false)
 	};
 	final String[] fpsHackValues = {"Disabled", "Safe", "Extended", "Aggressive"};
 
 	final JCheckBoxMenuItem[] fpsCounterPos =
 	{
-		new JCheckBoxMenuItem("Off", true),
-		new JCheckBoxMenuItem("Top Left", false),
-		new JCheckBoxMenuItem("Top Right", false),
-		new JCheckBoxMenuItem("Bottom Left", false),
-		new JCheckBoxMenuItem("Bottom Right", false)
+		new JCheckBoxMenuItem(Internationalization.textFor("ui.opt.off", "Off"), true),
+		new JCheckBoxMenuItem(Internationalization.textFor("ui.opt.topleft", "Top Left"), false),
+		new JCheckBoxMenuItem(Internationalization.textFor("ui.opt.topright", "Top Right"), false),
+		new JCheckBoxMenuItem(Internationalization.textFor("ui.opt.bottomleft", "Bottom Left"), false),
+		new JCheckBoxMenuItem(Internationalization.textFor("ui.opt.bottomright", "Bottom Right"), false)
 	};
 	final String[] showFPSValues = {"Off", "TopLeft", "TopRight", "BottomLeft", "BottomRight"};
 
 	final JCheckBoxMenuItem[] fontOffsets =
 	{
-		new JCheckBoxMenuItem("-4pt", false),
-		new JCheckBoxMenuItem("-3pt", false),
-		new JCheckBoxMenuItem("-2pt", false),
-		new JCheckBoxMenuItem("-1pt", false),
-		new JCheckBoxMenuItem(" 0pt (Default)", true),
-		new JCheckBoxMenuItem(" 1pt", false),
-		new JCheckBoxMenuItem(" 2pt", false),
-		new JCheckBoxMenuItem(" 3pt", false),
-		new JCheckBoxMenuItem(" 4pt", false)
+		new JCheckBoxMenuItem(Internationalization.textFor("ui.opt.n4pt", "-4pt"), false),
+		new JCheckBoxMenuItem(Internationalization.textFor("ui.opt.n3pt", "-3pt"), false),
+		new JCheckBoxMenuItem(Internationalization.textFor("ui.opt.n2pt", "-2pt"), false),
+		new JCheckBoxMenuItem(Internationalization.textFor("ui.opt.n1pt", "-1pt"), false),
+		new JCheckBoxMenuItem(Internationalization.textFor("ui.opt.0pt", "0pt (Default)"), true),
+		new JCheckBoxMenuItem(Internationalization.textFor("ui.opt.1pt", "1pt"), false),
+		new JCheckBoxMenuItem(Internationalization.textFor("ui.opt.2pt", "2pt"), false),
+		new JCheckBoxMenuItem(Internationalization.textFor("ui.opt.3pt", "3pt"), false),
+		new JCheckBoxMenuItem(Internationalization.textFor("ui.opt.4pt", "4pt"), false)
 	};
 	final String[] fontOffsetValues = {"-4", "-3", "-2", "-1", "0", "1", "2", "3", "4"};
 
 	final JCheckBoxMenuItem[] logLevels =
 	{
-		new JCheckBoxMenuItem("Disabled", false),
-		new JCheckBoxMenuItem("Debug", false),
-		new JCheckBoxMenuItem("Info", true),
-		new JCheckBoxMenuItem("Warning", false),
-		new JCheckBoxMenuItem("Error", false)
+		new JCheckBoxMenuItem(Internationalization.textFor("ui.opt.disabled", "Disabled"), false),
+		new JCheckBoxMenuItem(Internationalization.textFor("ui.menu.debug", "Debug"), false),
+		new JCheckBoxMenuItem(Internationalization.textFor("ui.opt.info", "Info"), true),
+		new JCheckBoxMenuItem(Internationalization.textFor("ui.opt.warning", "Warning"), false),
+		new JCheckBoxMenuItem(Internationalization.textFor("ui.opt.error", "Error"), false)
 	};
 	final String[] logLevelValues = {"0", "1", "2", "3", "4"};
 
 	// Speedhacks
-	final JCheckBoxMenuItem noAlphaOnBlankImages = new JCheckBoxMenuItem("No alpha on blank images", false);
-	final JCheckBoxMenuItem noPCMUpsampling = new JCheckBoxMenuItem("Disable PCM Upsampling", false);
+	final JCheckBoxMenuItem noAlphaOnBlankImages = new JCheckBoxMenuItem(Internationalization.textFor("ui.menu.speedhacks.alpha", "No alpha on blank images"), false);
+	final JCheckBoxMenuItem noPCMUpsampling = new JCheckBoxMenuItem(Internationalization.textFor("ui.menu.speedhacks.pcm", "Disable PCM Upsampling"), false);
 
 	// MascotCapsuleV3 JMenu
-	final JCheckBoxMenuItem MCV3HalfRes = new JCheckBoxMenuItem("Halve Resolution", false);
-	final JCheckBoxMenuItem MCV3NoLighting = new JCheckBoxMenuItem("Disable lighting", false);
-	final JCheckBoxMenuItem MCV3PerspectiveCorrection = new JCheckBoxMenuItem("Enable Perspective Correction", true);
+	final JCheckBoxMenuItem MCV3HalfRes = new JCheckBoxMenuItem(Internationalization.textFor("ui.menu.speedhacks.halfres", "Halve Resolution"), false);
+	final JCheckBoxMenuItem MCV3NoLighting = new JCheckBoxMenuItem(Internationalization.textFor("ui.menu.speedhacks.nolighting", "Disable lighting"), false);
+	final JCheckBoxMenuItem MCV3PerspectiveCorrection = new JCheckBoxMenuItem(Internationalization.textFor("ui.menu.speedhacks.perspcorr", "Enable Perspective Correction"), true);
 
 	// M3G JMenu
-	final JCheckBoxMenuItem M3GHalfRes = new JCheckBoxMenuItem("Halve Resolution", false);
-	final JCheckBoxMenuItem M3GDisableFog = new JCheckBoxMenuItem("Disable Fog", false);
+	final JCheckBoxMenuItem M3GHalfRes = new JCheckBoxMenuItem(Internationalization.textFor("ui.menu.speedhacks.halfres", "Halve Resolution"), false);
+	final JCheckBoxMenuItem M3GDisableFog = new JCheckBoxMenuItem(Internationalization.textFor("ui.menu.speedhacks.nofog", "Disable Fog"), false);
 	final JCheckBoxMenuItem[] m3gAntiAliasValues =
 	{
-		new JCheckBoxMenuItem("Always Disabled", false),
-		new JCheckBoxMenuItem("App-Controlled (Default)", true),
-		new JCheckBoxMenuItem("Force-Enabled", false)
+		new JCheckBoxMenuItem(Internationalization.textFor("ui.opt.alwaysdisabled", "Always Disabled"), false),
+		new JCheckBoxMenuItem(Internationalization.textFor("ui.opt.appcontrolled", "App-Controlled (Default)"), true),
+		new JCheckBoxMenuItem(Internationalization.textFor("ui.opt.forceenabled", "Force-Enabled"), false)
 	};
 	final JCheckBoxMenuItem[] m3gBilinearValues =
 	{
-		new JCheckBoxMenuItem("Always Disabled", false),
-		new JCheckBoxMenuItem("App-Controlled (Default)", true),
-		new JCheckBoxMenuItem("Force-Enabled", false)
+		new JCheckBoxMenuItem(Internationalization.textFor("ui.opt.alwaysdisabled", "Always Disabled"), false),
+		new JCheckBoxMenuItem(Internationalization.textFor("ui.opt.appcontrolled", "App-Controlled (Default)"), true),
+		new JCheckBoxMenuItem(Internationalization.textFor("ui.opt.forceenabled", "Force-Enabled"), false)
 	};
 	final JCheckBoxMenuItem[] m3gDitheringValues =
 	{
-		new JCheckBoxMenuItem("Always Disabled", false),
-		new JCheckBoxMenuItem("App-Controlled (Default)", true),
-		new JCheckBoxMenuItem("Force-Enabled", false)
+		new JCheckBoxMenuItem(Internationalization.textFor("ui.opt.alwaysdisabled", "Always Disabled"), false),
+		new JCheckBoxMenuItem(Internationalization.textFor("ui.opt.appcontrolled", "App-Controlled (Default)"), true),
+		new JCheckBoxMenuItem(Internationalization.textFor("ui.opt.forceenabled", "Force-Enabled"), false)
 	};
 	final JCheckBoxMenuItem[] m3gPerspCorrValues =
 	{
-		new JCheckBoxMenuItem("Always Disabled", false),
-		new JCheckBoxMenuItem("App-Controlled (Default)", true),
-		new JCheckBoxMenuItem("Force-Enabled", false)
+		new JCheckBoxMenuItem(Internationalization.textFor("ui.opt.alwaysdisabled", "Always Disabled"), false),
+		new JCheckBoxMenuItem(Internationalization.textFor("ui.opt.appcontrolled", "App-Controlled (Default)"), true),
+		new JCheckBoxMenuItem(Internationalization.textFor("ui.opt.forceenabled", "Force-Enabled"), false)
 	};
 	final String[] m3gCommonSettingValues = {"off", "app", "on"};
 
 	final JCheckBoxMenuItem[] m3gPerspCorrFactorValues =
 	{
-		new JCheckBoxMenuItem("Extra", false),
-		new JCheckBoxMenuItem("High (Default)", true),
-		new JCheckBoxMenuItem("Average", false),
-		new JCheckBoxMenuItem("Low", false)
+		new JCheckBoxMenuItem(Internationalization.textFor("ui.opt.extra", "Extra"), false),
+		new JCheckBoxMenuItem(Internationalization.textFor("ui.opt.high", "High (Default)"), true),
+		new JCheckBoxMenuItem(Internationalization.textFor("ui.opt.average", "Average"), false),
+		new JCheckBoxMenuItem(Internationalization.textFor("ui.opt.low", "Low"), false)
 	};
 	final String[] m3gPFactorSettingValues = {"extra", "high", "medium", "low"};
 
 	final JCheckBoxMenuItem[] m3gMipmapValues =
 	{
-		new JCheckBoxMenuItem("Always Disabled", false),
-		new JCheckBoxMenuItem("App-Controlled (Default)", true),
-		new JCheckBoxMenuItem("Force-Nearest", false),
-		new JCheckBoxMenuItem("Force-Linear", false)
+		new JCheckBoxMenuItem(Internationalization.textFor("ui.opt.alwaysdisabled", "Always Disabled"), false),
+		new JCheckBoxMenuItem(Internationalization.textFor("ui.opt.appcontrolled", "App-Controlled (Default)"), true),
+		new JCheckBoxMenuItem(Internationalization.textFor("ui.opt.nearest", "Force-Nearest"), false),
+		new JCheckBoxMenuItem(Internationalization.textFor("ui.opt.linear", "Force-Linear"), false)
 	};
 	final String[] m3gMipmapSettingValues = {"off", "app", "nearest", "linear"};
 
 	// Compatibility settings
-	final JCheckBox fantasyZoneFix = new JCheckBox("Fix for Fantasy Zone 176x208 weird mirroring", false);
-	final JCheckBox transToOriginOnReset = new JCheckBox("Translate to origin on gfx reset", false);
-	final JCheckBox immediateRepaints = new JCheckBox("Process canvas repaints immediately", false);
-	final JCheckBox repaintOnSetCurrent = new JCheckBox("Repaint on Display setCurrent", false);
-	final JCheckBox doNotTranslateDrawRGB = new JCheckBox("Don't translate drawRGB calls", false);
-	final JCheckBox overridePlatChecks = new JCheckBox("Override Mobile Platform checks", true);
-	final JCheckBox siemensFriendlyDrawing = new JCheckBox("Siemens-friendly drawing methods", false);
-	final JCheckBox ignoreVolumeChanges = new JCheckBox("Ignore volume changes", false);
-	final JCheckBox MCV3HorFovFix = new JCheckBox("MascotCapsuleV3 Horizontal FOV Fix", false);
-	final JCheckBox nightbikefix = new JCheckBox("Allow VCENTER anchor flag on strings", false);
-	final JCheckBox makeFieldsVolatile = new JCheckBox("Make all MIDlet fields volatile", true);
-	final JCheckBox unsyncMethods = new JCheckBox("Un-sync MIDlet methods", false);
+	final JCheckBox fantasyZoneFix = new JCheckBox(Internationalization.textFor("ui.compat.fantasyzone.title", "Fix for Fantasy Zone 176x208 mirroring"), false);
+	final JCheckBox transToOriginOnReset = new JCheckBox(Internationalization.textFor("ui.compat.gfxreset.title", "Translate to origin on Graphics reset"), false);
+	final JCheckBox immediateRepaints = new JCheckBox(Internationalization.textFor("ui.compat.repaints.title", "Process Canvas repaints immediately"), false);
+	final JCheckBox repaintOnSetCurrent = new JCheckBox(Internationalization.textFor("ui.compat.setcurrent.title", "Repaint on MIDP Display setCurrent"), false);
+	final JCheckBox doNotTranslateDrawRGB = new JCheckBox(Internationalization.textFor("ui.compat.drawrgb.title", "Don't translate drawRGB calls"), false);
+	final JCheckBox overridePlatChecks = new JCheckBox(Internationalization.textFor("ui.compat.platform.title", "Override Mobile Platform checks"), true);
+	final JCheckBox siemensFriendlyDrawing = new JCheckBox(Internationalization.textFor("ui.compat.siemens.title", "Siemens-friendly drawing methods"), false);
+	final JCheckBox ignoreVolumeChanges = new JCheckBox(Internationalization.textFor("ui.compat.volume.title", "Ignore volume change requests"), false);
+	final JCheckBox MCV3HorFovFix = new JCheckBox(Internationalization.textFor("ui.compat.mcv3fov.title", "MascotCapsuleV3 Horizontal FOV Fix"), false);
+	final JCheckBox nightbikefix = new JCheckBox(Internationalization.textFor("ui.compat.vcenter.title", "Allow VCENTER anchor flag on strings"), false);
+	final JCheckBox makeFieldsVolatile = new JCheckBox(Internationalization.textFor("ui.compat.volatile.title", "Make all MIDlet fields volatile"), true);
+	final JCheckBox unsyncMethods = new JCheckBox(Internationalization.textFor("ui.compat.unsync.title", "Un-sync MIDlet methods"), false);
 
-	final JCheckBoxMenuItem deleteTemporaryKJXFiles = new JCheckBoxMenuItem("Delete KJX files' temporary JAR/JAD", true);
-	final JCheckBoxMenuItem dumpAudioData = new JCheckBoxMenuItem("Dump Audio Streams", false);
-	final JCheckBoxMenuItem dumpGraphicsData = new JCheckBoxMenuItem("Dump Graphics Objects", false);
-	final JCheckBoxMenuItem showDebugWindows = new JCheckBoxMenuItem("Show Debug Windows", false);
-	final JCheckBoxMenuItem viewObjectsInMemory = new JCheckBoxMenuItem("View Objects in Memory", false);
+	final JCheckBoxMenuItem deleteTemporaryKJXFiles = new JCheckBoxMenuItem(Internationalization.textFor("ui.menu.debug.kjx", "Delete KJX files' temporary JAR/JAD"), true);
+	final JCheckBoxMenuItem dumpAudioData = new JCheckBoxMenuItem(Internationalization.textFor("ui.menu.debug.audio", "Dump Audio Streams"), false);
+	final JCheckBoxMenuItem dumpGraphicsData = new JCheckBoxMenuItem(Internationalization.textFor("ui.menu.debug.graphics", "Dump Graphics Objects"), false);
+	final JCheckBoxMenuItem showDebugWindows = new JCheckBoxMenuItem(Internationalization.textFor("ui.menu.debug.windows", "Show Debug Windows"), false);
+	final JCheckBoxMenuItem viewObjectsInMemory = new JCheckBoxMenuItem(Internationalization.textFor("ui.menu.debug.objects", "View Objects in Memory"), false);
 
 	// M3G Debugging
-	final JCheckBoxMenuItem M3GUntextured = new JCheckBoxMenuItem("Draw Only Vertex Colors", false);
-	final JCheckBoxMenuItem M3GWireframe = new JCheckBoxMenuItem("Wireframe Mode", false);
+	final JCheckBoxMenuItem M3GUntextured = new JCheckBoxMenuItem(Internationalization.textFor("ui.menu.debug.vertex", "Draw Only Vertex Colors"), false);
+	final JCheckBoxMenuItem M3GWireframe = new JCheckBoxMenuItem(Internationalization.textFor("ui.menu.debug.wireframe", "Wireframe Mode"), false);
 
 	// MascotCapsuleV3 Debugging
-	final JCheckBoxMenuItem MCV3ShowHeapUsage = new JCheckBoxMenuItem("Show Heap Usage", false);
-	final JCheckBoxMenuItem MCV3ShowTimeMetrics = new JCheckBoxMenuItem("Show Time Metrics", false);
+	final JCheckBoxMenuItem MCV3ShowHeapUsage = new JCheckBoxMenuItem(Internationalization.textFor("ui.menu.debug.heap", "Show Heap Usage"), false);
+	final JCheckBoxMenuItem MCV3ShowTimeMetrics = new JCheckBoxMenuItem(Internationalization.textFor("ui.menu.debug.timemetrics", "Show Time Metrics"), false);
 
 	final JTextArea logArea = new JTextArea();
 	final JTextArea memArea = new JTextArea();
@@ -514,6 +521,19 @@ public final class FJGUI
 	public FJGUI(Config config)
 	{
 		this.config = config;
+
+		final String[] supportedLangs = Internationalization.getAvailableLanguages();
+		languageOptions = new JCheckBoxMenuItem[supportedLangs.length + 1];
+		languageValues = new String[supportedLangs.length + 1];
+
+		languageOptions[0] = new JCheckBoxMenuItem(Internationalization.textFor("ui.opt.language.auto", "Automatic (system)"), false);
+		languageValues[0] = "auto";
+
+		for (int i = 0; i < supportedLangs.length; i++)
+		{
+			languageOptions[i + 1] = new JCheckBoxMenuItem(Internationalization.getLanguageName(supportedLangs[i]), false);
+			languageValues[i + 1] = supportedLangs[i];
+		}
 
 		debugContent = new StringBuilder();
 		try { logReader = new BufferedReader(new FileReader(Mobile.logFile)); }
@@ -545,20 +565,30 @@ public final class FJGUI
 		gamepadName.setBackground(new Color(238, 238, 238));
 		gamepadName.setFont(new Font("Dialog", Font.BOLD, 10));
 
-		swingDialogs[1].setLayout( new FlowLayout(FlowLayout.CENTER, 200, 0));
+			JPanel aboutPanel = new JPanel();
+		aboutPanel.setLayout(new BoxLayout(aboutPanel, BoxLayout.Y_AXIS));
+
+		aboutPanel.add(aboutRow(new JLabel(Internationalization.textFor("ui.about.title", "FreeJ2ME-Plus - Java ME emulator"))));
+		aboutPanel.add(aboutRow(new JLabel(Internationalization.textFor("ui.about.version", "Version v") + VERSION)));
+		aboutPanel.add(aboutRow(new JLabel(Internationalization.textFor("ui.about.rule", "--------------------------------"))));
+		aboutPanel.add(aboutRow(new JLabel(Internationalization.textFor("ui.about.authors", "Original Project Authors:"))));
+		aboutPanel.add(aboutRow(new JLabel(Internationalization.textFor("ui.about.author1", "David Richardson (Recompile)"))));
+		aboutPanel.add(aboutRow(new JLabel(Internationalization.textFor("ui.about.author2", "Saket Dandawate (hex007)"))));
+		// Yes, this looks stupid, and IT IS. Should make this a separator or something later... maybe overhaul the
+		// whole "About" dialog at some point.
+		aboutPanel.add(aboutRow(new JLabel(Internationalization.textFor("ui.about.rule", "--------------------------------"))));
+		aboutPanel.add(aboutRow(new JLabel(Internationalization.textFor("ui.about.maintainer", "Plus Fork Maintainer:"))));
+		aboutPanel.add(aboutRow(new JLabel(Internationalization.textFor("ui.about.maintainer1", "Paulo Sousa (AShiningRay)"))));
+
+		JPanel aboutCloseRow = new JPanel(new FlowLayout(FlowLayout.CENTER, 0, 4));
+		aboutCloseRow.add(swingButtons[0]);
+		aboutPanel.add(aboutCloseRow);
+		
+		swingDialogs[1].setLayout(new BorderLayout());
+		swingDialogs[1].add(aboutPanel, BorderLayout.CENTER);
 		swingDialogs[1].setUndecorated(true); /* Whenever a JDialog is undecorated, it's because it's meant to look like an internal menu on FreeJ2ME's main JFrame */
-		swingDialogs[1].setSize(240, 185);
 		swingDialogs[1].setResizable(false);
-		swingDialogs[1].add(new JLabel("FreeJ2ME-Plus - Java ME emulator"));
-		swingDialogs[1].add(new JLabel("Version v" + VERSION));
-		swingDialogs[1].add(new JLabel("--------------------------------"));
-		swingDialogs[1].add(new JLabel("Original Project Authors:"));
-		swingDialogs[1].add(new JLabel("David Richardson (Recompile)"));
-		swingDialogs[1].add(new JLabel("Saket Dandawate (hex007)"));
-		swingDialogs[1].add(new JLabel("--------------------------------"));
-		swingDialogs[1].add(new JLabel("Plus Fork Maintainer:"));
-		swingDialogs[1].add(new JLabel("Paulo Sousa (AShiningRay)"));
-		swingDialogs[1].add(swingButtons[0]);
+		packDialog(swingDialogs[1], 240, 185);
 
 		// Resolution change menu, now also a grid with buttons in it, just like
 		// compat settings.
@@ -566,11 +596,11 @@ public final class FJGUI
 		resHeader.setLayout(new BoxLayout(resHeader, BoxLayout.Y_AXIS));
 		resHeader.setBorder(BorderFactory.createEmptyBorder(2, 2, 2, 2));
 
-		JLabel resTitle = new JLabel("Mobile Resolution Selector");
+		JLabel resTitle = new JLabel(Internationalization.textFor("ui.res.title", "Mobile Resolution Selector"));
 		resTitle.setFont(new Font("Dialog", Font.BOLD, 16));
 		resTitle.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-		JLabel resLabel = new JLabel("Click a button below to set the phone's resolution");
+		JLabel resLabel = new JLabel(wrapLabelCentered(Internationalization.textFor("ui.res.subtitle", "Click a button below to set the phone's resolution"), 370));
 		resLabel.setFont(new Font("Dialog", Font.PLAIN, 14));
 		resLabel.setForeground(Color.DARK_GRAY);
 		resLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
@@ -578,9 +608,9 @@ public final class FJGUI
 		resHeader.add(resTitle);
 		resHeader.add(resLabel);
 
-		JPanel squareCard = createResolutionCard("Square", filterResolutions(SQUARE));
-		JPanel portraitCard = createResolutionCard("Portrait", filterResolutions(PORTRAIT));
-		JPanel landscapeCard = createResolutionCard("Landscape", filterResolutions(LANDSCAPE));
+		JPanel squareCard = createResolutionCard(Internationalization.textFor("ui.res.square", "Square"), filterResolutions(SQUARE));
+		JPanel portraitCard = createResolutionCard(Internationalization.textFor("ui.res.portrait", "Portrait"), filterResolutions(PORTRAIT));
+		JPanel landscapeCard = createResolutionCard(Internationalization.textFor("ui.res.landscape", "Landscape"), filterResolutions(LANDSCAPE));
 
 		JPanel resGrid = new JPanel(new GridLayout(1, 3, 2, 2));
 		resGrid.setBorder(BorderFactory.createEmptyBorder(3, 3, 3, 3));
@@ -607,20 +637,25 @@ public final class FJGUI
 		// cleaner since it's quite a big menu and now there are two layouts
 		// (keyboard and gamepad)
 		setupKeyMappingDialog();
+		packDialog(swingDialogs[4], 280, 410);
 
 		// Restart Required Dialog
-		swingDialogs[3].setLayout(new FlowLayout(FlowLayout.CENTER, 5, 10));
+		swingDialogs[3].setLayout(new BorderLayout(0, 10));
 		swingDialogs[3].setUndecorated(true);
 		swingDialogs[3].setBackground(new Color(238, 238, 238));
-		swingDialogs[3].setSize(240, 80);
-		swingDialogs[3].add(new JLabel("This change requires a restart to apply!"));
+		JLabel restartLabel = new JLabel(Internationalization.textFor("ui.dialog.restart.text",
+			"This change requires a restart to apply!"), SwingConstants.CENTER);
+		swingDialogs[3].add(restartLabel, BorderLayout.NORTH);
 
 		swingButtons[1].setForeground(Color.BLUE);
 		swingButtons[2].setForeground(Color.RED);
 
-		swingDialogs[3].add(swingButtons[1]);
-		swingDialogs[3].add(swingButtons[2]);
+		JPanel restartButtons = new JPanel(new FlowLayout(FlowLayout.CENTER, 5, 0));
+		restartButtons.add(swingButtons[1]);
+		restartButtons.add(swingButtons[2]);
 
+		swingDialogs[3].add(restartButtons, BorderLayout.CENTER);
+		packDialog(swingDialogs[3], 240, 80);
 
 		// Mem stats window
 		memArea.setEditable(false); // Make the log area read-only
@@ -630,11 +665,11 @@ public final class FJGUI
 
 		swingDialogs[2].setLayout(new BorderLayout());
 		swingDialogs[2].setUndecorated(true);
-		swingDialogs[2].setSize(200, 80);
 		swingDialogs[2].setFont(dialogFont);
 		swingDialogs[2].setResizable(false);
 
 		swingDialogs[2].add(memScrollPane, BorderLayout.CENTER);
+		packDialog(swingDialogs[2], 200, 80);
 
 		// Console Log window
 		logArea.setEditable(false); // Make the log area read-only
@@ -660,11 +695,11 @@ public final class FJGUI
 		headerPanel.setLayout(new BoxLayout(headerPanel, BoxLayout.Y_AXIS));
 		headerPanel.setBorder(BorderFactory.createEmptyBorder(6, 6, 6, 6));
 
-		JLabel titleLabel = new JLabel("Compatibility Settings");
+		JLabel titleLabel = new JLabel(Internationalization.textFor("ui.compat.title", "Compatibility Settings"));
 		titleLabel.setFont(new Font("Dialog", Font.BOLD, 16));
 		titleLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-		JLabel descLabel = new JLabel("FreeJ2ME-Plus settings that help some apps work better at the expense of breaking others.");
+		JLabel descLabel = new JLabel(Internationalization.textFor("ui.compat.subtitle", "FreeJ2ME-Plus settings that help some apps work better at the expense of breaking others."));
 		descLabel.setFont(new Font("Dialog", Font.PLAIN, 14));
 		descLabel.setForeground(Color.DARK_GRAY);
 		descLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
@@ -679,31 +714,30 @@ public final class FJGUI
 		gridPanel.setBorder(BorderFactory.createEmptyBorder(4, 4, 4, 4));
 
 		// Add setting entries into the settings' grid
-		gridPanel.add(createSettingCard(fantasyZoneFix, "Fix for Fantasy Zone 176x208 mirroring",
-			"Fantasy Zone 176x208's MIDP version goes entirely out of spec with its mirroring operation, and is broken even on real devices. This setting fixes it at the expense of breaking other applications that use the same draw path for S40 and match the expected behavior."));
-		gridPanel.add(createSettingCard(transToOriginOnReset, "Translate to origin on Graphics reset",
-			"Some apps rely on the graphics object being translated to the origin before every draw as opposed to managing that state themselves. This compatibility setting helps with that, and any case where the drawn area keeps moving in any given direction for unknown reasons."));
-		gridPanel.add(createSettingCard(immediateRepaints, "Process Canvas repaints immediately",
-			"By default, J2ME expects canvas repaints to be queued up, and applications can either request serviceRepaints() or use serial calls to synchronize rendering. However, this setting may help cases where an app is freezing by deadlocking on event sync."));
-		gridPanel.add(createSettingCard(repaintOnSetCurrent, "Repaint on MIDP Display setCurrent",
-			"By default, J2ME never explicitly makes a Canvas repaint itself when it is brought to the screen (set as current), the apps should do so when appropriate. This setting forces repaints to happen in that case, fixing apps that would get stuck in a blank or black screen at boot."));
-		gridPanel.add(createSettingCard(makeFieldsVolatile, "Make all MIDlet fields volatile",
-			"Marking fields as volatile helps with thread visibility and fixes multiple instances of deadlocks and random freezing. So far, this flag fixes far more apps than it breaks, so it's enabled by default... try disabling if you find an app that freezes and other flags don't help it."));
-		gridPanel.add(createSettingCard(unsyncMethods, "Un-sync MIDlet methods",
-			"It is expected that an application using the Synchronized keyword in its methods knows what it's doing. Some apps like Phantom Spider 3D don't, and the result is a deadlock on the audio thread. Enabling this might help fix some instances of freezing."));
-		gridPanel.add(createSettingCard(doNotTranslateDrawRGB, "Don't translate drawRGB calls",
-			"By default, J2ME drawRGB calls are affected by the graphics translation. However, Peggle for Sony Ericsson expects those to NOT be translated while Nokia versions work normally, this is also replicated in real hardware. Use this setting whenever objects are missing in Sony Ericsson apps."));
-		gridPanel.add(createSettingCard(overridePlatChecks, "Override Mobile Platform checks",
-			"Some applications check against specific platform strings (such as 'Nokia', 'Siemens S60'). This setting overrides any platform strings by FreeJ2ME's own to allow apps that check against specific devices to boot. This option helps far more than breaks, so it's on by default."));
-		gridPanel.add(createSettingCard(siemensFriendlyDrawing, "Siemens-friendly drawing methods",
-			"MIDP-Compliant J2ME drawing operations do not need to check for negative translation values in order to draw images properly. However, some Siemens apps like STCC (Swedish Touring Car Championship) won't work properly with the default behavior. This option works around it, but will break other apps."));
-		gridPanel.add(createSettingCard(ignoreVolumeChanges, "Ignore volume change requests",
-			"Media playback is probably the J2ME subsystem whose implementation and utilization varies the most by vendor. Some applications go as far as setting volume changes to streams they already stopped beforehand, which can cause playback issues. Enabling this option helps work around this."));
-		gridPanel.add(createSettingCard(MCV3HorFovFix, "MascotCapsuleV3 Horizontal FOV Fix",
-			"Might help games meant for portrait resolutions work better in landscape resolutions. Usually not needed unless you're running a game that uses this 3D engine, and is forcing a different resolution than the app's expected one."));
-		gridPanel.add(createSettingCard(nightbikefix, "Allow VCENTER anchor flag on strings",
-			"Allows the VCENTER anchoring flag to be used for string rendering, which is not allowed in MIDP spec but some vendors like J-Phone/SoftBank do seem to allow it. Fixes NightBike, SD Gundam Battle and maybe a few others."));
-
+		gridPanel.add(createSettingCard(fantasyZoneFix, Internationalization.textFor("ui.compat.fantasyzone.title", "Fix for Fantasy Zone 176x208 mirroring"),
+			Internationalization.textFor("ui.compat.fantasyzone.desc", "Fantasy Zone 176x208's MIDP version goes entirely out of spec with its mirroring operation, and is broken even on real devices. This setting fixes it at the expense of breaking other applications that use the same draw path for S40 and match the expected behavior.")));
+		gridPanel.add(createSettingCard(transToOriginOnReset, Internationalization.textFor("ui.compat.gfxreset.title", "Translate to origin on Graphics reset"),
+			Internationalization.textFor("ui.compat.gfxreset.desc", "Some apps rely on the graphics object being translated to the origin before every draw as opposed to managing that state themselves. This compatibility setting helps with that, and any case where the drawn area keeps moving in any given direction for unknown reasons.")));
+		gridPanel.add(createSettingCard(immediateRepaints, Internationalization.textFor("ui.compat.repaints.title", "Process Canvas repaints immediately"),
+			Internationalization.textFor("ui.compat.repaints.desc", "By default, J2ME expects canvas repaints to be queued up, and applications can either request serviceRepaints() or use serial calls to synchronize rendering. However, this setting may help cases where an app is freezing by deadlocking on event sync.")));
+		gridPanel.add(createSettingCard(repaintOnSetCurrent, Internationalization.textFor("ui.compat.setcurrent.title", "Repaint on MIDP Display setCurrent"),
+			Internationalization.textFor("ui.compat.setcurrent.desc", "By default, J2ME never explicitly makes a Canvas repaint itself when it is brought to the screen (set as current), the apps should do so when appropriate. This setting forces repaints to happen in that case, fixing apps that would get stuck in a blank or black screen at boot.")));
+		gridPanel.add(createSettingCard(makeFieldsVolatile, Internationalization.textFor("ui.compat.volatile.title", "Make all MIDlet fields volatile"),
+			Internationalization.textFor("ui.compat.volatile.desc", "Marking fields as volatile helps with thread visibility and fixes multiple instances of deadlocks and random freezing. So far, this flag fixes far more apps than it breaks, so it's enabled by default... try disabling if you find an app that freezes and other flags don't help it.")));
+		gridPanel.add(createSettingCard(unsyncMethods, Internationalization.textFor("ui.compat.unsync.title", "Un-sync MIDlet methods"),
+			Internationalization.textFor("ui.compat.unsync.desc", "It is expected that an application using the Synchronized keyword in its methods knows what it's doing. Some apps like Phantom Spider 3D don't, and the result is a deadlock on the audio thread. Enabling this might help fix some instances of freezing.")));
+		gridPanel.add(createSettingCard(doNotTranslateDrawRGB, Internationalization.textFor("ui.compat.drawrgb.title", "Don't translate drawRGB calls"),
+			Internationalization.textFor("ui.compat.drawrgb.desc", "By default, J2ME drawRGB calls are affected by the graphics translation. However, Peggle for Sony Ericsson expects those to NOT be translated while Nokia versions work normally, this is also replicated in real hardware. Use this setting whenever objects are missing in Sony Ericsson apps.")));
+		gridPanel.add(createSettingCard(overridePlatChecks, Internationalization.textFor("ui.compat.platform.title", "Override Mobile Platform checks"),
+			Internationalization.textFor("ui.compat.platform.desc", "Some applications check against specific platform strings (such as 'Nokia', 'Siemens S60'). This setting overrides any platform strings by FreeJ2ME's own to allow apps that check against specific devices to boot. This option helps far more than breaks, so it's on by default.")));
+		gridPanel.add(createSettingCard(siemensFriendlyDrawing, Internationalization.textFor("ui.compat.siemens.title", "Siemens-friendly drawing methods"),
+			Internationalization.textFor("ui.compat.siemens.desc", "MIDP-Compliant J2ME drawing operations do not need to check for negative translation values in order to draw images properly. However, some Siemens apps like STCC (Swedish Touring Car Championship) won't work properly with the default behavior. This option works around it, but will break other apps.")));
+		gridPanel.add(createSettingCard(ignoreVolumeChanges, Internationalization.textFor("ui.compat.volume.title", "Ignore volume change requests"),
+			Internationalization.textFor("ui.compat.volume.desc", "Media playback is probably the J2ME subsystem whose implementation and utilization varies the most by vendor. Some applications go as far as setting volume changes to streams they already stopped beforehand, which can cause playback issues. Enabling this option helps work around this.")));
+		gridPanel.add(createSettingCard(MCV3HorFovFix, Internationalization.textFor("ui.compat.mcv3fov.title", "MascotCapsuleV3 Horizontal FOV Fix"),
+			Internationalization.textFor("ui.compat.mcv3fov.desc", "Might help games meant for portrait resolutions work better in landscape resolutions. Usually not needed unless you're running a game that uses this 3D engine, and is forcing a different resolution than the app's expected one.")));
+		gridPanel.add(createSettingCard(nightbikefix, Internationalization.textFor("ui.compat.vcenter.title", "Allow VCENTER anchor flag on strings"),
+			Internationalization.textFor("ui.compat.vcenter.desc", "Allows the VCENTER anchoring flag to be used for string rendering, which is not allowed in MIDP spec but some vendors like J-Phone/SoftBank do seem to allow it. Fixes NightBike, SD Gundam Battle and maybe a few others.")));
 
 		// Wrap grid in container so it doesn't stretch items infinitely
 		JPanel containerPanel = new JPanel(new BorderLayout());
@@ -790,11 +824,10 @@ public final class FJGUI
 		JDialog dialog = swingDialogs[4];
 		dialog.getContentPane().removeAll();
 		dialog.setLayout(new BoxLayout(dialog.getContentPane(), BoxLayout.Y_AXIS));
-		dialog.setSize(280, 410);
 		dialog.setResizable(false);
 
 		// Header Label
-		JLabel headerLabel = new JLabel("Click any button below to map keys", SwingConstants.CENTER);
+		JLabel headerLabel = new JLabel(Internationalization.textFor("ui.keymap.hint", "Click any button below to map keys"), SwingConstants.CENTER);
 		headerLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
 		headerLabel.setBorder(BorderFactory.createEmptyBorder(3, 0, 3, 0));
 
@@ -844,7 +877,7 @@ public final class FJGUI
 
 			// Align the extra row's width with the main panel, otherwise it'll
 			// clip into the window's edges.
-			devicePanel.setMaximumSize(new Dimension(260, 24));
+			devicePanel.setMaximumSize(new Dimension(Integer.MAX_VALUE, 24));
 
 			// Gamepad device refresh action.
 			swingButtons[7].setActionCommand("RefreshGamepads");
@@ -863,7 +896,7 @@ public final class FJGUI
 
 		// Phone Grid
 		JPanel phonePanel = new JPanel(new GridLayout(0, 3, 3, 3));
-		phonePanel.setMaximumSize(new Dimension(260, 240));
+		phonePanel.setMaximumSize(new Dimension(Integer.MAX_VALUE, 240));
 
 		phonePanel.add(buttons[0]); // Soft Left (Q)
 		phonePanel.add(new JLabel(""));
@@ -881,7 +914,7 @@ public final class FJGUI
 		phonePanel.add(buttons[6]); // Down
 		phonePanel.add(new JLabel(""));
 
-		phonePanel.add(new JLabel("CLR KEY:", SwingConstants.RIGHT));
+		phonePanel.add(new JLabel(Internationalization.textFor("ui.keymap.clr", "CLR KEY:"), SwingConstants.RIGHT));
 		phonePanel.add(buttons[19]); // Clear (A)
 		phonePanel.add(new JLabel(""));
 
@@ -900,22 +933,22 @@ public final class FJGUI
 
 		// Hotkey section
 		JPanel hotkeyHeader = new JPanel(new FlowLayout(FlowLayout.CENTER));
-		hotkeyHeader.add(new JLabel("Hotkeys"));
-		hotkeyHeader.add(new JLabel("(Ctrl+Alt+*)"));
+		hotkeyHeader.add(new JLabel(Internationalization.textFor("ui.keymap.hotkeys", "Hotkeys")));
+		hotkeyHeader.add(new JLabel(Internationalization.textFor("ui.keymap.ctrlalt", "(Ctrl+Alt+*)")));
 
 		JPanel hotkeyGrid = new JPanel(new GridLayout(4, 3, 2, 2));
-		hotkeyGrid.setMaximumSize(new Dimension(260, 50));
+		hotkeyGrid.setMaximumSize(new Dimension(Integer.MAX_VALUE, 50));
 
-		hotkeyGrid.add(new JLabel("Fast-Fwd", SwingConstants.CENTER));
-		hotkeyGrid.add(new JLabel("Screenshot", SwingConstants.CENTER));
-		hotkeyGrid.add(new JLabel("(Un)Pause", SwingConstants.CENTER));
+		hotkeyGrid.add(new JLabel(Internationalization.textFor("ui.keymap.fastfwd", "Fast-Fwd"), SwingConstants.CENTER));
+		hotkeyGrid.add(new JLabel(Internationalization.textFor("ui.keymap.screenshot", "Screenshot"), SwingConstants.CENTER));
+		hotkeyGrid.add(new JLabel(Internationalization.textFor("ui.keymap.pause", "(Un)Pause"), SwingConstants.CENTER));
 
 		hotkeyGrid.add(buttons[20]);
 		hotkeyGrid.add(buttons[21]);
 		hotkeyGrid.add(buttons[22]);
 
-		hotkeyGrid.add(new JLabel("MIDP FG/BG", SwingConstants.CENTER));
-		hotkeyGrid.add(new JLabel("Next Frame", SwingConstants.CENTER));
+		hotkeyGrid.add(new JLabel(Internationalization.textFor("ui.keymap.bgfg", "MIDP FG/BG"), SwingConstants.CENTER));
+		hotkeyGrid.add(new JLabel(Internationalization.textFor("ui.keymap.nextframe", "Next Frame"), SwingConstants.CENTER));
 		hotkeyGrid.add(new JLabel(" ", SwingConstants.CENTER));
 
 		hotkeyGrid.add(buttons[23]);
@@ -951,7 +984,7 @@ public final class FJGUI
 			{
 				public void run()
 				{
-					inputButton.setText("Waiting...");
+					inputButton.setText(Internationalization.textFor("ui.keymap.waiting", "Waiting..."));
 
 					if(isGamepad)
 					{
@@ -1027,7 +1060,7 @@ public final class FJGUI
 					}
 
 					// If we lost focus while waiting fpr input, revert label
-					if ("Waiting...".equals(inputButton.getText()))
+					if (Internationalization.textFor("ui.keymap.waiting", "Waiting...").equals(inputButton.getText()))
 					{
 						String savedName = isGamepad ? gamepadKeyNames[buttonIndex] : KeyEvent.getKeyText(inputKeycodes[buttonIndex]);
 						inputButton.setText((savedName != null && savedName.length() != 0) ? savedName : "");
@@ -1131,6 +1164,12 @@ public final class FJGUI
 		{
 			public void run() { showRestartDialog(false); }
 		});
+		bindRadioGroup(languageOptions, languageValues, "lang", true, new Runnable()
+		{
+			// Language can be set before a jar loads, so force a restart dialog to show up
+			// after the GUI is ready
+			public void run() { showRestartDialog(guiReady); }
+		});
 		setSysToggle(enableAudio, "sound");
 		setSysToggle(deleteTemporaryKJXFiles, "deleteTempKJXFiles");
 		setSysToggle(dumpAudioData, "dumpAudioStreams");
@@ -1229,8 +1268,12 @@ public final class FJGUI
 					// Process ONLY when an option becomes SELECTED.
 					if (e.getStateChange() == ItemEvent.SELECTED)
 					{
-						if (isSysSetting) { config.updateSysSetting(settingKey, values[index]); }
-						else { config.updateSetting(settingKey, values[index]); }
+						try
+						{
+							if (isSysSetting) { config.updateSysSetting(settingKey, values[index]); }
+							else { config.updateSetting(settingKey, values[index]); }
+						}
+						catch (Exception ex) { } // Exceptions only happen if a jar hasn't loaded, and don't matter.
 
 						hasPendingChange = true;
 						if (onChange != null) { onChange.run(); }
@@ -1266,6 +1309,9 @@ public final class FJGUI
 		fileMenu.add(bgFgMenuItem);
 		fileMenu.addSeparator();
 		fileMenu.add(showPlayer);
+		fileMenu.addSeparator();
+		fileMenu.add(languageMenu);
+		for (int i = 0; i < languageOptions.length; i++) { languageMenu.add(languageOptions[i]); }
 		fileMenu.addSeparator();
 		fileMenu.add(aboutMenuItem);
 		fileMenu.add(exitMenuItem);
@@ -1358,6 +1404,8 @@ public final class FJGUI
 		menuBar.add(fileMenu);
 		menuBar.add(optionMenu);
 		menuBar.add(debugMenu);
+		this.updateSysOptions();
+		guiReady = true;
 	}
 
 	// Each compatibility setting is a card containing name and description
@@ -1429,10 +1477,10 @@ public final class FJGUI
 		textPanel.setLayout(new BoxLayout(textPanel, BoxLayout.Y_AXIS));
 		textPanel.setOpaque(false);
 
-		JLabel titleLabel = new JLabel(title);
+		JLabel titleLabel = new JLabel(wrapLabel(title, 260));
 		titleLabel.setFont(new Font("Dialog", Font.BOLD, 12));
 
-		JLabel descLabel = new JLabel("<html><body style='width: 210px;'>" + description + "</body></html>");
+		JLabel descLabel = new JLabel(wrapLabel(description, 260));
 		descLabel.setFont(new Font("Dialog", Font.BOLD, 10));
 		descLabel.setForeground(Color.GRAY);
 
@@ -1565,10 +1613,18 @@ public final class FJGUI
 		updateToggle(makeFieldsVolatile, "compatMakeFieldsVolatile");
 		updateToggle(unsyncMethods, "compatUnsyncMethods");
 
+		updateSysOptions();
+
+		firstLoad = false;
+	}
+
+	private void updateSysOptions()
+	{
 		// Sys Settings
 		updateRadioGroup(logLevels, logLevelValues, "logLevel", true);
 		updateRadioGroup(exclusiveSynths, excSynthValues, "numsynths", true);
 		updateRadioGroup(fpsCounterPos, showFPSValues, "fpsCounterPosition", true);
+		updateRadioGroup(languageOptions, languageValues, "lang", true);
 		updateSysToggle(enableAudio, "sound");
 		updateSysToggle(dumpGraphicsData, "dumpGraphicsObjects");
 		updateSysToggle(dumpAudioData, "dumpAudioStreams");
@@ -1587,8 +1643,6 @@ public final class FJGUI
 			inputButtons[i].setText(KeyEvent.getKeyText(inputKeycodes[i]));
 			gamepadButtons[i].setText(gamepadKeyNames[i]);
 		}
-
-		firstLoad = false;
 	}
 
 	private void updateRadioGroup(JCheckBoxMenuItem[] options, String[] values, String settingKey, boolean isSysSetting)
@@ -1621,7 +1675,7 @@ public final class FJGUI
 			String command = a.getActionCommand();
 			if (command.equals("Open"))
 			{
-				File file = selectFile("Open JAR / JAD / KJX / MSD File", new String[]{".jar", ".jad", ".kjx", ".msd"}, "Main File Loading was cancelled");
+				File file = selectFile(Internationalization.textFor("ui.menu.file.open", "Open JAR / JAD / KJX / MSD File"), new String[]{".jar", ".jad", ".kjx", ".msd"}, "Main File Loading was cancelled");
 				if (file != null)
 				{
 					jarfile = file.toURI().toString();
@@ -1635,7 +1689,7 @@ public final class FJGUI
 			}
 			else if (command.equals("OpenSp"))
 			{
-				File file = selectFile("Open DoJa SP / SP0 File", new String[]{".sp", ".sp0"}, "SP/SP0 Loading was cancelled");
+				File file = selectFile(Internationalization.textFor("ui.menu.file.opendoja", "Open DoJa SP / SP0 File"), new String[]{".sp", ".sp0"}, "SP/SP0 Loading was cancelled");
 				if (file != null)
 				{
 					spfile = file.toURI().toString();
@@ -1712,15 +1766,15 @@ public final class FJGUI
 			else if(command.equals("CancelInputs")) { swingDialogs[4].dispose(); }
 			else if(command.equals("ToggleInputLayout"))
 			{
-				if ("Keyboard".equals(swingButtons[6].getText()))
+				if (Internationalization.textFor("ui.btn.keyboard", "Keyboard").equals(swingButtons[6].getText()))
 				{
 					inputLayout.show(inputPanel, "GAMEPAD");
-					swingButtons[6].setText("Gamepad");
+					swingButtons[6].setText(Internationalization.textFor("ui.keymap.gamepad", "Gamepad"));
 				}
 				else
 				{
 					inputLayout.show(inputPanel, "KEYBOARD");
-					swingButtons[6].setText("Keyboard");
+					swingButtons[6].setText(Internationalization.textFor("ui.btn.keyboard", "Keyboard"));
 				}
 			}
 			else if(command.equals("RefreshGamepads"))
@@ -1756,7 +1810,7 @@ public final class FJGUI
 					else if (os.contains("win")) { FJGUI.gamepadReader = new WindowsGamepadReader(firstDevice, gui); }
 					else if (os.contains("mac")) { FJGUI.gamepadReader = new MacGamepadReader(firstDevice, gui); }
 
-					gamepadName.setText("Pad: " + FJGUI.gamepadReader.getDeviceName());
+					gamepadName.setText(Internationalization.textFor("ui.keymap.pad", "Pad:") + " " + FJGUI.gamepadReader.getDeviceName());
 
 					// Process gamepad inputs on a separate thread.
 					FJGUI.gamepadThread = new Thread(FJGUI.gamepadReader, "GamepadThread");
@@ -1781,7 +1835,7 @@ public final class FJGUI
 						catch (InterruptedException e)  { Thread.currentThread().interrupt(); }
 						FJGUI.gamepadThread = null;
 					}
-					gamepadName.setText("Pad: None");
+					gamepadName.setText(Internationalization.textFor("ui.keymap.padnone", "Pad: None"));
 				}
 			}
 			else if(command.equals("ShowPlayer"))
@@ -1945,13 +1999,14 @@ public final class FJGUI
 		}
 		catch (Exception e) { logArea.append("Error reading log file: " + e.getMessage() + "\n"); }
 
-		memArea.setText
-		(
-			"Total Mem: " + (Runtime.getRuntime().totalMemory() / 1024) + " KB\n" +
-			"Free Mem : " + (Runtime.getRuntime().freeMemory() / 1024) + " KB\n" +
-			"Used Mem : " + ((Runtime.getRuntime().totalMemory() / 1024) - (Runtime.getRuntime().freeMemory() / 1024)) + " KB\n" +
-			"Max Mem  : " + (Runtime.getRuntime().maxMemory() / 1024) + " KB"
-		);
+		memArea.setText(String.format(Internationalization.textFor("ui.memstat.text", "Total Mem: %d KB\nFree Mem : %d KB\nUsed Mem : %d KB\nMax Mem  : %d KB"),
+			new Object[]
+			{
+				Long.valueOf(Runtime.getRuntime().totalMemory() / 1024),
+				Long.valueOf(Runtime.getRuntime().freeMemory() / 1024),
+				Long.valueOf((Runtime.getRuntime().totalMemory() / 1024) - (Runtime.getRuntime().freeMemory() / 1024)),
+				Long.valueOf(Runtime.getRuntime().maxMemory() / 1024)
+			}));
 	}
 
 	public void bringDialogsToFront()
@@ -1969,5 +2024,50 @@ public final class FJGUI
 		memViewDialog.setFocusableWindowState(false);
 		memViewDialog.toFront();
 		memViewDialog.setFocusableWindowState(prevFocusable);
+	}
+
+
+	// Some minimal "scalable UI" methods. Bit of a mess since i didn't built
+	// this thinking about internationalization (or thinking AWT would become
+	// so feature-packed for that matter...)
+	public int getMenuBarWidth() { return menuBar.getPreferredSize().width + 10; }
+
+	private static JPanel aboutRow(final JLabel label)
+	{
+		label.setAlignmentX(Component.CENTER_ALIGNMENT);
+		final JPanel row = new JPanel(new FlowLayout(FlowLayout.CENTER, 0, 1));
+		row.add(label);
+		return row;
+	}
+
+	private static String wrapLabel(final String text, final int widthPx)
+	{
+		return wrapLabel(text, widthPx, false);
+	}
+
+	// Same, but with the text centered inside the reserved width. An html JLabel left-aligns
+	// its text by default, so a centered caption has to say so in the style, not on the label.
+	private static String wrapLabelCentered(final String text, final int widthPx)
+	{
+		return wrapLabel(text, widthPx, true);
+	}
+
+	private static String wrapLabel(final String text, final int widthPx, final boolean centered)
+	{
+		if (text.indexOf('<') >= 0 || text.indexOf('&') >= 0) { return text; }
+
+		final int cssWidth = Math.max(30, Math.round(widthPx / 1.3f));
+
+		return "<html><body style='width: " + cssWidth + "px;"
+			+ (centered ? " text-align: center;" : "") + "'>" + text + "</body></html>";
+	}
+	
+	public static void packDialog(final Window window, final int minWidth, final int minHeight)
+	{
+		window.pack();
+
+		final Dimension size = window.getSize();
+		window.setSize(Math.max(minWidth, size.width), Math.max(minHeight, size.height));
+		window.validate();
 	}
 }

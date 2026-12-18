@@ -66,12 +66,14 @@ import org.recompile.mobile.PlatformPlayer;
 
 public final class FreeJ2MEPlayer extends JDialog
 {
-	private JLabel dropMessageLabel = new JLabel(">> DROP HERE <<", SwingConstants.CENTER);
+	private JLabel dropMessageLabel = new JLabel(Internationalization.textFor("ui.netplay.drophere", ">> DROP HERE <<"), SwingConstants.CENTER);
 	private Timer playbackTimer;
-	private JLabel descLabel = new JLabel("<html><center>Click below, or drag a file onto this window to load J2ME media.</center></html>", SwingConstants.CENTER);
-	private JLabel fileNameLabel = new JLabel("Loaded Media File:");
-	private JLabel fileTypeLabel = new JLabel("File Type: None");
-	private JLabel playbackTicker = new JLabel("00:00 / 00:00", SwingConstants.CENTER);
+	private JLabel descLabel = new JLabel("<html><center>" + Internationalization.textFor(
+		"ui.player.hint",
+		"Click below, or drag a file onto this window to load J2ME media.") + "</center></html>", SwingConstants.CENTER);
+	private JLabel fileNameLabel = new JLabel(Internationalization.textFor("ui.player.loadedfile", "Loaded Media File:"));
+	private JLabel fileTypeLabel = new JLabel(Internationalization.textFor("ui.player.nonetype", "File Type: None"));
+	private JLabel playbackTicker = new JLabel(Internationalization.textFor("ui.player.time", "00:00 / 00:00"), SwingConstants.CENTER);
 
 	private JProgressBar progressBar = new JProgressBar(0, 100);
 	private JButton[] UIButtons = new JButton[6];
@@ -82,7 +84,7 @@ public final class FreeJ2MEPlayer extends JDialog
 
 	public FreeJ2MEPlayer(JFrame parent)
 	{
-		super(parent, "FreeJ2ME Media Player", true);
+		super(parent, Internationalization.textFor("ui.menu.file.player", "J2ME Media Player"), true);
 		if(Manager.toneSynth == null) { Manager.prepareMediaEngine(); }
 		setupPlayerDialog();
 	}
@@ -97,9 +99,7 @@ public final class FreeJ2MEPlayer extends JDialog
 		dropMessageLabel.setVisible(false);
 
 		getContentPane().setLayout(new BoxLayout(getContentPane(), BoxLayout.Y_AXIS));
-		setSize(240, 250);
 		setResizable(false);
-		setLocationRelativeTo(getOwner());
 
 		// Configure text field
 		fileNameField.setEditable(false);
@@ -108,12 +108,12 @@ public final class FreeJ2MEPlayer extends JDialog
 		fileNameField.setMaximumSize(new Dimension(280, 24));
 
 		// Configure buttons
-		UIButtons[0] = new JButton("Play");
-		UIButtons[1] = new JButton("Pause");
-		UIButtons[2] = new JButton("Stop");
-		UIButtons[3] = new JButton("-5s");
-		UIButtons[4] = new JButton("+5s");
-		UIButtons[5] = new JButton("Load File...");
+		UIButtons[0] = new JButton(Internationalization.textFor("ui.btn.play", "Play"));
+		UIButtons[1] = new JButton(Internationalization.textFor("ui.btn.pause", "Pause"));
+		UIButtons[2] = new JButton(Internationalization.textFor("ui.btn.stop", "Stop"));
+		UIButtons[3] = new JButton(Internationalization.textFor("ui.player.seekback", "-5s"));
+		UIButtons[4] = new JButton(Internationalization.textFor("ui.player.seekforward", "+5s"));
+		UIButtons[5] = new JButton(Internationalization.textFor("ui.btn.loadfile", "Load File..."));
 
 		UIButtons[0].setForeground(Color.BLUE);
 		UIButtons[1].setForeground(Color.MAGENTA);
@@ -238,6 +238,9 @@ public final class FreeJ2MEPlayer extends JDialog
 				}
 			}
 		}));
+
+		FJGUI.packDialog(this, 240, 250);
+		setLocationRelativeTo(getOwner());
 	}
 
 	private void toggleComponentsVisibility(boolean visible)
@@ -322,7 +325,7 @@ public final class FreeJ2MEPlayer extends JDialog
 				fileData.close();
 
 				mediaPlayer = Manager.createPlayer(new ByteArrayInputStream(NokiaOTTDecoder.convertToMidi(toneData)), "");
-				fileTypeLabel.setText("File Type: audio/ott");
+				fileTypeLabel.setText(Internationalization.textFor("ui.player.audiott", "File Type: audio/ott"));
 			}
 			else
 			{
@@ -334,7 +337,7 @@ public final class FreeJ2MEPlayer extends JDialog
 
 			if (mediaPlayer instanceof PlatformPlayer)
 			{
-				fileTypeLabel.setText("File Type: " + ((PlatformPlayer) mediaPlayer).contentType);
+				fileTypeLabel.setText(Internationalization.textFor("ui.player.filetype", "File Type:") + " " + ((PlatformPlayer) mediaPlayer).contentType);
 			}
 
 			updatePlaybackTicker(0, mediaPlayer.getDuration());
@@ -375,7 +378,8 @@ public final class FreeJ2MEPlayer extends JDialog
 			mediaPlayer.close();
 			mediaPlayer = null;
 		}
-		fileTypeLabel.setText("File Type: None");
+		
+		fileTypeLabel.setText(Internationalization.textFor("ui.player.nonetype", "File Type: None"));
 		fileNameField.setText("");
 		updatePlaybackTicker(0, 0);
 	}

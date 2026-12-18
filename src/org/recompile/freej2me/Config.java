@@ -177,29 +177,6 @@ public class Config
 				settings.put("dojaversion", "200");
 				saveConfig();
 			}
-
-			// Same for system settings
-			sFile = new File(systemFile);
-			if(!sFile.exists())
-			{
-				sysSettings.put("fpsCounterPosition", "Off");
-				sysSettings.put("logLevel", "2");
-				sysSettings.put("numsynths", "4");
-				sysSettings.put("M3GWireframe", "off");
-				sysSettings.put("M3GUntextured", "off");
-				sysSettings.put("MCV3ShowTimeMetrics", "off");
-				sysSettings.put("MCV3ShowHeapUsage", "off");
-				sysSettings.put("deleteTempKJXFiles", "on");
-				sysSettings.put("dumpAudioStreams", "off");
-				sysSettings.put("dumpGraphicsObjects", "off");
-				sysSettings.put("sound", "on");
-				sysSettings.put("soundfont", "Default");
-				sysSettings.put("textfont", "Default");
-				sysSettings.put("netplayDeviceName", "FreeJ2ME-Plus");
-				// AWT Inputs
-				updateAWTInputs();
-				saveSystemConfig();
-			}
 		}
 		catch (Exception e)
 		{
@@ -208,9 +185,6 @@ public class Config
 
 		readConfig(cFile, settings);
 		cleanAppSettings();
-
-		readConfig(sFile, sysSettings);
-		cleanSystemSettings();
 	}
 
 	private void cleanAppSettings()
@@ -282,6 +256,7 @@ public class Config
 		if (!sysSettings.containsKey("soundfont")) { sysSettings.put("soundfont", "Default"); }
 		if (!sysSettings.containsKey("textfont")) { sysSettings.put("textfont", Mobile.useCustomTextFont ? "Custom" : "Default"); }
 		if (!sysSettings.containsKey("netplayDeviceName")) { sysSettings.put("netplayDeviceName", "FreeJ2ME-Plus"); }
+		if (!sysSettings.containsKey("lang")) { sysSettings.put("lang", "auto"); }
 
 		for (int i = 0; i < KEY_NAMES.length; i++)
 		{
@@ -340,6 +315,36 @@ public class Config
 				catch (Exception e) { }
 			}
 		}
+	}
+
+	// We need this in order to read freej2me.conf before a jar is loaded,
+	// otherwise there's no way to properly apply Netplay name and UI language.
+	public void loadSystemSettings()
+	{
+		sFile = new File(systemFile);
+		if(!sFile.exists())
+		{
+			sysSettings.put("fpsCounterPosition", "Off");
+			sysSettings.put("logLevel", "2");
+			sysSettings.put("numsynths", "4");
+			sysSettings.put("M3GWireframe", "off");
+			sysSettings.put("M3GUntextured", "off");
+			sysSettings.put("MCV3ShowTimeMetrics", "off");
+			sysSettings.put("MCV3ShowHeapUsage", "off");
+			sysSettings.put("deleteTempKJXFiles", "on");
+			sysSettings.put("dumpAudioStreams", "off");
+			sysSettings.put("dumpGraphicsObjects", "off");
+			sysSettings.put("sound", "on");
+			sysSettings.put("soundfont", "Default");
+			sysSettings.put("textfont", "Default");
+			sysSettings.put("netplayDeviceName", "FreeJ2ME-Plus");
+			sysSettings.put("lang", "auto");
+			// AWT Inputs
+			updateAWTInputs();
+			saveSystemConfig();
+		}
+		readConfig(sFile, sysSettings);
+		cleanSystemSettings();
 	}
 
 	public void saveConfig() { saveFile(cFile, settings); }

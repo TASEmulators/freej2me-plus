@@ -85,11 +85,11 @@ public class NetplayDialog extends JDialog
 		localBroadcastLabel = new JLabel(" ");
 		statusLabel = new JLabel(" ");
 
-		refreshButton = new JButton("Refresh");
-		connectButton = new JButton("Connect");
-		setDevNameButton = new JButton("Set Name");
+		refreshButton = new JButton(Internationalization.textFor("ui.btn.refresh", "Refresh"));
+		connectButton = new JButton(Internationalization.textFor("ui.btn.connect", "Connect"));
+		setDevNameButton = new JButton(Internationalization.textFor("ui.btn.setname", "Set Name"));
 		connectButton.setEnabled(false);
-		closeButton = new JButton("Close");
+		closeButton = new JButton(Internationalization.textFor("ui.btn.close", "Close"));
 
 		FJGUI.flattenButton(refreshButton);
 		FJGUI.flattenButton(connectButton);
@@ -135,7 +135,7 @@ public class NetplayDialog extends JDialog
 		mainPanel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
 		JPanel devNamePanel = new JPanel(new BorderLayout(6, 6));
-		devNamePanel.add(new JLabel("This device: "), BorderLayout.WEST);
+		devNamePanel.add(new JLabel(Internationalization.textFor("ui.netplay.thisdevice", "This device:")), BorderLayout.WEST);
 		devNamePanel.add(deviceName, BorderLayout.CENTER);
 		devNamePanel.add(setDevNameButton, BorderLayout.EAST);
 
@@ -159,8 +159,7 @@ public class NetplayDialog extends JDialog
 		mainPanel.add(buttonPanel, BorderLayout.SOUTH);
 
 		setContentPane(mainPanel);
-		setSize(480, 340);
-		setLocationRelativeTo(owner);
+		setResizable(false);
 
 		// Keep the list fresh while the dialog is open: announcements from
 		// peers arrive every few seconds and land in the list.
@@ -188,7 +187,7 @@ public class NetplayDialog extends JDialog
 		repopulatePeerList();
 		refreshPeers();
 		autoRefreshTimer.start();
-		this.pack();
+		FJGUI.packDialog(this, 480, 340);
 	}
 
 	private void setNewDeviceName()
@@ -213,23 +212,23 @@ public class NetplayDialog extends JDialog
 		NetworkTransport transport = NetworkTransport.getInstance();
 		if (transport == null)
 		{
-			localInfoLabel.setText("Bluetooth LAN transport is not available.");
-			localBroadcastLabel.setText("Broadcasting disabled");
+			localInfoLabel.setText(Internationalization.textFor("ui.netplay.nolan", "Bluetooth LAN transport is not available."));
+			localBroadcastLabel.setText(Internationalization.textFor("ui.netplay.nobroadcast", "Broadcasting disabled"));
 			return;
 		}
 
 		String jar = transport.getLocalJarFilename();
 		String broadcasting = (jar != null && jar.length() > 0) ? jar : "no game loaded yet";
-		localInfoLabel.setText("This device: " + transport.getLocalBtAddr() + " @ "
+		localInfoLabel.setText(Internationalization.textFor("ui.netplay.thisdevice", "This device:") + " " + transport.getLocalBtAddr() + " @ "
 			+ transport.getLocalIp() + ":" + transport.getAnnouncePort());
-		localBroadcastLabel.setText("Broadcasting: " + broadcasting);
+		localBroadcastLabel.setText(Internationalization.textFor("ui.netplay.broadcast", "Broadcasting:") + " " + broadcasting);
 	}
 
 	private void refreshPeers()
 	{
 		if (NetworkTransport.getInstance() == null)
 		{
-			statusLabel.setText("Bluetooth unavailable - transport failed to start.");
+			statusLabel.setText(Internationalization.textFor("ui.netplay.nostart", "Bluetooth unavailable - transport failed to start."));
 			return;
 		}
 
@@ -261,8 +260,8 @@ public class NetplayDialog extends JDialog
 			connectButton.setEnabled(false);
 		}
 
-		if (peers.length == 0) { statusLabel.setText("No players found yet..."); }
-		else { statusLabel.setText("Players found: " + peers.length); }
+		if (peers.length == 0) { statusLabel.setText(Internationalization.textFor("ui.netplay.noplayers", "No players found yet...")); }
+		else { statusLabel.setText(Internationalization.textFor("ui.netplay.players", "Players found:") + " " + peers.length); }
 
 		updatelocalInfoLabel();
 	}
