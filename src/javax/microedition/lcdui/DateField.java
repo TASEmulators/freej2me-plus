@@ -119,7 +119,7 @@ public class DateField extends Item
 
 
 	// LCDUI rendering and navigation
-	protected int getContentHeight(int width) { return Font.getDefaultFont().getHeight() + padding*2 + 2*margin; /* padding */ }
+	protected int getContentHeight(int width) { return (Font.getDefaultFont().getHeight() + Font.getDefaultFont().getDescent()) + padding*2 + 2*margin; /* padding */ }
 
 	protected boolean keyPressed(int key)
 	{

@@ -259,8 +259,8 @@ public class ChoiceGroup extends Item implements Choice
 			else if (dir == Canvas.DOWN && highlightedIndex < size()-1) { highlightedIndex++; }
 			else { return false; }
 
-			visRect_inout[1] = Font.getDefaultFont().getHeight() * highlightedIndex;
-			visRect_inout[3] = Font.getDefaultFont().getHeight();
+			visRect_inout[1] = Font.getDefaultFont().getHeight() + Font.getDefaultFont().getDescent() * highlightedIndex;
+			visRect_inout[3] = Font.getDefaultFont().getHeight() + Font.getDefaultFont().getDescent();
 
 			_invalidateContents();
 			return true;
@@ -314,15 +314,15 @@ public class ChoiceGroup extends Item implements Choice
 
 	protected int getContentHeight(int width)
 	{
-		if (type == Choice.POPUP) { return Font.getDefaultFont().getHeight() + (Font.getDefaultFont().getHeight() / 6); }
-		else { return size() * Font.getDefaultFont().getHeight() + (Font.getDefaultFont().getHeight() / 6); }
+		if (type == Choice.POPUP) { return Font.getDefaultFont().getHeight() + Font.getDefaultFont().getDescent() + 2; }
+		else { return size() * (Font.getDefaultFont().getHeight() + Font.getDefaultFont().getDescent()) + 2; }
 	}
 
 	protected void renderItem(Graphics graphics, int x, int y, int width, int height, boolean isSelected)
 	{
 		graphics.translate(x, y);
 
-		int lineHeight = Font.getDefaultFont().getHeight();
+		int lineHeight = Font.getDefaultFont().getHeight() + Font.getDefaultFont().getDescent();
 
 		if (type == Choice.POPUP)
 		{

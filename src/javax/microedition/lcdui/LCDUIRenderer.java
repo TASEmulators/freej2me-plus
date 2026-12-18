@@ -57,7 +57,7 @@ public class LCDUIRenderer
 		graphics.setColor(DARKER_GRAY, DARKER_GRAY, DARKER_GRAY);
 		graphics.drawLine(0, titleHeight, width, titleHeight);
 		graphics.setColor(Mobile.lcduiTextColor);
-		graphics.drawString(title != null ? title : "", width/2, -2, Graphics.TOP | Graphics.HCENTER);
+		graphics.drawString(title != null ? title : "", width/2, 0, Graphics.TOP | Graphics.HCENTER);
 	}
 
 	public static void drawCommandBar(Graphics graphics, String status, Vector<Command> commands, Command itemCommand,
@@ -70,6 +70,7 @@ public class LCDUIRenderer
 		int bgG = (bgColor >> 8) & 0xFF;
 		int bgB = bgColor & 0xFF;
 
+		barHeight += 2;
 		int startY = totalHeight - barHeight;
 
 		// Command bar gradient: starts lcduiBGColor at top, blends to gray at bottom
@@ -122,26 +123,26 @@ public class LCDUIRenderer
 			{
 				int textCenter = (graphics.getGraphics2D().getFontMetrics().stringWidth(commands.get(0).getLabel())) >> 1;
 				graphics.drawString(commands.get(0).getLabel(),
-					(threeItems ? (width / 6) : (width >> 2)) - textCenter, startY, Graphics.TOP | Graphics.LEFT);
+					(threeItems ? (width / 6) : (width >> 2)) - textCenter, startY+1, Graphics.TOP | Graphics.LEFT);
 				if (status != null)
 				{
 					textCenter = (graphics.getGraphics2D().getFontMetrics().stringWidth(status)) >> 1;
-					graphics.drawString(status != null ? status : "", (3 * (width >> 2)) - textCenter, startY, Graphics.TOP | Graphics.LEFT);
+					graphics.drawString(status != null ? status : "", (3 * (width >> 2)) - textCenter, startY+1, Graphics.TOP | Graphics.LEFT);
 				}
 			}
 			else if (size == 2)
 			{
 				int textCenter = (graphics.getGraphics2D().getFontMetrics().stringWidth(commands.get(0).getLabel())) >> 1;
 				graphics.drawString(commands.get(0).getLabel(),
-					(threeItems ? (width / 6) : (width >> 2)) - textCenter, startY, Graphics.TOP | Graphics.LEFT);
+					(threeItems ? (width / 6) : (width >> 2)) - textCenter, startY+1, Graphics.TOP | Graphics.LEFT);
 	
 				textCenter = (graphics.getGraphics2D().getFontMetrics().stringWidth(commands.get(1).getLabel())) >> 1;
 				graphics.drawString(commands.get(1).getLabel(),
-					(threeItems ? (5 * width / 6) : (3 * width >> 2)) + textCenter, startY, Graphics.TOP | Graphics.RIGHT);
+					(threeItems ? (5 * width / 6) : (3 * width >> 2)) + textCenter, startY+1, Graphics.TOP | Graphics.RIGHT);
 	
 				if (status != null && itemCommand == null)
 				{
-					graphics.drawString(status != null ? status : "", width >> 1, startY, Graphics.TOP | Graphics.HCENTER);
+					graphics.drawString(status != null ? status : "", width >> 1, startY+1, Graphics.TOP | Graphics.HCENTER);
 				}
 			}
 			else
@@ -149,22 +150,22 @@ public class LCDUIRenderer
 				// Options view, opens the command list.
 				int textCenter = (graphics.getGraphics2D().getFontMetrics().stringWidth("Options")) >> 1;
 				graphics.drawString("Options",
-					(threeItems ? (width / 6) : (width >> 2)) - textCenter, startY, Graphics.TOP | Graphics.LEFT);
+					(threeItems ? (width / 6) : (width >> 2)) - textCenter, startY+1, Graphics.TOP | Graphics.LEFT);
 	
 				textCenter = (graphics.getGraphics2D().getFontMetrics().stringWidth(backCmdName)) >> 1;
 				graphics.drawString(backCmdName,
-					(threeItems ? (5 * width / 6) : (3 * (width >> 2))) + textCenter, startY, Graphics.TOP | Graphics.RIGHT);
+					(threeItems ? (5 * width / 6) : (3 * (width >> 2))) + textCenter, startY+1, Graphics.TOP | Graphics.RIGHT);
 	
 				if (status != null && itemCommand == null)
 				{
-					graphics.drawString(status != null ? status : "", width >> 1, startY, Graphics.TOP | Graphics.HCENTER);
+					graphics.drawString(status != null ? status : "", width >> 1, startY+1, Graphics.TOP | Graphics.HCENTER);
 				}
 			}
 		}
 
 		if (itemCommand != null)
 		{
-			graphics.drawString(itemCommand.getLabel(), width >> 1, startY, Graphics.TOP | Graphics.HCENTER);
+			graphics.drawString(itemCommand.getLabel(), width >> 1, startY+1, Graphics.TOP | Graphics.HCENTER);
 		}
 
 		graphics.setFont(tmpFont);
@@ -183,7 +184,7 @@ public class LCDUIRenderer
 		int horizontalInset = 4; // 2px margin on each side so items don't kiss the screen edges
 		int drawX = x + horizontalInset;
 		int drawWidth = width - (horizontalInset << 1);
-		int lineHeight = Font.getDefaultFont().getHeight();
+		int lineHeight = Font.getDefaultFont().getHeight() + Font.getDefaultFont().getDescent();
 
 		int halfH = height >> 1;
 		if (halfH < 1) { halfH = 1; }
@@ -215,24 +216,28 @@ public class LCDUIRenderer
 			}
 		}
 
+		// Now to text rendering
+		
+		
 		if(choiceType == Choice.MULTIPLE) { drawTick(graphics, index, lineHeight, checked, false); }
 		else if(choiceType == Choice.EXCLUSIVE) { drawTick(graphics, index, lineHeight, checked, true); }
-		else if (choiceType == Choice.POPUP)
+
+		if(selected) { graphics.setColor(Mobile.lcduiTextColor); }
+		else { graphics.setColor(DARKER_GRAY, DARKER_GRAY, DARKER_GRAY); }
+
+		if (choiceType == Choice.POPUP)
 		{
 			final int arrowWidth = Font.getDefaultFont().getHeight() >> 1;
 			final int arrowMargin = Font.getDefaultFont().getHeight() / 15;
 			final int arrowPadding = Font.getDefaultFont().getHeight() >> 1;
 			final int arrowSpacing = arrowWidth + arrowMargin + arrowPadding;
-
+			
 			graphics.drawString("<", x + arrowSpacing - 1, y, Graphics.TOP | Graphics.RIGHT);
 			graphics.drawString(">", x + arrowSpacing + (width - 2 * arrowSpacing) + 2, y, Graphics.TOP | Graphics.LEFT);
 			graphics.drawString(label != null ? label : "", width >> 1, y, Graphics.TOP | Graphics.HCENTER);
+			graphics.setColor(Mobile.lcduiTextColor);
 			return;
 		}
-
-		// Now to text rendering
-		if(selected) { graphics.setColor(Mobile.lcduiTextColor); }
-		else { graphics.setColor(DARKER_GRAY, DARKER_GRAY, DARKER_GRAY); }
 
 		int tickOffset = (choiceType == Choice.IMPLICIT ? 0 : ((lineHeight << 2) / 3));
 		int contentX = (choiceType == Choice.IMPLICIT) ? drawX : (x + tickOffset);
@@ -291,7 +296,7 @@ public class LCDUIRenderer
 		}
 		else { contentX += 3; }
 
-		graphics.drawString(label != null ? label : "", contentX, y, anchor);
+		graphics.drawString(label != null ? label : "", contentX, y-1, anchor);
 
 		// Draw the outline over everything drawn so far. Otherwise images can
 		// draw over the outline and it looks ugly.
@@ -534,7 +539,7 @@ public class LCDUIRenderer
 		String text, int caretPosition, String explicitCaretChar,
 		char[][] charSetHint, int max, int margin, int padding, boolean selected, boolean hasHint)
 	{
-		graphics.translate(x, y - 2);
+		graphics.translate(x, y);
 
 		int textColor = selected ? Mobile.lcduiTextColor :
 			(0xFF << 24) | (DARKER_GRAY << 16) | (DARKER_GRAY << 8) | DARKER_GRAY;
@@ -629,7 +634,7 @@ public class LCDUIRenderer
 		}
 
 		graphics.setColor(Mobile.lcduiTextColor);
-		graphics.translate(-x, -y+2);
+		graphics.translate(-x, -y);
 	}
 
 	public static void drawTextField(Graphics graphics, int x, int y, int width, int height,

@@ -279,7 +279,7 @@ public class List extends Screen implements Choice
 		if(selectedIndex < 0) { selectedIndex = 0; }
 
 		int itemPadding = Font.fontPadding[Font.screenType];
-		int itemHeight = Font.getDefaultFont().getHeight();
+		int itemHeight = Font.getDefaultFont().getHeight() + Font.getDefaultFont().getDescent();
 		int imagePadding = Font.getDefaultFont().getHeight()/4;
 
 		int ah = height - itemPadding; // allowed height
@@ -302,15 +302,14 @@ public class List extends Screen implements Choice
 
 		for(int i = first; i<=last; i++)
 		{
-			int vGap = 1; // Add a small space between items
 			boolean isSelected = (selectedIndex == i);
 			boolean checked = false;
 			if (type == Choice.MULTIPLE) { checked = selectedItems.get(i).booleanValue(); }
 			else if (type == Choice.EXCLUSIVE) { checked = (i == selectedIndex); }
 
-			LCDUIRenderer.drawItem(graphics, i, strings.get(i), images.get(i), 0, y, width, itemHeight - vGap, isSelected, checked, type, false, Item.LAYOUT_DEFAULT);
+			LCDUIRenderer.drawItem(graphics, i, strings.get(i), images.get(i), 0, y, width, itemHeight, isSelected, checked, type, false, Item.LAYOUT_DEFAULT);
 
-			y += itemHeight;
+			y += itemHeight + 2; // Add a small space between items
 		}
 
 		// Down Indicator (if there are items hidden above)

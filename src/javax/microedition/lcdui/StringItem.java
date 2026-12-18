@@ -87,7 +87,7 @@ public class StringItem extends Item
 	{
 		if (appearance == Item.BUTTON)
 		{
-			return font.getHeight() + 2 * buttonMargin + 2 * buttonPadding;
+			return (font.getHeight() + font.getDescent()) + 2 * buttonMargin + 2 * buttonPadding;
 		}
 
 		if (text == null || text.length() == 0)
@@ -101,7 +101,7 @@ public class StringItem extends Item
 		{
 			lastMeasuredWidth = width;
 			lines = wrapText(text, width, font);
-			cachedHeight = lines.size() > 0 ? (lines.size() * font.getHeight() + (lines.size() - 1) * lineSpacing) : 0;
+			cachedHeight = lines.size() > 0 ? (lines.size() * (font.getHeight() + font.getDescent()) + (lines.size() - 1) * lineSpacing) : 0;
 		}
 
 		return cachedHeight;
@@ -181,7 +181,7 @@ public class StringItem extends Item
 			for (int l = 0; l < lines.size(); l++)
 			{
 				graphics.drawString(lines.get(l), x,
-					y + l * font.getHeight() + (l > 0 ? (l - 1) * lineSpacing : 0), 0);
+					y + l * (font.getHeight() + font.getDescent()) + (l > 0 ? (l - 1) * lineSpacing : 0), 0);
 			}
 
 			graphics.setFont(tmpFont);
@@ -193,7 +193,7 @@ public class StringItem extends Item
 			for(int l=0;l<lines.size();l++)
 			{
 				graphics.drawString( lines.get(l), x,
-					y + l*font.getHeight() + (l > 0 ? (l-1)*lineSpacing : 0), 0);
+					y + l * (font.getHeight() + font.getDescent()) + (l > 0 ? (l-1)*lineSpacing : 0), 0);
 			}
 		}
 	}

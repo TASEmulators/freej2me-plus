@@ -267,24 +267,14 @@ public class Form extends Screen
 
 		for (int i=0; i<items.size(); i++)
 		{
-			if (i > 0)
-			{
-				currentY += vGap;
-			}
-			int itemHeight = getItemHeight(items.get(i), itemContentWidth);
+			int itemHeight = (items.get(i).getContentHeight(itemContentWidth) + items.get(i).getLabelHeight(itemContentWidth));
 
 			itemBounds[i] = new Rectangle(itemX, currentY, itemContentWidth, itemHeight);
-			currentY += itemHeight;
+			currentY += itemHeight + (i > 0 ? vGap : 0);
 		}
 
 		currentY += padding;
 		scrollHeight = currentY;
-	}
-
-	private int getItemHeight(Item item, int width)
-	{
-		int height = item.getContentHeight(width) + item.getLabelHeight(width);
-		return height;
 	}
 
 	protected Item getFocusedItem()
@@ -419,7 +409,7 @@ public class Form extends Screen
 			// paint...
 
 			boolean isSelected = (t == focusedItem);
-			int vGap = 1; // Add a small space between items
+			int vGap = 2; // Add a small space between items
 			itemHeight = item.getContentHeight(itemContentWidth);
 
 			Image itemImg = null;
@@ -432,7 +422,7 @@ public class Form extends Screen
 			String itemLabel = item.hasLabel() ? item.getLabel() : null;
 			itemHeight += item.hasLabel() ? item.getLabelHeight(itemContentWidth)-itemPadding : 0;
 
-			LCDUIRenderer.drawItem(graphics, t, itemLabel, itemImg, 0, thisY, width, itemHeight - vGap, isSelected, false, Choice.IMPLICIT, false, item.getLayout());
+			LCDUIRenderer.drawItem(graphics, t, itemLabel, itemImg, 0, thisY, width, itemHeight, isSelected, false, Choice.IMPLICIT, false, item.getLayout());
 			if(itemLabel != null) { thisY += item.getLabelHeight(itemContentWidth)-itemPadding; }
 
 			// Any items that need additional drawing such as CustomItem, ChoiceGroup, TextField

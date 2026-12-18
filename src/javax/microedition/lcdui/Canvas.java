@@ -95,7 +95,7 @@ public abstract class Canvas extends Displayable
 	{
 		Mobile.log(Mobile.LOG_INFO, Canvas.class.getName() + ": " + "Create Canvas:"+width+", "+height);
 
-		barHeight = Font.getDefaultFont().getHeight();
+		barHeight = LCDUIRenderer.commandFont.getHeight();
 	}
 
 	// Constructor called by GameCanvas

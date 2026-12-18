@@ -159,7 +159,7 @@ public abstract class Item
 		if (!hasLabel()) { return 0; }
 
 		// for now we assume one line + bottom padding
-		return font.getHeight() + font.getHeight() / 5;
+		return font.getHeight() + font.getDescent();
 	}
 
 	protected void doDefaultCommand()
@@ -209,5 +209,5 @@ public abstract class Item
 	// Subclasses override these to return their true content dimensions when unlocked
 	protected int getContentWidth() { return 64; }
 
-	protected int getContentHeight(int width) { return font.getHeight(); }
+	protected int getContentHeight(int width) { return font.getHeight() + font.getDescent(); }
 }

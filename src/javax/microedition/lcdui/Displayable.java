@@ -141,8 +141,8 @@ public abstract class Displayable
 
 		String currentTitle = listCommands ? "Options" : title;
 		int titlePadding = Font.fontPadding[Font.screenType];
-		int titleHeight = Font.getDefaultFont().getHeight() - 1;
-		int commandsBarHeight = LCDUIRenderer.commandFont.getHeight() - 2;
+		int titleHeight = Font.getDefaultFont().getHeight();
+		int commandsBarHeight = LCDUIRenderer.commandFont.getHeight();
 
 		// Ticker reserves some space of its own, drawn right above the command bar.
 		Ticker ticker = getTicker();
@@ -150,7 +150,7 @@ public abstract class Displayable
 		if(ticker != null)
 		{
 			ticker.advanceOffset();
-			tickerHeight = LCDUIRenderer.commandFont.getHeight();
+			tickerHeight = LCDUIRenderer.commandFont.getHeight() + LCDUIRenderer.commandFont.getDescent();
 		}
 		int contentHeight = height - titleHeight - commandsBarHeight - 1;
 		int currentY = titleHeight;
@@ -187,8 +187,8 @@ public abstract class Displayable
 				{
 					if(commands.get(i).getCommandType() == Command.BACK) { continue; }
 					boolean isSelected = (currentCommand == i);
-					LCDUIRenderer.drawItem(graphics, i, commands.get(i).getLabel(), null, 0, y, width, itemHeight - vGap, isSelected, false, Choice.IMPLICIT, false, Item.LAYOUT_CENTER);
-					y += itemHeight;
+					LCDUIRenderer.drawItem(graphics, i, commands.get(i).getLabel(), null, 0, y, width, itemHeight, isSelected, false, Choice.IMPLICIT, false, Item.LAYOUT_CENTER);
+					y += itemHeight + vGap;
 				}
 
 				// Down Indicator (if there are items hidden above)
@@ -213,7 +213,7 @@ public abstract class Displayable
 		// Draw the ticker
 		if (ticker != null)
 		{
-			int tickerY = height - commandsBarHeight - tickerHeight+2;
+			int tickerY = height - commandsBarHeight - tickerHeight;
 			LCDUIRenderer.drawTicker(graphics, width, ticker.getString(), tickerHeight, tickerY, ticker.getScrollOffset(), Mobile.lcduiBGColor);
 		}
 		// Then draw the command bar
