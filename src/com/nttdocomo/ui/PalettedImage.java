@@ -317,7 +317,7 @@ public abstract class PalettedImage extends Image
 			{
 				if (gifData[pos + 2] == 4 && (gifData[pos + 3] & 0x01) != 0)
 				{
-					return gifData[pos + 4] & 0xFF;
+					return gifData[pos + 6] & 0xFF;
 				}
 				break;
 			}

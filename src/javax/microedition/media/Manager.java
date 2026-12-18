@@ -411,7 +411,7 @@ public class Manager
 		return synth;
 	}
 
-	public static int retrieveAvailableSynthIndex()
+	public static synchronized int retrieveAvailableSynthIndex()
 	{
 		for(int i = 0; i < Mobile.numExclusiveSynths; i++)
 		{
@@ -425,7 +425,7 @@ public class Manager
 		return Mobile.numExclusiveSynths-1; // We have no option but to reuse a synth here, as the four exclusive ones are all in use
 	}
 
-	public static void releaseSynthIndex(int index)
+	public static synchronized void releaseSynthIndex(int index)
 	{
 		if (index >= 0 && index < Mobile.numExclusiveSynths)
 		{

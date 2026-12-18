@@ -520,6 +520,11 @@ public final class MLDDecoder
 		int numStreams = (state.input[state.decodePos++] & 0xFF);
 		int hasPCMData = (state.input[state.decodePos++] & 0xFF);
 
+		// The chunk carries one descriptor per stream past these two bytes,
+		// so read the whole chunk.
+		int remaining = chunkSize - 2;
+		if(remaining > 0) { state.decodePos = Math.min(state.decodePos + remaining, state.input.length); }
+
 		Mobile.log(Mobile.LOG_DEBUG, MLDDecoder.class.getName() + ": " +"-------------------------- AUDIO INFO CHUNK --------------------------");
 		Mobile.log(Mobile.LOG_DEBUG, MLDDecoder.class.getName() + ": " +"Chunk Size: " + chunkSize);
 		Mobile.log(Mobile.LOG_DEBUG, MLDDecoder.class.getName() + ": " +"Amount of (AD)PCM streams: " + numStreams);

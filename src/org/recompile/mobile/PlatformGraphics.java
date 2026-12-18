@@ -3016,6 +3016,8 @@ public abstract class PlatformGraphics implements DirectGraphics,
 			// Area entirely clipped out, skip rendering altogether
 			if (drawX >= drawWidth || drawY >= drawHeight) { return; }
 
+			final int imgHeight = imgData.length / imgWidth;
+			
 			// Some of the following transforms require temp variables
 			final int origSwidth = swidth;
 			final int origSheight = sheight;
@@ -3065,7 +3067,9 @@ public abstract class PlatformGraphics implements DirectGraphics,
 					if (baseY >= sheight) { baseY = sheight - 1; }
 					else if (baseY < 0) { baseY = 0; }
 
-					final int rowOff = (flipY ? (yLim - baseY) : (sy + baseY)) * imgWidth;
+					final int srcRow = flipY ? (yLim - baseY) : (sy + baseY);
+					final boolean rowInImage = (srcRow >= 0) && (srcRow < imgHeight);
+					final int rowOff = srcRow * imgWidth;
 
 					int curX = startX;
 					int dIdx = (y * canvasWidth) + drawX;
@@ -3077,18 +3081,22 @@ public abstract class PlatformGraphics implements DirectGraphics,
 						else if (baseX < 0) { baseX = 0; }
 
 						final int imgX = flipX ? (xLim - baseX) : (sx + baseX);
-						final int srcPixel = imgData[rowOff + imgX];
-						final int alpha = srcPixel >>> 24;
 
-						// SUB and ADD modes always blend.
-						if(!(pixBlender instanceof ReplaceBlender) && alpha != 0)
+						if (rowInImage && imgX >= 0 && imgX < imgWidth)
 						{
-							canvasData[dIdx] = pixBlender.blendPixels(srcPixel, canvasData[dIdx]);
-						}
-						else if (alpha != 0) // Replace has faster paths.
-						{
-							if (alpha == 255) { canvasData[dIdx] = srcPixel; }
-							else { canvasData[dIdx] = pixBlender.blendPixels(srcPixel, canvasData[dIdx]); }
+							final int srcPixel = imgData[rowOff + imgX];
+							final int alpha = srcPixel >>> 24;
+
+							// SUB and ADD modes always blend.
+							if(!(pixBlender instanceof ReplaceBlender) && alpha != 0)
+							{
+								canvasData[dIdx] = pixBlender.blendPixels(srcPixel, canvasData[dIdx]);
+							}
+							else if (alpha != 0) // Replace has faster paths.
+							{
+								if (alpha == 255) { canvasData[dIdx] = srcPixel; }
+								else { canvasData[dIdx] = pixBlender.blendPixels(srcPixel, canvasData[dIdx]); }
+							}
 						}
 
 						dIdx++;
@@ -3118,17 +3126,21 @@ public abstract class PlatformGraphics implements DirectGraphics,
 						else if (baseX < 0) { baseX = 0; }
 
 						final int imgY = flipY ? (yLim - baseX) : (sy + baseX);
-						final int srcPixel = imgData[(imgY * imgWidth) + rowX];
-						final int alpha = srcPixel >>> 24;
 
-						if(!(pixBlender instanceof ReplaceBlender) && alpha != 0)
+						if (((rowX >= 0) && (rowX < imgWidth)) && imgY >= 0 && imgY < imgHeight)
 						{
-							canvasData[dIdx] = pixBlender.blendPixels(srcPixel, canvasData[dIdx]);
-						}
-						else if (alpha != 0) // Replace has faster paths.
-						{
-							if (alpha == 255) { canvasData[dIdx] = srcPixel; }
-							else { canvasData[dIdx] = pixBlender.blendPixels(srcPixel, canvasData[dIdx]); }
+							final int srcPixel = imgData[(imgY * imgWidth) + rowX];
+							final int alpha = srcPixel >>> 24;
+
+							if(!(pixBlender instanceof ReplaceBlender) && alpha != 0)
+							{
+								canvasData[dIdx] = pixBlender.blendPixels(srcPixel, canvasData[dIdx]);
+							}
+							else if (alpha != 0) // Replace has faster paths.
+							{
+								if (alpha == 255) { canvasData[dIdx] = srcPixel; }
+								else { canvasData[dIdx] = pixBlender.blendPixels(srcPixel, canvasData[dIdx]); }
+							}
 						}
 
 						dIdx++;

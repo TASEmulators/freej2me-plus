@@ -72,6 +72,11 @@ public class AudioPresenter implements MediaPresenter
 	
 	private int port = -1;
 
+	// Flag for EOM player signals. This is needed because it seems DoJa rewinds
+	// media back to the start when it reaches END_OF_MEDIA... at least according
+	// to Taiko no Tatsujin for Star.
+	private volatile boolean mediaFinished = false;
+
 	protected AudioPresenter() { }
 
 	public static AudioPresenter getAudioPresenter()
@@ -139,6 +144,7 @@ public class AudioPresenter implements MediaPresenter
 		if(mediaSound.getPlayer().getState() >= Player.REALIZED && mediaSound.getPlayer().getState() < Player.STARTED) { mediaSound.getPlayer().setLoopCount(loopCount); }
 		((PlatformPlayer)mediaSound.getPlayer()).setDoJaListener(listener, this);
 		((PlatformPlayer)mediaSound.getPlayer()).setDoJaRestartPending(false);
+		mediaFinished = false;
 		mediaSound.getPlayer().start();
 		if(mediaSound.getPlayer().getState() >= Player.STARTED)
 		{
@@ -150,12 +156,10 @@ public class AudioPresenter implements MediaPresenter
 
 	public void stop()
 	{
-		if((mediaSound == null && mediaData == null) ||
-			(mediaSound != null && !mediaSound.isDisposed() && mediaSound.getPlayer().getState() < Player.REALIZED) // ||
-			/* (mediaData != null && mediaSound.getPlayer.getState() < Player.REALIZED)  TODO*/
-		)
+		if ((mediaSound == null && mediaData == null) || mediaSound.getPlayer().getState() <= Player.STARTED) { return; }
+		if((mediaSound != null && mediaSound.isDisposed()))
 		{ throw new UIException(UIException.ILLEGAL_STATE, "Player is in an invalid state"); }
-
+		
 		releasePort();
 		mediaSound.getPlayer().stop();
 		if(mediaSound.getPlayer().getState() >= Player.REALIZED) { mediaSound.getPlayer().setMediaTime(0); }
@@ -174,6 +178,7 @@ public class AudioPresenter implements MediaPresenter
 		
 		((PlatformPlayer)mediaSound.getPlayer()).setDoJaListener(listener, this);
 		((PlatformPlayer)mediaSound.getPlayer()).setDoJaRestartPending(true);
+		mediaFinished = false;
 		mediaSound.getPlayer().start();
 		if(mediaSound.getPlayer().getState() >= Player.STARTED)
 		{
@@ -198,7 +203,12 @@ public class AudioPresenter implements MediaPresenter
 		mediaSound.getPlayer().stop();
 	}
 
-	public int getCurrentTime() { return mediaSound.getPlayer() == null || mediaSound.getPlayer().getState() == Player.CLOSED ? 0 : (int) (mediaSound.getPlayer().getMediaTime() / 1000); }
+	public int getCurrentTime()
+	{ 
+		if(mediaSound.getPlayer() == null || mediaSound.getPlayer().getState() == Player.CLOSED) { return 0; }
+		if(mediaFinished) { return 0; } // A finished sound rewinds to the start.
+		return (int) (mediaSound.getPlayer().getMediaTime() / 1000);
+	}
 
 	public int getTotalTime() { return mediaSound.getPlayer() == null || mediaSound.getPlayer().getState() == Player.CLOSED ? 0 : (int) (mediaSound.getPlayer().getDuration() / 1000); }
 
@@ -301,4 +311,11 @@ public class AudioPresenter implements MediaPresenter
 			if (activePorts.get(port) == this) { activePorts.remove(port); }
 		}
 	}
+
+	// Called by PlatformPlayer on END_OF_MEDIA, meaning this media must rewind.
+	public void notifyMediaCompleted() { mediaFinished = true; }
+
+	// Called by PlatformPlayer when the underlying player starts playing (emitted
+	// on loops due to how MIDP works).
+	public void notifyMediaStarted() { mediaFinished = false; }
 }

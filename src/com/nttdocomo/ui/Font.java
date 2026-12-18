@@ -41,8 +41,14 @@ public class Font extends PlatformFont
 	public static final int TYPE_DEFAULT = 0x00000000;
 	public static final int TYPE_HEADING = 0x00000001;
 
-	private static final int[] supportedSizes = { 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17 };
+	private static final int[] supportedSizes = new int[30];
 
+	static
+	{
+		// Font sizes from 7 to 36 are supported
+		for(int i = 0; i < 30; i++) { supportedSizes[i] = i+7; }
+	}
+	
 	// These are used to parse the font type in getFont()
 	private static final int BASE = 0x70000000;
 	private static final int FACE_MASK  = 0x7F000000;

@@ -504,9 +504,16 @@ public class PlatformPlayer implements Player
 				int doJaEvent = doJaRestartPending ? com.nttdocomo.ui.AudioPresenter.AUDIO_RESTARTED : com.nttdocomo.ui.AudioPresenter.AUDIO_PLAYING;
 				doJaRestartPending = false;
 				doJaListener.mediaAction(doJaPresenter, doJaEvent, doJaData);
+				if(doJaPresenter != null) { doJaPresenter.notifyMediaStarted(); }
 			}
 			else if(event == PlayerListener.STOPPED)  { doJaListener.mediaAction(doJaPresenter, com.nttdocomo.ui.AudioPresenter.AUDIO_PAUSED, doJaData); }
-			else if(event == PlayerListener.END_OF_MEDIA) { doJaListener.mediaAction(doJaPresenter, com.nttdocomo.ui.AudioPresenter.AUDIO_COMPLETE, doJaData); }
+			else if(event == PlayerListener.END_OF_MEDIA)
+			{
+				doJaListener.mediaAction(doJaPresenter, com.nttdocomo.ui.AudioPresenter.AUDIO_COMPLETE, doJaData);
+				// DoJa apparently rewinds the sound after reaching EOM... at leas Star's Taiko no Tatsujin does
+				// expect EOM to work that way.
+				if(doJaPresenter != null) { doJaPresenter.notifyMediaCompleted(); }
+			}
 			else if(event == PlayerListener.LOOPED) { doJaListener.mediaAction(doJaPresenter, com.nttdocomo.ui.AudioPresenter.AUDIO_LOOPED, doJaData); }
 		}
 

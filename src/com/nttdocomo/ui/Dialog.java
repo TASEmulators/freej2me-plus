@@ -87,40 +87,29 @@ public final class Dialog extends Frame
     {
 		clientHeight = height;
 
-		if (message == null) {
-			return null;
-		}
+		if (message == null) { return null; }
 		if (needsLayout) 
         {
 			lines = javax.microedition.lcdui.StringItem.wrapText(message, width - 2*margin - scrollbarWidth, javax.microedition.lcdui.Font.getDefaultFont());
 			needsLayout = false;
-			if (lines.isEmpty()) {
-				return "";
-			}
+			if (lines.isEmpty()) { return ""; }
 
 			scrollHeight = (lines.size()*Font.getDefaultFont().getHeight() + (lines.size()-1)*lineSpacing) + 2*margin;
 			scrollY = 0;
 		}
 
-		if (lines.isEmpty()) {
-			return "";
-		}
+		if (lines.isEmpty()) { return ""; }
 
 		graphics.setColor(Mobile.lcduiTextColor);
 
-		for(int l=0;l<lines.size();l++) {
+		for(int l=0;l<lines.size();l++)
+		{
 			int ystart = margin + l*Font.getDefaultFont().getHeight() + (l > 0 ? (l-1)*lineSpacing : 0);
 			int yend = ystart + Font.getDefaultFont().getHeight();
 
-			if (yend < scrollY || ystart >= scrollY+height) {
-				continue;
-			}
+			if (yend < scrollY || ystart >= scrollY+height) { continue; }
 
-			graphics.drawString(
-				lines.get(l),
-				x + margin,
-				y + ystart - scrollY,
-				Graphics.LEFT);
+			graphics.drawString(lines.get(l), x + margin, y + ystart - scrollY, Graphics.TOP | Graphics.LEFT);
 		}
 		
 		double fact = (double)height/scrollHeight;
