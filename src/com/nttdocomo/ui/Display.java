@@ -151,7 +151,7 @@ public class Display
 
 	private static void startRefresh()
 	{
-		if (refreshThread != null) { return; }
+		if (refreshThread != null && refreshThread.isAlive()) { return; }
 
 		final long period = refreshPeriodNs();
 
@@ -179,31 +179,39 @@ public class Display
 			
 					final Frame frame = current;
 					if (frame == null) { continue; }
-			
-					if (frame instanceof Canvas)
-					{
-						// A locked Graphics is the app asking for double
-						// buffering, don't show the buffer until unlocked.
-						synchronized (refreshLock)
-						{
-							if (!flushPending && PlatformGraphics.isDoJaLocked()) { continue; }
-						}
-			
-						final Canvas canvas = (Canvas) frame;
-						if (canvas.labelVisible) { Mobile.getPlatform().setPostFlushDraw(canvas.postFlushDraw); }
-					}
-			
-					Mobile.getPlatform().flushGraphics(frame.platformImage, 0, 0, frame.getWidth(), frame.getHeight());
 
-					// Stop updating the display if paused.
-					if (!Mobile.isPaused)
-					{ 
-						synchronized (refreshLock)
+					try
+					{
+						if (frame instanceof Canvas)
 						{
-							flushPending = false;
-							refreshTick++;
-							refreshLock.notifyAll();
+							// A locked Graphics is the app asking for double
+							// buffering, don't show the buffer until unlocked.
+							synchronized (refreshLock)
+							{
+								if (!flushPending && PlatformGraphics.isDoJaLocked()) { continue; }
+							}
+				
+							final Canvas canvas = (Canvas) frame;
+							if (canvas.labelVisible) { Mobile.getPlatform().setPostFlushDraw(canvas.postFlushDraw); }
 						}
+				
+						Mobile.getPlatform().flushGraphics(frame.platformImage, 0, 0, frame.getWidth(), frame.getHeight());
+	
+						// Stop updating the display if paused.
+						if (!Mobile.isPaused)
+						{ 
+							synchronized (refreshLock)
+							{
+								flushPending = false;
+								refreshTick++;
+								refreshLock.notifyAll();
+							}
+						}
+					}
+					catch (Exception e)
+					{
+						Mobile.log(Mobile.LOG_ERROR, Display.class.getName() + ": " + "DoJa refresh failed: " + e.getMessage());
+						e.printStackTrace();
 					}
 				}
 			}
