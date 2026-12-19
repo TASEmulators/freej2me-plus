@@ -490,9 +490,9 @@ public class Graphics3D {
 			//}
 		}
 		
-		//Unbind all used textures
+		// Unbind all used textures on this instance's table, the textures themselves may
+		// be shared with any other Graphics3D drawing them elsewhere.
 		for (int i = 0; i < bindTextures; i++) {
-			textures[i].g3dBindIdx = -1;
 			textures[i] = null;
 		}
 
@@ -1192,20 +1192,22 @@ public class Graphics3D {
 		clipH = y2 - y;
 	}
 	
-	private final void bindTexture(Texture tex) {
-		if (tex.g3dBindIdx == -1) {
-			if (bindTextures == 4095) throw new IndexOutOfBoundsException("Too many textures are bind");
-			
-			if (bindTextures == textures.length) {
-				Texture[] newTexs = new Texture[textures.length * 3 / 2];
-				System.arraycopy(textures, 0, newTexs, 0, bindTextures);
-				textures = newTexs;
-			}
-			
-			tex.g3dBindIdx = bindTextures;
-			textures[bindTextures] = tex;
-			bindTextures++;
+	private final int bindTexture(Texture tex) {
+		final Texture[] texs = this.textures;
+		for (int i = 0; i < bindTextures; i++) {
+			if (texs[i] == tex) return i;
 		}
+		
+		if (bindTextures == 4095) throw new IndexOutOfBoundsException("Too many textures are bind");
+		
+		if (bindTextures == texs.length) {
+			Texture[] newTexs = new Texture[texs.length * 3 / 2];
+			System.arraycopy(texs, 0, newTexs, 0, bindTextures);
+			textures = newTexs;
+		}
+		
+		textures[bindTextures] = tex;
+		return bindTextures++;
 	}
 
 	public final void drawFigure(
@@ -1290,8 +1292,7 @@ public class Graphics3D {
 	) {
 		int envmapTexId = 0;
 		if (useEnvMap) {
-			bindTexture(envMap);
-			envmapTexId = envMap.g3dBindIdx;
+			envmapTexId = bindTexture(envMap);
 		}
 		
 		int materialMaskAnd = Figure.MAT_MASK;
@@ -1341,7 +1342,7 @@ public class Graphics3D {
 						if (texId >= texs.length) continue;
 					}
 					
-					int g3dTexId = texs[texId].g3dBindIdx;
+					int g3dTexId = bindTexture(texs[texId]);
 					
 					submitFigureTris(figure, materialMaskAnd, envmapTexId, g3dTexId, texData[0], texData[2]);
 					submitFigureQuads(figure, materialMaskAnd, envmapTexId, g3dTexId, texData[1], texData[3]);
@@ -1879,8 +1880,7 @@ public class Graphics3D {
 		if (lighting) material |= Figure.MAT_LIGHTING;
 		if (envMapping) {
 			material |= Figure.MAT_SPECULAR;
-			bindTexture(efxSphereTex);
-			envmapTexId = efxSphereTex.g3dBindIdx;
+			envmapTexId = bindTexture(efxSphereTex);
 		}
 		if (flatNormals) material |= Figure.MAT_FLAT_NORMAL;
 		
@@ -1900,8 +1900,7 @@ public class Graphics3D {
 		
 		int texCol = 0;
 		if (hasUVs) {
-			bindTexture(tex);
-			texCol = tex.g3dBindIdx;
+			texCol = bindTexture(tex);
 		} else if (colorType == PDATA_COLOR_PER_COMMAND) {
 			 texCol = 0xff000000 | colors[colOffset];
 		}
@@ -2274,7 +2273,7 @@ public class Graphics3D {
 		
 		int primHeader = (command & PATTR_COLORKEY) | PRIM_TYPE_SPRITE;
 		if (efxTransparency) primHeader |= command & PATTR_BLEND_MASK;
-		primHeader |= tex.g3dBindIdx << 8;
+		primHeader |= bindTexture(tex) << 8;
 
 		for (int i = 0; i < numPrims; i++) {
 			int vx = verts[vtxOffset + i * 3	];

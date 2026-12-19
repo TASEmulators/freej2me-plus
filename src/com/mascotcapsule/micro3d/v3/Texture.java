@@ -31,7 +31,6 @@ public class Texture {
 	boolean isForModel;
 
 	//Used in Graphics3D polygons list
-	int g3dBindIdx = -1;
 
 	// For DoJa
 	protected Effect3D shading;
