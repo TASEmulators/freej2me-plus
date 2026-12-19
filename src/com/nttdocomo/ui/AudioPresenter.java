@@ -156,7 +156,7 @@ public class AudioPresenter implements MediaPresenter
 
 	public void stop()
 	{
-		if ((mediaSound == null && mediaData == null) || mediaSound.getPlayer().getState() <= Player.STARTED) { return; }
+		if ((mediaSound == null && mediaData == null) || mediaSound.getPlayer().getState() < Player.STARTED) { return; }
 		if((mediaSound != null && mediaSound.isDisposed()))
 		{ throw new UIException(UIException.ILLEGAL_STATE, "Player is in an invalid state"); }
 		
