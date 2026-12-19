@@ -17,12 +17,9 @@
 package org.recompile.freej2me.debug;
 
 import java.awt.Graphics;
-import java.awt.Graphics2D;
-import java.awt.Dimension;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseWheelEvent;
-import java.awt.image.BufferedImage;
 import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
 
@@ -38,14 +35,25 @@ import org.recompile.mobile.PlatformImage;
 
 public class MCv33DPreviewPanel extends JPanel
 {
-	private static final int DEFAULT_YAW = 2560;
-	private static final int DEFAULT_PITCH = 128;
-	private static final int DEFAULT_CAMERA_DISTANCE = 768;
-	private static final int DEFAULT_MODEL_SCALE = 256;
+	private static final int DEFAULT_YAW = 0;
+	private static final int DEFAULT_PITCH = 227; // ~20 degrees
+	private static final int FULL_TURN = 4096;
+	private static final int MAX_PITCH = 1000; // ~88 degrees
 
+	private static final int DEFAULT_CAMERA_DISTANCE = 768;
+	private static final int MIN_CAMERA_DISTANCE = 64;
+	private static final int MAX_CAMERA_DISTANCE = 8192;
+
+	private static final int DEFAULT_MODEL_SCALE = 256;
 	private static final int MIN_MODEL_SCALE = 32;
 	private static final int MAX_MODEL_SCALE = 2048;
-	private static final int MAX_PITCH = 1024;
+
+	private static final int PERSPECTIVE_ANGLE = 768; // ~67 degrees
+	private static final int PERSPECTIVE_NEAR = 1;
+	private static final int PERSPECTIVE_FAR = 32767;
+
+	// Degrees of rotation per pixel dragged.
+	private static final int ORBIT_PER_PIXEL = 4;
 
 	private PlatformImage img;
 	private PlatformGraphics gfx;
@@ -62,13 +70,13 @@ public class MCv33DPreviewPanel extends JPanel
 	private final Light light = new Light(lightDir, 8192, 1755);
 
 	private final Vector3D eyeVec = new Vector3D();
+	private final Vector3D lookVec = new Vector3D();
 	private final Vector3D targetVec = new Vector3D(0, 0, 0);
 	private final Vector3D upVec = new Vector3D(0, 4096, 0);
 
 	private int yaw = DEFAULT_YAW;
 	private int pitch = DEFAULT_PITCH;
 	private int cameraDistance = DEFAULT_CAMERA_DISTANCE;
-	private int modelScale = DEFAULT_MODEL_SCALE;
 
 	private int lastMouseX = -1, lastMouseY = -1;
 	private Figure lastTargetObj = null;
@@ -87,15 +95,7 @@ public class MCv33DPreviewPanel extends JPanel
 		yaw = DEFAULT_YAW;
 		pitch = DEFAULT_PITCH;
 		cameraDistance = DEFAULT_CAMERA_DISTANCE;
-		modelScale = DEFAULT_MODEL_SCALE;
-		targetVec.set(10, -5, 15);
-		calcCamBase();
-		rerenderLast();
-	}
-
-	public void setModelScale(int scale)
-	{
-		this.modelScale = clamp(scale, MIN_MODEL_SCALE, MAX_MODEL_SCALE);
+		targetVec.set(0, 0, 0);
 		setCamTrans();
 		rerenderLast();
 	}
@@ -129,12 +129,12 @@ public class MCv33DPreviewPanel extends JPanel
 				int mods = e.getModifiersEx();
 				if ((mods & MouseEvent.BUTTON1_DOWN_MASK) != 0)
 				{
-					panCamera(dx, dy);
+					orbitCamera(dx, dy);
 					rerenderLast();
 				}
 				else if ((mods & MouseEvent.BUTTON3_DOWN_MASK) != 0)
 				{
-					rotateObject(dx, dy);
+					panCamera(dx, dy);
 					rerenderLast();
 				}
 			}
@@ -142,7 +142,8 @@ public class MCv33DPreviewPanel extends JPanel
 			@Override
 			public void mouseWheelMoved(MouseWheelEvent e)
 			{
-				modelScale = clamp((int) Math.round(modelScale * Math.pow(1.12, -e.getWheelRotation())), MIN_MODEL_SCALE, MAX_MODEL_SCALE);
+				double zoom = Math.pow(1.12, -e.getPreciseWheelRotation());
+				cameraDistance = clamp((int) Math.round(cameraDistance * zoom), MIN_CAMERA_DISTANCE, MAX_CAMERA_DISTANCE);
 				setCamTrans();
 				rerenderLast();
 			}
@@ -153,19 +154,19 @@ public class MCv33DPreviewPanel extends JPanel
 		addMouseWheelListener(adapter);
 	}
 
-	private void calcCamBase()
+	private void updateCamera()
 	{
-		double yawRad = (yaw / (double) 4096) * Math.PI * 2.0;
-		double pitchRad = (pitch / (double) 4096) * Math.PI * 2.0;
+		final double yawRad = (yaw / (double) FULL_TURN) * Math.PI * 2.0;
+		final double pitchRad = (pitch / (double) FULL_TURN) * Math.PI * 2.0;
 
-		double cosPitch = Math.cos(pitchRad);
-		double sinPitch = Math.sin(pitchRad);
-		double sinYaw = Math.sin(yawRad);
-		double cosYaw = Math.cos(yawRad);
+		final double cosPitch = Math.cos(pitchRad);
+		final double sinPitch = Math.sin(pitchRad);
+		final double sinYaw = Math.sin(yawRad);
+		final double cosYaw = Math.cos(yawRad);
 
-		double ox = cameraDistance * cosPitch * sinYaw;
-		double oy = cameraDistance * sinPitch;
-		double oz = cameraDistance * cosPitch * cosYaw;
+		final double ox = cameraDistance * cosPitch * sinYaw;
+		final double oy = cameraDistance * sinPitch;
+		final double oz = cameraDistance * cosPitch * cosYaw;
 
 		eyeVec.set(
 			targetVec.x + (int) Math.round(ox),
@@ -173,69 +174,67 @@ public class MCv33DPreviewPanel extends JPanel
 			targetVec.z + (int) Math.round(oz)
 		);
 
+		// This must be the viewing direction (eye towards target)
+		lookVec.set(targetVec.x - eyeVec.x, targetVec.y - eyeVec.y, targetVec.z - eyeVec.z);
+	}
+
+	private void orbitCamera(int dx, int dy)
+	{
+		yaw = (yaw - dx * ORBIT_PER_PIXEL) & (FULL_TURN - 1);
+		pitch = clamp(pitch + dy * ORBIT_PER_PIXEL, -MAX_PITCH, MAX_PITCH);
 		setCamTrans();
 	}
 
-	private void rotateObject(int dx, int dy)
-	{
-		yaw = wrapAngle(yaw + dx * 4);
-		pitch = clamp(pitch + dy * 4, -MAX_PITCH, MAX_PITCH);
-		setCamTrans();
-	}
-	
 	private void panCamera(int dx, int dy)
 	{
-		double fx = targetVec.x - eyeVec.x;
-		double fy = targetVec.y - eyeVec.y;
-		double fz = targetVec.z - eyeVec.z;
-		double fLen = Math.hypot(fx, Math.hypot(fy, fz));
+		updateCamera();
+
+		final double fx = lookVec.x, fy = lookVec.y, fz = lookVec.z;
+		final double fLen = Math.sqrt(fx * fx + fy * fy + fz * fz);
 		if (fLen < 1e-6) { return; }
-		fx /= fLen;
-		fy /= fLen;
-		fz /= fLen;
 
-		double rx = fy * upVec.z - fz * upVec.y;
-		double ry = fz * upVec.x - fx * upVec.z;
-		double rz = fx * upVec.y - fy * upVec.x;
-		double rLen = Math.hypot(rx, Math.hypot(ry, rz));
-		if (rLen < 1e-6) { rx = 1.0; ry = 0.0; rz = 0.0; }
-		else { rx /= rLen; ry /= rLen; rz /= rLen; }
+		final double nx = fx / fLen, ny = fy / fLen, nz = fz / fLen;
 
-		double camUpX = ry * fz - rz * fy;
-		double camUpY = rz * fx - rx * fz;
-		double camUpZ = rx * fy - ry * fx;
+		// Same construction as AffineTrans.lookAt().
+		double rx = ny * upVec.z - nz * upVec.y;
+		double ry = nz * upVec.x - nx * upVec.z;
+		double rz = nx * upVec.y - ny * upVec.x;
+		final double rLen = Math.sqrt(rx * rx + ry * ry + rz * rz);
+		if (rLen < 1e-6) { return; }
+		rx /= rLen; ry /= rLen; rz /= rLen;
 
-		int moveX = (int) Math.round((-dx * rx + dy * camUpX));
-		int moveY = (int) Math.round((-dx * ry + dy * camUpY));
-		int moveZ = (int) Math.round((-dx * rz + dy * camUpZ));
+		final double camUpX = ry * nz - rz * ny;
+		final double camUpY = rz * nx - rx * nz;
+		final double camUpZ = rx * ny - ry * nx;
 
-		targetVec.set(targetVec.x + moveX, targetVec.y + moveY, targetVec.z + moveZ);
+		final double viewHeight = 2.0 * cameraDistance * Math.tan((PERSPECTIVE_ANGLE / (double) FULL_TURN) * Math.PI);
+		final double worldPerPixel = viewHeight / Math.max(1, getWidth());
 
-		eyeVec.set(eyeVec.x + moveX, eyeVec.y + moveY, eyeVec.z + moveZ);
+		final double mx = (-dx * rx + dy * camUpX) * worldPerPixel;
+		final double my = (-dx * ry + dy * camUpY) * worldPerPixel;
+		final double mz = (-dx * rz + dy * camUpZ) * worldPerPixel;
+
+		targetVec.set(
+			targetVec.x + (int) Math.round(mx),
+			targetVec.y + (int) Math.round(my),
+			targetVec.z + (int) Math.round(mz)
+		);
 
 		setCamTrans();
 	}
 
 	private void setCamTrans()
 	{
-		viewTrans.setIdentity();
-		viewTrans.lookAt(eyeVec, targetVec, upVec);
+		updateCamera();
 
+		viewTrans.setIdentity();
+		viewTrans.lookAt(eyeVec, lookVec, upVec);
 		modelTrans.setIdentity();
 
-		rotTrans.setIdentity();
-		rotTrans.rotationY(yaw);
-		modelTrans.mul(rotTrans);
-
-		rotTrans.setIdentity();
-		rotTrans.rotationX(pitch);
-		modelTrans.mul(rotTrans);
-
-		scaleTrans.setIdentity();
 		scaleTrans.set(
-			modelScale, 0, 0, 0,
-			0, modelScale, 0, 0,
-			0, 0, modelScale, 0
+			DEFAULT_MODEL_SCALE, 0, 0, 0,
+			0, DEFAULT_MODEL_SCALE, 0, 0,
+			0, 0, DEFAULT_MODEL_SCALE, 0
 		);
 		modelTrans.mul(scaleTrans);
 
@@ -283,7 +282,7 @@ public class MCv33DPreviewPanel extends JPanel
 		int w = Math.max(1, img.getWidth());
 		int h = Math.max(1, img.getHeight());
 
-		figureLayout.setPerspective(1, 32767, 768);
+		figureLayout.setPerspective(PERSPECTIVE_NEAR, PERSPECTIVE_FAR, PERSPECTIVE_ANGLE);
 		figureLayout.setCenter(w / 2, h / 2);
 
 		synchronized (gfx)
@@ -299,10 +298,9 @@ public class MCv33DPreviewPanel extends JPanel
 	protected void paintComponent(Graphics g)
 	{
 		super.paintComponent(g);
+		if (img == null) { return; }
 		g.drawImage(img.getCanvas(), 0, 0, null);
 	}
-
-	private static int wrapAngle(int angle) { return angle & 0x0FFF; }
 
 	private static int clamp(int value, int min, int max) { return Math.max(min, Math.min(max, value)); }
 }

@@ -279,6 +279,7 @@ public class M3G3DPreviewPanel extends JPanel
 	protected void paintComponent(Graphics g)
 	{
 		super.paintComponent(g);
+		if (img == null) { return; }
 		g.drawImage(img.getCanvas(), 0, 0, null);
 	}
 }
