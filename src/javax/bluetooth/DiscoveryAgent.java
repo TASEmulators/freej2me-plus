@@ -49,6 +49,17 @@ public class DiscoveryAgent
 		{
 			synchronized (cachedDevices)
 			{
+				// Run an inquiry immediately in case the app is asking for a
+				// list of devices and there is no cache built yet.
+				if (cachedDevices.isEmpty())
+				{
+					NetworkTransport transport = NetworkTransport.getInstance();
+					if (transport != null)
+					{
+						RemoteDevice[] known = transport.getRemoteDevices();
+						for (int i = 0; i < known.length; i++) { cachedDevices.add(known[i]); }
+					}
+				}
 				return cachedDevices.isEmpty() ? new RemoteDevice[0] : cachedDevices.toArray(new RemoteDevice[0]);
 			}
 		}

@@ -41,7 +41,12 @@ public class NetworkTransport
 {
 	private static final String MULTICAST_GROUP = "239.47.250.1";
 	private static final int MULTICAST_PORT = 47251;
-	private static final int BROADCAST_INTERVAL_MS = 2500;
+
+	// Interval at which this instance announces itself on the network. If this
+	// instance wasn't acknowledged by any peer yet, it broadcasts faster so
+	// that initial discovery can happen sooner (useful for hosts that are just
+	// opening for connection).
+	private static final int BROADCAST_INTERVAL_MS = 3000;
 
 	// How long a peer can remain unresponsive before being removed from the
 	// peer list.
@@ -56,7 +61,7 @@ public class NetworkTransport
 	// completing. This is done to prevent cases where a client would end up
 	// running an inquiry before a host's first announcement and would thus
 	// creat an empty device list, not finding a target to connect.
-	private static final int PEER_WAIT_MS = 3000;
+	private static final int PEER_WAIT_MS = 3500;
 
 	// Minimum gap between direct replies to the same peer. Must be a large
 	// value otherwise we risk instances replying to each other indefinitely.
@@ -74,34 +79,44 @@ public class NetworkTransport
 	private static volatile String localJarFilename = ""; // Currently loaded JAR filename (for netplay discovery)
 	private static volatile String localJarMD5 = ""; // Currently loaded JAR MD5 (for netplay discovery)
 
-	// Discovered peers, fed exclusively by UDP announcements
+	// Discovered peers, retrieved from UDP announcements
 	private final ConcurrentHashMap<String, PeerAnnouncement> discoveredPeers = new ConcurrentHashMap<String, PeerAnnouncement>();
 
-	// Services this instance offers; carried in every announcement
+	// Services that this instance offers
 	private final ConcurrentHashMap<String, ServiceInfo> localServices = new ConcurrentHashMap<String, ServiceInfo>();
 
-	// Direct peer (from mobile.bt.peer=<ip[:port]>). Announcements
-	// are also pushed there so the flag keeps working across subnets.
+	// Direct peer (from mobile.bt.peer=<ip[:port]>), in order to allow connections
+	// to specific peers in a network.
 	private final String directPeerIp;
 	private final int directPeerPort; // 0 when the peer didn't specify a port
 
 	private volatile boolean running = true;
-	private volatile boolean announceRequested = false; // Set to send an announcement round immediately
+	private volatile boolean announceRequested = false;
 	private Thread broadcastThread;
 	private Thread unicastListenerThread;
 	private Thread rendezvousListenerThread;
 
-	// Port peers unicast announcements to. Ephemeral and therefore EXCLUSIVE
+	// Port peers unicast announcements to. This port is EXCLUSIVE
 	// to this process, so delivery never depends on who bound the shared
 	// rendezvous port first. (On Windows, unicast/broadcast sent to a port
 	// shared via SO_REUSEADDR reaches only the most recently bound socket,
-	// which is exactly why a client that started first never heard anything.)
+	// which causes an issue where the client that started first never hears
+	// anything from other instances)
 	private volatile int listenPort = MULTICAST_PORT;
 	private volatile DatagramSocket unicastSock;
 	private volatile DatagramSocket rendezvousSock;
 
 	// Rate limiter for the direct reply we send when a peer is first heard.
 	private final ConcurrentHashMap<String, Long> lastEchoMs = new ConcurrentHashMap<String, Long>();
+
+	// Rate limiter for probe answers, keyed by port.
+	private final ConcurrentHashMap<String, Long> lastProbeReplyMs = new ConcurrentHashMap<String, Long>();
+
+	// Signalled whenever the peer map or a peer's services change, so that
+	// inquiries and service searches complete as soon as the answer arrives
+	// instead of polling for it, which can take a while.
+	private final Object peerLock = new Object();
+	private final long startedAtMs = System.currentTimeMillis();
 
 	// Multicast can be blocked by access points or filtered by host
 	// firewalls, this flag allows falling back to broadcast, localhost
@@ -162,7 +177,8 @@ public class NetworkTransport
 	private void startDiscovery()
 	{
 		// Start UDP broadcast thread (announce ourselves, pretty much)
-		broadcastThread = new Thread(new Runnable() {
+		broadcastThread = new Thread(new Runnable()
+		{
 			@Override
 			public void run()
 			{
@@ -172,6 +188,18 @@ public class NetworkTransport
 					// Create the socket announcements are SENT from.
 					sock = new DatagramSocket();
 					sock.setBroadcast(true);
+
+					// Don't advertise a port we are not listening on yet. We
+					// must wait for the unicast socket to be bound first
+					// otherwise the announcement would carry a shared port and
+					// if this is running on a system where only one instance can 
+					// hold said port, nobody hears from nobody.
+					long bindDeadline = System.currentTimeMillis() + 2000;
+					while (running && unicastSock == null && System.currentTimeMillis() < bindDeadline)
+					{
+						try { Thread.sleep(20); }
+						catch (InterruptedException e) { return; }
+					}
 
 					while (running)
 					{
@@ -257,7 +285,9 @@ public class NetworkTransport
 						// a bit snappier.
 						try
 						{
-							long deadline = System.currentTimeMillis() + BROADCAST_INTERVAL_MS;
+							// Announce faster if no peers have found this yet. Makes detection way faster.
+							long interval = discoveredPeers.isEmpty() ? BROADCAST_INTERVAL_MS >> 3 : BROADCAST_INTERVAL_MS;
+							long deadline = System.currentTimeMillis() + interval;
 							while (running && !announceRequested && System.currentTimeMillis() < deadline)
 							{
 								Thread.sleep(SERVICE_POLL_MS);
@@ -280,7 +310,8 @@ public class NetworkTransport
 		broadcastThread.start();
 
 		// Start UDP unicast listener thread (discover other peers)
-		unicastListenerThread = new Thread(new Runnable() {
+		unicastListenerThread = new Thread(new Runnable()
+		{
 			@Override
 			public void run()
 			{
@@ -295,6 +326,8 @@ public class NetworkTransport
 						try
 						{
 							us = new DatagramSocket(0);
+							// probes are broadcast from the unicast socket
+							us.setBroadcast(true);
 							listenPort = us.getLocalPort();
 						}
 						catch (Exception e) { Mobile.log(Mobile.LOG_ERROR, NetworkTransport.class.getName() + ": " + "Could not bind unicast announcement port: " + e.getMessage()); }
@@ -321,7 +354,8 @@ public class NetworkTransport
 		unicastListenerThread.start();
 
 		// Shared rendezvous listener thread
-		rendezvousListenerThread = new Thread(new Runnable() {
+		rendezvousListenerThread = new Thread(new Runnable()
+		{
 			@Override
 			public void run()
 			{
@@ -340,13 +374,12 @@ public class NetworkTransport
 						else
 						{
 							Mobile.log(Mobile.LOG_WARNING, NetworkTransport.class.getName() + ": " + "Rendezvous port " + MULTICAST_PORT + " unavailable; relying on the exclusive port only");
-								try { Thread.sleep(SERVICE_WAIT_MS); }
-								catch (InterruptedException e) { break; }
-								continue;
+							try { Thread.sleep(SERVICE_WAIT_MS); }
+							catch (InterruptedException e) { break; }
+							continue;
 						}
 					}
 		
-					pollSocket(unicastSock, buf);
 					pollSocket(rendezvousSock, buf);
 				}
 	
@@ -459,9 +492,23 @@ public class NetworkTransport
 				sock.receive(pkt);
 
 				String msg = new String(pkt.getData(), 0, pkt.getLength(), "UTF-8").trim();
-				if (msg.startsWith("BT_ANNOUNCE "))
+				if (msg.startsWith("BT_ANNOUNCE ")) { handleAnnouncement(msg, pkt.getAddress(), false); }
+				else if (msg.startsWith("BT_PROBE "))
 				{
-					handleAnnouncement(msg, pkt.getAddress());
+					// A probe is a special kind of announcement that demands
+					// an answer (it's an instance checking the network to
+					// see if anyone's there), so check who sent it and answer
+					// right away.
+					String body = msg.substring("BT_PROBE ".length());
+
+					// Our own probe comes back through multicast and loopback.
+					int sep = body.indexOf(' ');
+					String prober = (sep < 0) ? body : body.substring(0, sep);
+					if (!normalizeAddr(prober).equals(normalizeAddr(localBtAddr)))
+					{
+						handleAnnouncement("BT_ANNOUNCE " + body, pkt.getAddress(), true);
+						answerProbe(pkt.getAddress(), pkt.getPort());
+					}
 				}
 			}
 			catch (SocketTimeoutException e) { return; } // nothing more waiting
@@ -474,6 +521,90 @@ public class NetworkTransport
 				return;
 			}
 		}
+	}
+
+	private void answerProbe(InetAddress senderAddr, int senderPort)
+	{
+		if (senderAddr == null || senderPort <= 0) { return; }
+
+		String key = senderAddr.getHostAddress() + ":" + senderPort;
+		long now = System.currentTimeMillis();
+		Long last = lastProbeReplyMs.get(key);
+
+		// Minimum gap between answers sent to the same prober, so that a
+		// constant stream of answers can't happen and end up in a spinlock.
+		if (last != null && now - last.longValue() < 200) { return; }
+		lastProbeReplyMs.put(key, Long.valueOf(now));
+
+		try
+		{
+			byte[] data = buildAnnouncement().getBytes("UTF-8");
+			DatagramPacket pkt = new DatagramPacket(data, data.length, senderAddr, senderPort);
+			DatagramSocket s = unicastSock;
+			if (s != null) { s.send(pkt); }
+			else
+			{
+				DatagramSocket tmp = new DatagramSocket();
+				try { tmp.send(pkt); }
+				finally { tmp.close(); }
+			}
+		}
+		catch (Exception e) { } // Prober may be gone; it will probe again
+	}
+
+	// Ask every instance on the LAN to announce itself now, so we can properly
+	// detect and connect to them.
+	public void sendProbe()
+	{
+		DatagramSocket s = unicastSock;
+		if (s == null) { return; } // Listener is not up yet
+
+		try
+		{
+			byte[] probe = ("BT_PROBE " + buildAnnouncement().substring("BT_ANNOUNCE ".length())).getBytes("UTF-8");
+			sendProbeRound(s, probe);
+		}
+		catch (Exception e) { }
+	}
+
+	private void sendProbeRound(DatagramSocket s, byte[] probe)
+	{
+		try
+		{
+			if (multicastEnabled)
+			{
+				try
+				{
+					InetAddress group = InetAddress.getByName(MULTICAST_GROUP);
+					s.send(new DatagramPacket(probe, probe.length, group, MULTICAST_PORT));
+				}
+				catch (Exception e) { } // Multicast not available
+			}
+
+			try { s.send(new DatagramPacket(probe, probe.length, InetAddress.getByName("255.255.255.255"), MULTICAST_PORT)); }
+			catch (Exception e) { } // Broadcast not available
+
+			try { s.send(new DatagramPacket(probe, probe.length, InetAddress.getByName("127.0.0.1"), MULTICAST_PORT)); }
+			catch (Exception e) { }
+
+			if (directPeerIp != null && directPeerIp.length() > 0)
+			{
+				try
+				{
+					InetAddress peer = InetAddress.getByName(directPeerIp);
+					s.send(new DatagramPacket(probe, probe.length, peer, (directPeerPort > 0) ? directPeerPort : MULTICAST_PORT));
+				}
+				catch (Exception e) { }
+			}
+
+			for (PeerAnnouncement peer : discoveredPeers.values())
+			{
+				if (peer.port <= 0 || peer.ip == null || peer.ip.length() == 0) { continue; }
+				try { s.send(new DatagramPacket(probe, probe.length, InetAddress.getByName(peer.ip), peer.port)); }
+				catch (Exception e) { }
+			}
+		}
+		catch (Exception e) { }
 	}
 
 	// Ask the broadcast thread to send an announcement round right away
@@ -534,7 +665,7 @@ public class NetworkTransport
 		return list.toArray(new ServiceInfo[0]);
 	}
 
-	private void handleAnnouncement(String msg, InetAddress senderAddr)
+	private void handleAnnouncement(String msg, InetAddress senderAddr, boolean suppressEcho)
 	{
 		// Format: BT_ANNOUNCE <btAddr> <ip> <port> <friendlyName> <jar> <md5> <services>
 		String[] parts = msg.split(" ", 8);
@@ -542,6 +673,7 @@ public class NetworkTransport
 
 		String btAddr = normalizeAddr(parts[1]);
 		String ip = parts[2];
+		
 		int port;
 		try { port = Integer.parseInt(parts[3]); }
 		catch (NumberFormatException e) { return; }
@@ -556,7 +688,7 @@ public class NetworkTransport
 		// Answer directly on the port the peer advertised for itself. Done
 		// here so it also covers announcements that only ever reached us
 		// through the shared rendezvous port.
-		if (senderAddr != null && port > 0)
+		if (!suppressEcho && senderAddr != null && port > 0)
 		{
 			String key = normalizeAddr(btAddr) + "@" + senderAddr.getHostAddress() + ":" + port;
 			long now = System.currentTimeMillis();
@@ -603,10 +735,10 @@ public class NetworkTransport
 		boolean isNew = discoveredPeers.put(btAddr, new PeerAnnouncement(
 			btAddr, actualIp, port, name, jarFilename, jarMD5, services,
 			System.currentTimeMillis())) == null;
-		if (isNew)
-		{
-			Mobile.log(Mobile.LOG_INFO, NetworkTransport.class.getName() + ": " + "Discovered peer: " + name + " (" + btAddr + ") at " + actualIp + ":" + port + (jarFilename.length() > 0 ? " — " + jarFilename : ""));
-		}
+
+		synchronized (peerLock) { peerLock.notifyAll(); }
+		
+		if (isNew) { Mobile.log(Mobile.LOG_INFO, NetworkTransport.class.getName() + ": " + "Discovered peer: " + name + " (" + btAddr + ") at " + actualIp + ":" + port + (jarFilename.length() > 0 ? " — " + jarFilename : "")); }
 	}
 
 	// Escape a value for the BT_ANNOUNCE format. % becomes %25 first, then
@@ -704,9 +836,8 @@ public class NetworkTransport
 	{
 		try
 		{
-			// Peers arrive via the announcement loop. An inquiry that runs
-			// before the first announcement of a recently started host would
-			// find nothing, so give announcements a moment to land.
+			// waitForPeers probes instead of waiting for the next announcement
+			// round of some peer, which used to be up to a whole announce period away.
 			waitForPeers();
 
 			// Iterate the live peer map (weakly consistent) taken now, after waiting.
@@ -856,13 +987,41 @@ public class NetworkTransport
 	public ServiceInfo[] waitForServices(String btAddr, String uuidFilter)
 	{
 		long deadline = System.currentTimeMillis() + SERVICE_WAIT_MS;
+		long lastProbeAt = 0;
+		ServiceInfo[] services;
+
 		while (true)
 		{
-			ServiceInfo[] services = getServices(btAddr, uuidFilter);
+			services = getServices(btAddr, uuidFilter);
 			if (services.length > 0) { return services; }
-			if (System.currentTimeMillis() >= deadline) { return services; }
-			try { Thread.sleep(SERVICE_POLL_MS); }
-			catch (InterruptedException e) { Thread.currentThread().interrupt(); return services; }
+
+			long now = System.currentTimeMillis();
+			if (now >= deadline) { return services; }
+
+			// Services ride along with announcements, so we also use a probe
+			// to ask for a peer's current list when it has not been announced yet.
+			if (now - lastProbeAt >= BROADCAST_INTERVAL_MS / 10)
+			{
+				lastProbeAt = now;
+				sendProbe();
+			}
+
+			synchronized (peerLock)
+			{
+				if (getServices(btAddr, uuidFilter).length == 0)
+				{
+					long left = deadline - System.currentTimeMillis();
+					if (left > 0)
+					{
+						try { peerLock.wait(Math.min(left, BROADCAST_INTERVAL_MS / 10)); }
+						catch (InterruptedException e)
+						{ 
+							Thread.currentThread().interrupt();
+							return services;
+						}
+					}
+				}
+			}
 		}
 	}
 
@@ -880,10 +1039,7 @@ public class NetworkTransport
 
 	// Wait until at least one peer gets discovered, so we don't burn cycles
 	// on inquiries running against an empty peer map.
-	public void waitForPeers()
-	{
-		waitForPeersForDevice(null);
-	}
+	public void waitForPeers() { waitForPeersForDevice(null); }
 
 	// Wait until a given peer has been announced. Only really called by the
 	// method above, and is a forward-looking implementation for a favorites
@@ -892,13 +1048,38 @@ public class NetworkTransport
 	{
 		String wanted = (btAddr == null) ? null : normalizeAddr(btAddr);
 		long deadline = System.currentTimeMillis() + PEER_WAIT_MS;
+		long lastProbeAt = 0;
+
 		while (true)
 		{
 			if (wanted == null) { if (!discoveredPeers.isEmpty()) { return; } }
 			else if (discoveredPeers.containsKey(wanted)) { return; }
-			if (System.currentTimeMillis() >= deadline) { return; }
-			try { Thread.sleep(SERVICE_POLL_MS); }
-			catch (InterruptedException e) { Thread.currentThread().interrupt(); return; }
+
+			long now = System.currentTimeMillis();
+			if (now >= deadline) { return; }
+
+			if (now - lastProbeAt >= BROADCAST_INTERVAL_MS / 10)
+			{
+				lastProbeAt = now;
+				sendProbe();
+			}
+
+			synchronized (peerLock)
+			{
+				if (wanted == null ? discoveredPeers.isEmpty() : !discoveredPeers.containsKey(wanted))
+				{
+					long left = deadline - System.currentTimeMillis();
+					if (left > 0)
+					{
+						try { peerLock.wait(Math.min(left, BROADCAST_INTERVAL_MS / 10)); }
+						catch (InterruptedException e)
+						{ 
+							Thread.currentThread().interrupt();
+							return;
+						}
+					}
+				}
+			}
 		}
 	}
 

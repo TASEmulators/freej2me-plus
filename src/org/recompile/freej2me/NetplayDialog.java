@@ -226,11 +226,20 @@ public class NetplayDialog extends JDialog
 
 	private void refreshPeers()
 	{
-		if (NetworkTransport.getInstance() == null)
+		final NetworkTransport transport = NetworkTransport.getInstance();
+		if (transport == null)
 		{
 			statusLabel.setText(Internationalization.textFor("ui.netplay.nostart", "Bluetooth unavailable - transport failed to start."));
 			return;
 		}
+
+		// Check the network to see who's there instead of waiting them to
+		// announce themselves again, otherwise finding peers on the dialog
+		// would be very slow.
+		new Thread(new Runnable()
+		{
+			public void run() { transport.sendProbe(); }
+		}, "Netplay-Probe").start();
 
 		repopulatePeerList();
 	}
@@ -268,8 +277,8 @@ public class NetplayDialog extends JDialog
 
 	private void connectToPeer()
 	{
-		// Capture the selection: the pickers below run modal event loops
-		// during which an auto-refresh may swap the list contents around.
+		// Capture the selection so a list update doesn't drop the currently
+		// selected peer's info.
 		final NetworkTransport.PeerAnnouncement peer = selectedPeer;
 		if (peer == null) { return; }
 
