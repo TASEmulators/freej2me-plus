@@ -1208,7 +1208,7 @@ public class MIDletLoader extends URLClassLoader
 			internalName.startsWith("com/nec/mascotcapsule/v3/") ||
 			internalName.startsWith("com/j_phone/amuse/j3d/"))
 		{
-			if (internalName.endsWith("/Graphics3D")) { return internalName; }
+			if (internalName.endsWith("/Graphics3D") || internalName.endsWith("/Canvas3D")) { return internalName; }
 			return "com/mascotcapsule/micro3d/v3" + internalName.substring(internalName.lastIndexOf('/'));
 		}
 		

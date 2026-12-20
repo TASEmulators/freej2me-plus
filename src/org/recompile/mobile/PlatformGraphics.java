@@ -2710,6 +2710,18 @@ public abstract class PlatformGraphics implements DirectGraphics,
 		mcv3gc.drawCommandList(textures, x, y, layout, effect, commandlist);
 	}
 
+	// Used by j_phone.amuse.j3d.Canvas3D;
+	public void drawFigure(Figure figure, int x, int y)
+	{
+		if(mcv3gc == null)
+		{
+			mcv3gc = new Graphics3D();
+			mcv3gc.bind(this);
+		}
+
+		mcv3gc.drawFigure(figure, x, y, mcv3layout, mcv3effect);
+	}
+	
 	public void drawFigure(Figure figure, int x, int y,
 		FigureLayout layout, Effect3D effect)
 	{
@@ -2722,6 +2734,13 @@ public abstract class PlatformGraphics implements DirectGraphics,
 		mcv3gc.drawFigure(figure, x, y, layout, effect);
 	}
 
+	// Used by j_phone.amuse.j3d.Canvas3D
+	public void setAffineTrans(AffineTrans at)
+	{
+		if (at == null) { throw new NullPointerException("AffineTrans cannot be null"); }
+		
+		mcv3layout.setAffineTrans(at);
+	}
 
 	public void flush()
 	{

@@ -51,6 +51,11 @@ public class Texture {
 		Mobile.addMCv3ImageReference(this);
 	}
 
+	// Used by j_phone.amuse.j3d.Canvas3D. TODO: Is it for model, or not?
+	public Texture(String name) throws IOException {
+		this(name, true);
+	}
+
 	public Texture(String name, boolean isForModel) throws IOException {
 		if (name == null) throw new NullPointerException();
 		this.isForModel = isForModel;
