@@ -135,9 +135,11 @@ public class AffineTrans
 		int cos = (int) (java.lang.Math.cos(rad) * ONE);
 		int sin = (int) (java.lang.Math.sin(rad) * ONE);
 
-		setIdentity();
-		m11 = cos;  m12 = -sin;
-		m21 = sin;  m22 = cos;
+		// setRotate* methods touch the 3x3 rotation block while ignoring the
+		// fourth row and column as per DoJa.
+		m00 = ONE;  m01 = 0;    m02 = 0;
+		m10 = 0;    m11 = cos;  m12 = -sin;
+		m20 = 0;    m21 = sin;  m22 = cos;
 	}
 
 	public void setRotateY(int a)
@@ -146,9 +148,9 @@ public class AffineTrans
 		int cos = (int) (java.lang.Math.cos(rad) * ONE);
 		int sin = (int) (java.lang.Math.sin(rad) * ONE);
 
-		setIdentity();
-		m00 = cos;   m02 = sin;
-		m20 = -sin;  m22 = cos;
+		m00 = cos;  m01 = 0;    m02 = sin;
+		m10 = 0;    m11 = ONE;  m12 = 0;
+		m20 = -sin; m21 = 0;    m22 = cos;
 	}
 
 	public void setRotateZ(int a)
@@ -157,9 +159,9 @@ public class AffineTrans
 		int cos = (int) (java.lang.Math.cos(rad) * ONE);
 		int sin = (int) (java.lang.Math.sin(rad) * ONE);
 
-		setIdentity();
-		m00 = cos;  m01 = -sin;
-		m10 = sin;  m11 = cos;
+		m00 = cos;  m01 = -sin; m02 = 0;
+		m10 = sin;  m11 = cos;  m12 = 0;
+		m20 = 0;    m21 = 0;    m22 = ONE;
 	}
 
 	public void setRotateV(Vector3D v, int a)
@@ -178,8 +180,7 @@ public class AffineTrans
 		if (len != 0) { vx /= len; vy /= len; vz /= len; }
 
 		double omc = 1.0 - cos;
-
-		setIdentity();
+		
 		m00 = (int) ((cos + vx * vx * omc) * ONE);
 		m01 = (int) ((vx * vy * omc - vz * sin) * ONE);
 		m02 = (int) ((vx * vz * omc + vy * sin) * ONE);
