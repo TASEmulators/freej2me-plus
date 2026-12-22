@@ -31,23 +31,22 @@ import javax.microedition.io.StreamConnection;
 public class RFCOMMConnectionImpl implements StreamConnection
 {
 	private RemoteDevice remoteDevice;
-	private Socket socket;
+
+	// Same idea as L2CapConnectionImpl.
+	private NetworkTransport.Link link;
 	private DataInputStream in;
 	private DataOutputStream out;
 	private volatile boolean closed = false;
 
-	RFCOMMConnectionImpl(Socket socket) throws IOException
+	RFCOMMConnectionImpl(NetworkTransport.Link accepted) throws IOException
  	{
-		this(socket, null);
+		this(accepted, null);
 	}
   
-	RFCOMMConnectionImpl(Socket socket, RemoteDevice remoteDevice) throws IOException
+	RFCOMMConnectionImpl(NetworkTransport.Link accepted, RemoteDevice remoteDevice) throws IOException
 	{
 		this.remoteDevice = remoteDevice;
-		this.socket = socket;
-		this.socket.setTcpNoDelay(true);
-		this.in = new DataInputStream(socket.getInputStream());
-		this.out = new DataOutputStream(socket.getOutputStream());
+		attach(accepted);
 	}
 
 	public RFCOMMConnectionImpl(String url) throws IOException
@@ -94,19 +93,21 @@ public class RFCOMMConnectionImpl implements StreamConnection
 				+ " (saw " + services.length + " services: " + java.util.Arrays.toString(services) + ")");
 		}
 
-		Socket sock = new Socket();
-		sock.connect(new InetSocketAddress(target.tcpHost, target.tcpPort), 5000);
+		NetworkTransport.Link opened = transport.openService(btAddr, target, 5000);
 		try { this.remoteDevice = new NetplayRemoteDevice(btAddr, "Peer"); }
 		catch (Exception e)
 		{
-			try { sock.close(); }
-			catch (IOException ignored) { }
+			opened.close();
 			throw new IOException("Failed to create RemoteDevice", e);
 		}
-		this.socket = sock;
-		this.socket.setTcpNoDelay(true);
-		this.in = new DataInputStream(sock.getInputStream());
-		this.out = new DataOutputStream(sock.getOutputStream());
+		attach(opened);
+	}
+
+	private void attach(NetworkTransport.Link opened) throws IOException
+	{
+		this.link = opened;
+		this.in = new DataInputStream(opened.in);
+		this.out = new DataOutputStream(opened.out);
 	}
 
 	public RemoteDevice getRemoteDevice() { return remoteDevice; }
@@ -127,8 +128,7 @@ public class RFCOMMConnectionImpl implements StreamConnection
 		try { if (out != null) out.close(); }
 		catch (IOException e) { } // Ignore it
 		
-		try { if (socket != null) socket.close(); }
-		catch (IOException e) { } // Ignore it
+		if (link != null) { link.close(); } // closes quietly
 	}
 
 	private static final class NetplayRemoteDevice extends RemoteDevice

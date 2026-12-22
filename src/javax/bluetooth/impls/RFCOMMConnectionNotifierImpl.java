@@ -40,7 +40,7 @@ public class RFCOMMConnectionNotifierImpl implements StreamConnectionNotifier
 	private static final String PREFIX = "btspp://localhost:";
 	private static int usedChannels = 1; // bits 1-30 = RFCOMM channels 1-30 (bit 0 thus unused)
 
-	private final ServerSocket serverSocket;
+	private final NetworkTransport.ServiceListener service;
 	private final int channel;
 	private final ServiceRecord serviceRecord;
 	private volatile boolean closed = false;
@@ -84,11 +84,9 @@ public class RFCOMMConnectionNotifierImpl implements StreamConnectionNotifier
 		catch (Exception e) { throw new IOException("Failed to create host RemoteDevice", e); }
 
 		this.channel = allocateChannel();
-		ServerSocket sock = null;
+		NetworkTransport.ServiceListener published;
 		try
 		{
-			sock = new ServerSocket(0);
-
 			ServiceRecordImpl record = new ServiceRecordImpl(hostAsRemote, channel, serviceUuid, channel, false);
 			if (serviceName.length() > 0)
 			{
@@ -97,50 +95,52 @@ public class RFCOMMConnectionNotifierImpl implements StreamConnectionNotifier
 			this.serviceRecord = record;
 
 			NetworkTransport transport = NetworkTransport.getInstance();
-			if (transport != null)
-			{
-				String name = serviceName.length() > 0 ? serviceName : ("RFCOMM_Ch_" + channel);
-				transport.registerService(channel, uuid, transport.getLocalIp(), sock.getLocalPort(), name, false);
-			}
+			if (transport == null) { throw new IOException("Bluetooth transport is not available"); }
+			published = transport.publish(channel, uuid, serviceName, false);
 		}
 		catch (IOException e)
 		{
-			if (sock != null)
-			{ 
-				try { sock.close(); }
-				catch (IOException ignored) { }
-			}
 			usedChannels &= ~(1 << channel);
 			throw e;
 		}
-		this.serverSocket = sock;
+		this.service = published;
 
-		Mobile.log(Mobile.LOG_INFO, RFCOMMConnectionNotifierImpl.class.getName() + ": " + "Notifier on channel " + channel + " UUID " + uuid + " (TCP port " + serverSocket.getLocalPort() + ")");
+		Mobile.log(Mobile.LOG_INFO, RFCOMMConnectionNotifierImpl.class.getName() + ": " + "Notifier on channel " + channel + " UUID " + uuid + " (TCP port " + service.getTcpPort() + ")");
 	}
 
 	public ServiceRecord getServiceRecord() { return serviceRecord; }
 
+	/** The channel this notifier published. */
+	public int getChannel() { return channel; }
+
 	public StreamConnection acceptAndOpen() throws IOException
 	{
 		if (closed) { throw new IOException("RFCOMM notifier is closed"); }
-		Socket clientSocket = serverSocket.accept();
+
+		NetworkTransport.Link link = service.accept();
+
+		String peerAddr = link.peerAddress();
+		String peerName = link.peerName();
 		RemoteDevice remoteDev;
-		try { remoteDev = new NetplayRemoteDevice("000000000000", "Connecting_Peer"); }
-		catch (Exception e) { throw new IOException("Failed to create RemoteDevice", e); }
-		return new RFCOMMConnectionImpl(clientSocket, remoteDev);
+		try
+		{
+			remoteDev = new NetplayRemoteDevice(
+				(peerAddr != null) ? peerAddr : "000000000000",
+				(peerName != null) ? peerName : "Connecting_Peer");
+		}
+		catch (Exception e)
+		{
+			link.close();
+			throw new IOException("Failed to create RemoteDevice", e);
+		}
+		return new RFCOMMConnectionImpl(link, remoteDev);
 	}
 
 	public synchronized void close()
 	{
 		if (closed) { return; }
 		closed = true;
-		try
-		{
-			NetworkTransport transport = NetworkTransport.getInstance();
-			if (transport != null) { transport.unregisterService(channel, false); }
-			serverSocket.close();
-		}
-		catch (IOException e) { }
+		try { service.close(); }
 		finally { usedChannels &= ~(1 << channel); }
 	}
 

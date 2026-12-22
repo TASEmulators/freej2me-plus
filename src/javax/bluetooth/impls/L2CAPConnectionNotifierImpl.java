@@ -37,7 +37,9 @@ public class L2CAPConnectionNotifierImpl implements L2CAPConnectionNotifier
 {
 	private static int nextPsm = 0x1001;
 	
-	private final ServerSocket serverSocket;
+	// The entire service lives in the transport, this notifiers only says
+	// what to publish and asks it for the next connection.
+	private final NetworkTransport.ServiceListener service;
 	private final int psm;
 	private final ServiceRecord serviceRecord;
 	private final String clientUrlTemplate;
@@ -52,8 +54,11 @@ public class L2CAPConnectionNotifierImpl implements L2CAPConnectionNotifier
 		
 		this.mode = mode;
 		this.psm = psm;
-		this.serverSocket = new ServerSocket(0);
-		int boundTcpPort = this.serverSocket.getLocalPort();
+
+		NetworkTransport transport = NetworkTransport.getInstance();
+		if (transport == null) { throw new IOException("Bluetooth transport is not available"); }
+		this.service = transport.publish(psm, serviceUuid.toString(), serviceName, true);
+		int boundTcpPort = this.service.getTcpPort();
 
 		LocalDevice local = LocalDevice.getLocalDevice();
 		String localAddr = local.getBluetoothAddress();
@@ -70,14 +75,6 @@ public class L2CAPConnectionNotifierImpl implements L2CAPConnectionNotifier
 
 		this.clientUrlTemplate = "btl2cap://" + localAddr + ":" + psm
 			+ ";ReceiveMTU=" + receiveMtu + ";TransmitMTU=" + transmitMtu;
-
-		// Publish the service (including our TCP endpoint) so it
-		// travels with the announcements to every available peer
-		NetworkTransport transport = NetworkTransport.getInstance();
-		if (transport != null)
-		{
-			transport.registerService(psm, serviceUuid.toString(), transport.getLocalIp(), boundTcpPort, serviceName, true);
-		}
 
 		Mobile.log(Mobile.LOG_INFO, L2CAPConnectionNotifierImpl.class.getName() + ": " + "Notifier listening on PSM " + psm + " (TCP port " + boundTcpPort + ")");
 	}
@@ -130,36 +127,35 @@ public class L2CAPConnectionNotifierImpl implements L2CAPConnectionNotifier
 
 	public ServiceRecord getServiceRecord() { return serviceRecord; }
 
+	public int getPsm() { return psm; }
+
 	public L2CAPConnection acceptAndOpen() throws IOException
 	{
 		if (closed) { throw new IOException("L2CAP notifier is closed"); }
+
+		NetworkTransport.Link link = service.accept();
+		String peerAddr = link.peerAddress();
+		String peerName = link.peerName();
+		RemoteDevice remoteDev;
 		try
 		{
-			Socket clientSocket = serverSocket.accept();
-			clientSocket.setTcpNoDelay(true);
-			RemoteDevice remoteDev;
-			try { remoteDev = new NetplayRemoteDevice("000000000000", "Connecting_Peer"); }
-			catch (Exception e) { throw new IOException("Failed to create RemoteDevice", e); }
-			return new L2CAPConnectionImpl(clientUrlTemplate, mode, clientSocket, remoteDev);
+			remoteDev = new NetplayRemoteDevice(
+				(peerAddr != null) ? peerAddr : "000000000000",
+				(peerName != null) ? peerName : "Connecting_Peer");
 		}
-		catch (SocketException se)
+		catch (Exception e)
 		{
-			if (closed) { throw new IOException("L2CAP notifier closed while accepting connection"); }
-			throw se;
+			link.close();
+			throw new IOException("Failed to create RemoteDevice", e);
 		}
+		return new L2CAPConnectionImpl(clientUrlTemplate, mode, link, remoteDev);
 	}
 
 	public synchronized void close()
 	{
 		if (closed) { return; }
 		closed = true;
-		try
-		{
-			NetworkTransport transport = NetworkTransport.getInstance();
-			if (transport != null) { transport.unregisterService(psm, true); }
-			serverSocket.close();
-		}
-		catch (IOException e) { } // Ignore it
+		service.close();
 	}
 
 	private static final class NetplayRemoteDevice extends RemoteDevice

@@ -17,16 +17,21 @@
 package javax.bluetooth.impls;
 
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.net.DatagramPacket;
 import java.net.DatagramSocket;
 import java.net.InetAddress;
 import java.net.MulticastSocket;
+import java.net.ServerSocket;
+import java.net.Socket;
 import java.net.SocketTimeoutException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.HashSet;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.LinkedBlockingQueue;
 
 import javax.bluetooth.DeviceClass;
 import javax.bluetooth.DiscoveryListener;
@@ -1084,6 +1089,147 @@ public class NetworkTransport
 	}
 
 
+	// Connection implementations. Here's where we handle all of the actual
+	// data transfer. Where to/what to/when to/ send, that way we can kep the
+	// main JSR-82 classes live entirely in the higher level, not caring for
+	// ports, socket, if it's LAN or WAN, nor any of that stuff. Link is a pair
+	// of endpoints between this instance and a peer.
+	public static final class Link implements java.io.Closeable
+	{
+		private final Socket socket;
+		private String peerAddress;
+		private String peerName;
+		public final InputStream in;
+		public final OutputStream out;
+
+		Link(Socket socket) throws IOException
+		{
+			this.socket = socket;
+			this.socket.setTcpNoDelay(true);
+			this.in = socket.getInputStream();
+			this.out = socket.getOutputStream();
+		}
+
+		public String peerAddress() { return peerAddress; }
+		public String peerName() { return peerName; }
+
+		void describe(String peerAddress, String peerName)
+		{
+			this.peerAddress = peerAddress;
+			this.peerName = peerName;
+		}
+
+		public void close()
+		{
+			try { socket.close(); }
+			catch (IOException e) { }
+		}
+	}
+
+	// ServiceListener holds the services this instance has published and
+	// listens for peer connections on them.
+	public final class ServiceListener
+	{
+		private final int id; // psm for L2CAP, channel for RFCOMM
+		private final boolean isL2cap;
+		private final ServerSocket listener;
+		private final LinkedBlockingQueue<Link> incoming = new LinkedBlockingQueue<Link>();
+		private volatile boolean closed = false;
+
+		private ServiceListener(int id, boolean isL2cap, ServerSocket listener)
+		{
+			this.id = id;
+			this.isL2cap = isL2cap;
+			this.listener = listener;
+		}
+
+		public int getTcpPort() { return listener.getLocalPort(); }
+
+		public Link accept() throws IOException
+		{
+			while (true)
+			{
+				if (closed) { throw new IOException("Service closed while accepting a connection"); }
+
+				Link link;
+				try { link = incoming.poll(200, java.util.concurrent.TimeUnit.MILLISECONDS); }
+				catch (InterruptedException e)
+				{
+					Thread.currentThread().interrupt();
+					throw new IOException("Interrupted while accepting a connection");
+				}
+				if (link != null) { return link; }
+			}
+		}
+
+		public synchronized void close()
+		{
+			if (closed) { return; }
+			closed = true;
+
+			try { listener.close(); }
+			catch (IOException e) { }
+
+			unregisterService(id, isL2cap);
+		}
+
+		private void offer(Socket clientSocket)
+		{
+			if (closed) { try { clientSocket.close(); } catch (IOException e) { } return; }
+			try { incoming.put(new Link(clientSocket)); }
+			catch (IOException e) { try { clientSocket.close(); } catch (IOException ignored) { } }
+			catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+		}
+	}
+
+	public ServiceListener publish(int id, String uuid, String serviceName, boolean isL2cap) throws IOException
+	{
+		ServerSocket listener = new ServerSocket(0);
+		final ServiceListener service = new ServiceListener(id, isL2cap, listener);
+
+		String name = (serviceName != null && serviceName.length() > 0) ? serviceName
+			: (isL2cap ? "L2CAP_" + id : "RFCOMM_Ch_" + id);
+		registerService(id, uuid, getLocalIp(), listener.getLocalPort(), name, isL2cap);
+
+		// Fire one accept thread per published service, so a connection
+		// that never completes cannot impact any of the others.
+		Thread acceptThread = new Thread("Netplay-Accept-" + (isL2cap ? "psm" : "ch") + id)
+		{
+			@Override
+			public void run()
+			{
+				while (!service.closed)
+				{
+					try { service.offer(service.listener.accept()); }
+					catch (IOException e) { return; }
+				}
+			}
+		};
+		acceptThread.setDaemon(true);
+		acceptThread.start();
+
+		return service;
+	}
+
+	public Link openService(String btAddr, ServiceInfo service, int timeoutMs) throws IOException
+	{
+		if (service == null) { throw new IOException("No service to connect to"); }
+
+		Socket socket = new Socket();
+		try
+		{
+			socket.connect(new java.net.InetSocketAddress(service.tcpHost, service.tcpPort), timeoutMs);
+			return new Link(socket);
+		}
+		catch (IOException e)
+		{
+			try { socket.close(); }
+			catch (IOException ignored) { }
+			throw e;
+		}
+	}
+
+	// Where we store the actual service and discovery data.
 	public static final class ServiceInfo
 	{
 		public final int psm;

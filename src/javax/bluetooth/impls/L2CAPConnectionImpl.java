@@ -44,7 +44,7 @@ public class L2CAPConnectionImpl implements L2CAPConnection
 	private final int transmitMtu;
 	private RemoteDevice remoteDevice;
 
-	private Socket socket;
+	private NetworkTransport.Link link;
 	private DataInputStream in;
 	private DataOutputStream out;
 	private volatile boolean closed = false;
@@ -54,8 +54,7 @@ public class L2CAPConnectionImpl implements L2CAPConnection
 		this(url, mode, null, null);
 	}
 
-	// Package/LAN constructor used when accepting a client socket on the server side
-	public L2CAPConnectionImpl(String url, int mode, Socket acceptedSocket, RemoteDevice remoteDevice)
+	public L2CAPConnectionImpl(String url, int mode, NetworkTransport.Link accepted, RemoteDevice remoteDevice)
 		throws IOException
 	{
 		if (url == null || !url.startsWith("btl2cap://")) { throw new IllegalArgumentException("Invalid btl2cap URL: " + url); }
@@ -76,10 +75,12 @@ public class L2CAPConnectionImpl implements L2CAPConnection
 		this.receiveMtu = Math.max(MINIMUM_MTU, reqRecvMtu);
 		this.transmitMtu = Math.max(MINIMUM_MTU, reqTxMtu);
 
-		if (acceptedSocket != null)
+		if (accepted != null)
 		{
 			this.remoteDevice = remoteDevice;
-			attachSocket(acceptedSocket);
+			this.link = accepted;
+			this.in = new DataInputStream(new BufferedInputStream(accepted.in));
+			this.out = new DataOutputStream(new BufferedOutputStream(accepted.out));
 		}
 		else
 		{
@@ -107,49 +108,43 @@ public class L2CAPConnectionImpl implements L2CAPConnection
 		if (targetService == null)
 			{ throw new IOException("No service with PSM " + psm + " found on " + remoteAddress); }
 
-		Socket sock = new Socket();
-		try
-		{
-			sock.connect(new InetSocketAddress(targetService.tcpHost, targetService.tcpPort), timeoutMs);
-			try { this.remoteDevice = new NetplayRemoteDevice(remoteAddress, "Peer"); }
-			catch (Exception e) { throw new IOException("Failed to create RemoteDevice", e); }
-			attachSocket(sock);
-		}
+		NetworkTransport.Link opened;
+		try { opened = transport.openService(remoteAddress, targetService, timeoutMs); }
 		catch (IOException e)
 		{
-			try { sock.close(); }
-			catch (IOException ex) { } // Ignore it
-			
 			throw new IOException("Failed to connect to " + targetService.tcpHost + ":" + targetService.tcpPort, e);
 		}
-	}
 
-	private void attachSocket(Socket sock) throws IOException
-	{
-		this.socket = sock;
-		this.socket.setTcpNoDelay(true);
-		this.in = new DataInputStream(new BufferedInputStream(socket.getInputStream()));
-		this.out = new DataOutputStream(new BufferedOutputStream(socket.getOutputStream()));
+		try { this.remoteDevice = new NetplayRemoteDevice(remoteAddress, "Peer"); }
+		catch (Exception e)
+		{
+			opened.close();
+			throw new IOException("Failed to create RemoteDevice", e);
+		}
+		
+		this.link = opened;
+		this.in = new DataInputStream(new BufferedInputStream(opened.in));
+		this.out = new DataOutputStream(new BufferedOutputStream(opened.out));
 	}
 
 	public RemoteDevice getRemoteDevice() { return remoteDevice; }
 
 	public int getTransmitMTU() throws IOException
 	{
-		if (closed || socket == null || socket.isClosed()) { throw new IOException("L2CAP connection is closed"); }
+		if (closed || link == null) { throw new IOException("L2CAP connection is closed"); }
 		return transmitMtu;
 	}
 
 	public int getReceiveMTU() throws IOException
 	{
-		if (closed || socket == null || socket.isClosed()) { throw new IOException("L2CAP connection is closed"); }
+		if (closed || link == null) { throw new IOException("L2CAP connection is closed"); }
 		return receiveMtu;
 	}
 
 	public void send(byte[] data) throws IOException
 	{
 		if (data == null) { throw new NullPointerException("Data buffer cannot be null"); }
-		if (closed || socket == null || socket.isClosed()) { throw new IOException("L2CAP connection is closed"); }
+		if (closed || link == null) { throw new IOException("L2CAP connection is closed"); }
 		
 		if (data.length > transmitMtu)
 		{
@@ -167,7 +162,7 @@ public class L2CAPConnectionImpl implements L2CAPConnection
 	public int receive(byte[] inBuf) throws IOException, InterruptedIOException
 	{
 		if (inBuf == null) { throw new NullPointerException("Receive buffer cannot be null"); }
-		if (closed || socket == null || socket.isClosed()) { throw new IOException("L2CAP connection is closed"); }
+		if (closed || link == null) { throw new IOException("L2CAP connection is closed"); }
 
 		synchronized (in)
 		{
@@ -198,7 +193,7 @@ public class L2CAPConnectionImpl implements L2CAPConnection
 
 	public boolean ready() throws IOException
 	{
-		if (closed || socket == null || socket.isClosed()) { throw new IOException("L2CAP connection is closed"); }
+		if (closed || link == null) { throw new IOException("L2CAP connection is closed"); }
 		
 		// At minimum a 4-byte length header must be available
 		return in.available() >= 4;
@@ -215,8 +210,7 @@ public class L2CAPConnectionImpl implements L2CAPConnection
 		try { if (out != null) out.close(); }
 		catch (IOException e) { } // Ignore it
 		
-		try { if (socket != null) socket.close(); }
-		catch (IOException e) { } // Ignore it
+		if (link != null) { link.close(); } // closes quietly
 	}
 
 	private static int parsePsm(String raw)
