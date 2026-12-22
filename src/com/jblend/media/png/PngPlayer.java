@@ -70,4 +70,6 @@ public class PngPlayer extends MediaPlayer implements MediaImageOperator
 	public void addMediaPlayerListener(MediaPlayerListener paramMediaPlayerListener) { }
 
 	public void removeMediaPlayerListener(MediaPlayerListener paramMediaPlayerListener) { }
+
+	public void setState(int state) { }
 }

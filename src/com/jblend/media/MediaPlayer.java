@@ -48,4 +48,6 @@ public abstract class MediaPlayer
 
 	public abstract void removeMediaPlayerListener(MediaPlayerListener l);
 
+	// FJ2ME+ Implementation bits
+	public abstract void setState(int state);
 }

@@ -26,15 +26,19 @@ public class SmafData extends MediaData
 
 	public static final String type = "SMAF";
 
+	private byte[] data;
+
 	public SmafData() { }
 
 	public SmafData(String name) throws IOException { this(Mobile.getMIDletResourceAsByteArray(name)); }
 
-	public SmafData(byte[] data) { }
+	public SmafData(byte[] data) { this.data = data; }
 
 	public String getMediaType() { return null; }
 
-	public void setData(byte[] data) { }
+	public void setData(byte[] data) { this.data = data; }
+
+	public byte[] getData() { return data; }
 
 	public int getContentType() { return 0; }
 

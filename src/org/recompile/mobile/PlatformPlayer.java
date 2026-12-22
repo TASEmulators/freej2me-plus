@@ -84,6 +84,7 @@ public class PlatformPlayer implements Player
 	protected Vector<PlayerListener> listeners;
 	protected Vector<com.siemens.mp.media.PlayerListener> siemensListeners;
 	protected Vector<com.kddi.media.MediaEventListener> kddiListeners;
+	protected Vector<com.jblend.media.MediaPlayerListener> jBlendListeners;
 
 	private com.kddi.media.MediaPlayerBox kddiPlayerBox;
 
@@ -99,6 +100,8 @@ public class PlatformPlayer implements Player
 
 	private com.jblend.media.smaf.phrase.PhraseTrackListener phraseListener;
 
+	private com.jblend.media.MediaPlayer JBlendPlayer;
+
 	protected boolean disableControls = false; // For when a given audio format is not supported
 	protected Control[] controls;
 
@@ -109,6 +112,7 @@ public class PlatformPlayer implements Player
 		listeners = new Vector<PlayerListener>();
 		siemensListeners = new Vector<com.siemens.mp.media.PlayerListener>();
 		kddiListeners = new Vector<com.kddi.media.MediaEventListener>();
+		jBlendListeners = new Vector<com.jblend.media.MediaPlayerListener>();
 		controls = new Control[NUM_CONTROLS];
 
 		contentType = type;
@@ -282,6 +286,7 @@ public class PlatformPlayer implements Player
 			listeners = new Vector<PlayerListener>();
 			siemensListeners = new Vector<com.siemens.mp.media.PlayerListener>();
 			kddiListeners = new Vector<com.kddi.media.MediaEventListener>();
+			jBlendListeners = new Vector<com.jblend.media.MediaPlayerListener>();
 			controls = new Control[NUM_CONTROLS];
 			controls[0] = new volumeControl(this.player); // Midi Player with Tones might not use this
 			controls[3] = new toneControl((MIDIPlayer) this.player);
@@ -293,6 +298,7 @@ public class PlatformPlayer implements Player
 			listeners = new Vector<PlayerListener>();
 			siemensListeners = new Vector<com.siemens.mp.media.PlayerListener>();
 			kddiListeners = new Vector<com.kddi.media.MediaEventListener>();
+			jBlendListeners = new Vector<com.jblend.media.MediaPlayerListener>();
 			controls = new Control[3];
 		}
 	}
@@ -317,6 +323,7 @@ public class PlatformPlayer implements Player
 			listeners = null;
 			siemensListeners = null;
 			kddiListeners = null;
+			jBlendListeners = null;
 			kddiPlayerBox = null;
 			nokiaListener = null;
 			nokiaSound = null;
@@ -433,6 +440,27 @@ public class PlatformPlayer implements Player
 		phraseListener = listener;
 	}
 
+	public void addMediaPlayerListener(com.jblend.media.MediaPlayerListener listener)
+	{
+		if(getState() == Player.CLOSED) { throw new IllegalStateException("Cannot set MediaPlayerListener to a CLOSED Player"); }
+
+		jBlendListeners.add(listener);
+	}
+
+	public void removeMediaPlayerListener(com.jblend.media.MediaPlayerListener listener)
+	{
+		if(getState() == Player.CLOSED) { throw new IllegalStateException("Cannot remove MediaPlayerListener to a CLOSED player"); }
+		if(listener == null) { return; }
+
+		jBlendListeners.remove(listener);
+	}
+
+	public void setJBlendMediaPlayer(com.jblend.media.MediaPlayer player)
+	{
+		if(getState() == Player.CLOSED) { throw new IllegalStateException("Cannot set JBlend MediaPlayer to a CLOSED player"); }
+		JBlendPlayer = player;
+	}
+
 	//NEC listeners
 	public void setNecListener(com.nec.media.AudioListener listener, com.nec.media.AudioClip clip) // NEC is similar to Nokia and DoJa
 	{
@@ -519,12 +547,28 @@ public class PlatformPlayer implements Player
 
 		if(phraseListener != null)
 		{
-			// Phrase listeners don't have events types for STOP and START, but they do have quite a few USER_* events though...
+			// JBlend Phrase listeners don't have events types for STOP and START, but they do have quite a few USER_* events though...
 			//if(event == PlayerListener.CLOSED) { phraseListener.mediaAction(com.nttdocomo.ui.AudioPresenter.AUDIO_STOPPED); }
 			//else if(event == PlayerListener.STARTED) { phraseListener.mediaAction(com.nttdocomo.ui.AudioPresenter.EV); }
 			if(event == PlayerListener.STOPPED)  { phraseListener.eventOccurred(com.jblend.media.smaf.phrase.PhraseEventType.EV_PAUSE); }
 			else if(event == PlayerListener.END_OF_MEDIA) { phraseListener.eventOccurred(com.jblend.media.smaf.phrase.PhraseEventType.EV_END); }
 			else if(event == PlayerListener.LOOPED) { phraseListener.eventOccurred(com.jblend.media.smaf.phrase.PhraseEventType.EV_LOOP); }
+		}
+
+		// JBlend's MediaPlayerListeners listeners on the other hand, do have those.
+		for(int i=0; i<jBlendListeners.size(); i++)
+		{
+			if(event == PlayerListener.LOOPED) { jBlendListeners.get(i).playerRepeated(JBlendPlayer); }
+			else { jBlendListeners.get(i).playerStateChanged(JBlendPlayer); }
+		}
+
+		// Ties to the one above, JBlend's MediaPlayer state is separate from the listener.
+		if(JBlendPlayer != null)
+		{
+			if(event == PlayerListener.CLOSED) { JBlendPlayer.setState(com.jblend.media.MediaPlayer.NO_DATA); }
+			else if(event == PlayerListener.STARTED) { JBlendPlayer.setState(com.jblend.media.MediaPlayer.PLAYING); }
+			else if(event == PlayerListener.STOPPED)  { JBlendPlayer.setState(com.jblend.media.MediaPlayer.PAUSED); }
+			else if(event == PlayerListener.END_OF_MEDIA) { JBlendPlayer.setState(com.jblend.media.MediaPlayer.READY); }
 		}
 	}
 

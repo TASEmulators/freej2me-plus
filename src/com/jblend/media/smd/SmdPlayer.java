@@ -48,4 +48,6 @@ public class SmdPlayer extends MediaPlayer
 	public void addMediaPlayerListener(MediaPlayerListener l) { }
 
 	public void removeMediaPlayerListener(MediaPlayerListener l) { }
+
+	public void setState(int state) { }
 }

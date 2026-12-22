@@ -16,19 +16,117 @@
 */
 package com.jblend.media.smaf;
 
+import java.io.ByteArrayInputStream;
+import java.util.ArrayList;
+
+import javax.microedition.media.Player;
+import javax.microedition.media.PlayerListener;
+
 import com.jblend.media.MediaData;
 import com.jblend.media.MediaImageOperator;
 import com.jblend.media.MediaPlayer;
 import com.jblend.media.MediaPlayerListener;
 
-public class SmafPlayer extends MediaPlayer implements MediaImageOperator 
+import org.recompile.mobile.Mobile;
+import org.recompile.mobile.PlatformPlayer;
+
+public class SmafPlayer extends MediaPlayer implements MediaImageOperator
 {
+	private PlatformPlayer player;
+	private PlayerListener bridge;
+	private int state = NO_DATA;
 
 	public SmafPlayer() { }
 
-	public SmafPlayer(byte[] data) { }
+	public SmafPlayer(byte[] data) { setData(new SmafData(data)); }
 
-	public SmafPlayer(SmafData data) { }
+	public SmafPlayer(SmafData data) { setData(data); }
+
+	public synchronized void setData(MediaData data)
+	{
+		if (player != null)
+		{
+			player.close();
+			player = null;
+		}
+		if(data == null) { this.state = NO_DATA; return; }
+		
+		player = new PlatformPlayer(new ByteArrayInputStream(((SmafData)data).getData()), "");
+		player.prefetch();
+		if(player != null) { player.setJBlendMediaPlayer(this); }
+		this.state = (player != null) ? READY : NO_DATA;
+	}
+
+	public synchronized void setData(SmafData data) { setData((MediaData) data); }
+
+	public synchronized void play() { play(1); }
+
+	public synchronized void play(boolean isRepeat) { play(isRepeat ? -1 : 1); }
+
+	public synchronized void play(int count)
+	{
+		if (state == NO_DATA) { return; }
+
+		if (player != null)
+		{
+			// If already playing, stop, then play back from the start
+			if (state == PLAYING) { player.stop(); }
+
+			// Didn't find a documentation for this yet, but for safety: count as 0 plays once.
+			if(count == 0) { count++; }
+			
+			player.setMediaTime(0);
+			player.setLoopCount(count);
+			player.start();
+		}
+	}
+
+	public synchronized void stop()
+	{
+		if (player != null)
+		{
+			try
+			{
+				player.stop();
+				player.setMediaTime(0);
+			}
+			catch (Exception e) { Mobile.log(Mobile.LOG_ERROR, SmafPlayer.class.getName() + ": could not stop playback: " + e.getMessage()); }
+		}
+
+		// State must be READY here, Donald Truck Tour needs it so.
+		this.state = READY;
+	}
+
+	public synchronized void pause()
+	{
+		if (state != PLAYING) { return; }
+		
+		if (player != null)
+		{
+			try { player.stop(); }
+			catch (Exception e) { Mobile.log(Mobile.LOG_ERROR, SmafPlayer.class.getName() + ": could not pause playback: " + e.getMessage()); }
+		}
+	}
+
+	public synchronized void resume()
+	{
+		if (state != PAUSED) { return; }
+		if (player != null)
+		{
+			try { player.start(); }
+			catch (Exception e) { Mobile.log(Mobile.LOG_ERROR, SmafPlayer.class.getName() + ": could not resume playback: " + e.getMessage()); }
+		}
+	}
+
+	public void setState(int state) { this.state = state; }
+	
+	public int getState() { return state; }
+
+	public synchronized void addMediaPlayerListener(MediaPlayerListener l) { player.addMediaPlayerListener(l); }
+
+	public synchronized void removeMediaPlayerListener(MediaPlayerListener l) { player.removeMediaPlayerListener(l); }
+
+	// SMAF Image is not supported at all yet.
 
 	public int getX() { return 0; }
 
@@ -49,26 +147,4 @@ public class SmafPlayer extends MediaPlayer implements MediaImageOperator
 	public int getMediaWidth() { return 0; }
 
 	public int getMediaHeight() { return 0; }
-
-	public void setData(MediaData data) { }
-
-	public void setData(SmafData data) { }
-
-	public void play() { }
-
-	public void play(boolean isRepeat) { }
-
-	public void play(int count) { }
-
-	public void stop() { }
-
-	public void pause() { }
-
-	public void resume() { }
-
-	public int getState() { return 0; }
-
-	public void addMediaPlayerListener(MediaPlayerListener l) { }
-
-	public void removeMediaPlayerListener(MediaPlayerListener l) { }
 }
