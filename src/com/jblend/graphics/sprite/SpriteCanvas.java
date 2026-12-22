@@ -177,10 +177,8 @@ public abstract class SpriteCanvas extends Canvas
 		return (short) cmd;
 	}
 
-	public void drawBackground(short command, short x, short y)
+	private int[] buildSprite(short command, boolean allowTransparency)
 	{
-		if(Mobile.getDisplay().getCurrent() != this) { return; }
-
 		command = (short) (command & 0xFFFF);
 		int patternNo = command & 0xFF;
 		int patternBase = patternNo * 64;
@@ -189,7 +187,7 @@ public abstract class SpriteCanvas extends Canvas
 
 		int offset = (command >> 13) & 0x7;
 		int rotation = (command >> 10) & 0x3;
-		boolean transparent = (command & 0x1000) != 0;
+		boolean transparent = allowTransparency && (command & 0x1000) != 0;
 		boolean isUpsideDown = (command & 0x200) != 0;
 		boolean isRightsideLeft = (command & 0x100) != 0;
 
@@ -197,58 +195,19 @@ public abstract class SpriteCanvas extends Canvas
 		{
 			for (int x1 = 0; x1 < 8; x1++)
 			{
-				int sx = isRightsideLeft ? (7 - x1) : x1;
-				int sy = isUpsideDown ? (7 - y1) : y1;
-
+				// Rotate first...
 				int rx, ry;
 				switch (rotation)
 				{
-					case 1:  rx = 7 - sy; ry = sx; break;
-					case 2:  rx = 7 - sx; ry = 7 - sy; break;
-					case 3:  rx = sy;     ry = 7 - sx; break;
-					default: rx = sx;     ry = sy; break;
+					case 1:  rx = 7 - y1; ry = x1;     break; // 90 degrees
+					case 2:  rx = 7 - x1; ry = 7 - y1; break; // 180 degrees
+					case 3:  rx = y1;     ry = 7 - x1; break; // 270 degrees
+					default: rx = x1;     ry = y1;     break;
 				}
 
-				int colorId = patternData[patternBase + (y1 * 8 + x1)] & 0xFF;
-
-				pixels[ry * 8 + rx] = palettes[(colorId + (offset * 32)) & 0xFF];
-			}
-		}
-		// Draws directly onto the virtual screen
-		virtualScreenGraphics.drawRGB(pixels, 0, 8, x * 8, y * 8, 8, 8, true);
-	}
-
-	public void drawSpriteChar(short command, short x, short y)
-	{
-		if (fbGraphics == null) { throw new IllegalStateException("Frame buffer has not been created yet!"); }
-
-		command = (short) (command & 0xFFFF);
-		int patternNo = command & 0xFF;
-		int patternBase = patternNo * 64;
-
-		if (patternBase >= patternData.length) { throw new IllegalArgumentException("Pattern index out of bounds: " + patternNo); }
-
-		int offset = (command >> 13) & 0x7;
-		int rotation = (command >> 10) & 0x3;
-		boolean transparent = (command & 0x1000) != 0;
-		boolean isUpsideDown = (command & 0x200) != 0;
-		boolean isRightsideLeft = (command & 0x100) != 0;
-
-		for (int y1 = 0; y1 < 8; y1++)
-		{
-			for (int x1 = 0; x1 < 8; x1++)
-			{
-				int sx = isRightsideLeft ? (7 - x1) : x1;
-				int sy = isUpsideDown ? (7 - y1) : y1;
-
-				int rx, ry;
-				switch (rotation)
-				{
-					case 1:  rx = 7 - sy; ry = sx; break;
-					case 2:  rx = 7 - sx; ry = 7 - sy; break;
-					case 3:  rx = sy;     ry = 7 - sx; break;
-					default: rx = sx;     ry = sy; break;
-				}
+				// ...then flip vertically, THEN horizontally.
+				if (isUpsideDown)    { ry = 7 - ry; }
+				if (isRightsideLeft) { rx = 7 - rx; }
 
 				int colorId = patternData[patternBase + (y1 * 8 + x1)] & 0xFF;
 
@@ -257,7 +216,23 @@ public abstract class SpriteCanvas extends Canvas
 				else { pixels[ry * 8 + rx] = palettes[(colorId + (offset * 32)) & 0xFF]; }
 			}
 		}
-		// This one draws to the FrameBuffer
-		fbGraphics.drawRGB(pixels, 0, 8, x, y, 8, 8, true);
+
+		return pixels;
+	}
+
+	public void drawBackground(short command, short x, short y)
+	{
+		if(Mobile.getDisplay().getCurrent() != this) { return; }
+
+		// Draws directly onto the virtual screen
+		virtualScreenGraphics.drawRGB(buildSprite(command, false), 0, 8, x * 8, y * 8, 8, 8, true);
+	}
+
+	public void drawSpriteChar(short command, short x, short y)
+	{
+		if (fbGraphics == null) { throw new IllegalStateException("Frame buffer has not been created yet!"); }
+
+		// This one draws to the FrameBuffer, where transparency IS respected on color ID 0 for Sprites.
+		fbGraphics.drawRGB(buildSprite(command, true), 0, 8, x, y, 8, 8, true);
 	}
 }
