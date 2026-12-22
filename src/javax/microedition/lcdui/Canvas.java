@@ -85,8 +85,7 @@ public abstract class Canvas extends Displayable
 		@Override
 		public void run()
 		{
-			// Draw FrameBuffer right before the commands bar.
-			if (!fullscreen && !commands.isEmpty()) { paintCommandsBar(); }
+			if (!fullscreen || !commands.isEmpty()) { paintCommandsBar(); }
 		}
 	};
 
@@ -317,8 +316,11 @@ public abstract class Canvas extends Displayable
 
 		try
 		{
-			graphics.reset(renderX, renderY, renderW, renderH);
-			paint(graphics);
+			// Get the graphics used to paint (may not be the back buffer, since
+			// JBlend's SpriteCanvas and J_Phone's ACanvas have their own buffers)
+			Graphics paintGraphics = getPaintGraphics();
+			resetPaintGraphics(paintGraphics, renderX, renderY, renderW, renderH);
+			paint(paintGraphics);
 		}
 		catch(NullPointerException npe)
 		{
@@ -444,9 +446,17 @@ public abstract class Canvas extends Displayable
 		notifySizeChanged(prevW, prevH);
 	}
 
-	public int getHeight() { return (height - ((!fullscreen ) ? barHeight : 0)); }
+	// Is it fullscreen? Gets full height no matter if commands exist, the bar
+	// will just be drawn as an overlay in that case.
+	public int getHeight() { return (height - ((!fullscreen) ? barHeight : 0)); }
 
 	public boolean getFullScreen() { return fullscreen; }
+
+	// Required by JBlend/J_Phone's SpriteCanvas and ACanvas, as those have their
+	// own offscreen buffer and paint to it instead of the LCD backbuffer.
+	protected Graphics getPaintGraphics() { return graphics; }
+
+	protected void resetPaintGraphics(Graphics g, int x, int y, int w, int h) { g.reset(x, y, w, h); }
 
 	protected void paintCommandsBar()
 	{

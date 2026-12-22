@@ -245,6 +245,9 @@ public class MIDletLoader extends URLClassLoader
 		System.setProperty("m.MIN", "0000000000");
 		System.setProperty("MIN", "0000000000"); // legacy SK-VM 1.0.x property
 
+		// Vodafone/Softbank properties
+		System.setProperty("Platform", "FreeJ2ME-Plus, a Cross-Platform J2ME Emulator.");
+
 		// Integrate properties retrieved from JAD file, if any.
 		properties.putAll(descriptorProperties);
 
@@ -308,6 +311,9 @@ public class MIDletLoader extends URLClassLoader
 		properties.put("m.COLOR", "5");
 		properties.put("m.MIN", "0000000000");
 		properties.put("MIN", "0000000000"); // legacy SK-VM 1.0.x property
+
+		// Vodafone/Softbank properties
+		properties.put("Platform", "FreeJ2ME-Plus, a Cross-Platform J2ME Emulator.");
 
 		if (className[0] == null) { className[0] = findMainClassInJar(url); }
 	}

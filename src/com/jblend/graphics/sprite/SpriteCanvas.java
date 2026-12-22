@@ -16,8 +16,6 @@
 */
 package com.jblend.graphics.sprite;
 
-import java.util.ArrayList;
-
 import javax.microedition.lcdui.Canvas;
 import javax.microedition.lcdui.Graphics;
 import javax.microedition.lcdui.Image;
@@ -27,6 +25,17 @@ import org.recompile.mobile.PlatformImage;
 
 public abstract class SpriteCanvas extends Canvas
 {
+	private static PlatformImage virtualScreen;
+	private static Graphics virtualScreenGraphics;
+
+	static
+	{
+		// As per the spec, let's make the virtual screen its own buffer, this
+		// time noticeably larger than the LCD (2x width and height)
+		virtualScreen = new PlatformImage(getVirtualWidth(), getVirtualHeight(), 0xFF000000);
+		virtualScreenGraphics = virtualScreen.getMIDPGraphics();
+	}
+
 	private Image fbImage;
 	private Graphics fbGraphics;
 	private int[] palettes;
@@ -35,8 +44,6 @@ public abstract class SpriteCanvas extends Canvas
 
 	private int fbTx = 0, fbTy = 0;
 
-	// The "virtual screen" here is just the lcd backbuffer that any Displayable gets when being created
-
 	public SpriteCanvas(int numPalettes, int numPatterns)
 	{
 		super();
@@ -44,61 +51,80 @@ public abstract class SpriteCanvas extends Canvas
 		this.patternData = new byte[numPatterns * 64];
 		this.pixels = new int[64];
 
+		// SpriteCanvas (and any extensions) are expected to be full screen.
+		setFullScreenMode(true);
+
 		// The post flush draw for SpriteCanvas MUST include the framebuffer draw as well.
 		postFlushDraw = new Runnable()
 		{
-			@Override
 			public void run()
 			{
 				// Draw FrameBuffer right before the commands bar.
-				Mobile.getPlatform().getLcdFrontbufferGraphics().drawImage(fbImage, fbTx, fbTy);
-				if (!fullscreen && !commands.isEmpty()) { paintCommandsBar(); }
+				Mobile.getPlatform().getLcdFrontbufferGraphics().drawImage(fbImage, fbTx, fbTy, Graphics.TOP | Graphics.LEFT);
+				if (!fullscreen || !commands.isEmpty()) { paintCommandsBar(); }
 			}
 		};
 	}
 
+	// SpriteCanvas paints on the virtual screen...
+	protected Graphics getPaintGraphics() { return virtualScreenGraphics; }
+	
+	// ...and the whole virtual screen is fair game, outside the LCD.
+	protected void resetPaintGraphics(Graphics g, int x, int y, int w, int h)
+	{
+		g.reset(0, 0, getVirtualWidth(), getVirtualHeight());
+	}
+
+	// Virtual screen has 2x the width and height of the real one.
+	public static int getVirtualWidth() { return Mobile.lcdWidth << 1; }
+
+	public static int getVirtualHeight() { return Mobile.lcdHeight << 1; }
+
 	public void createFrameBuffer(int fw, int fh)
 	{
 		if(fbImage != null) { throw new IllegalStateException("FrameBuffer already exists!"); }
-		if(fw > getVirtualWidth() || fh > getVirtualHeight()) { throw new IllegalArgumentException("Size is larger than the screen"); }
+		if(fw > Mobile.lcdWidth || fh > Mobile.lcdHeight) { throw new IllegalArgumentException("Size is larger than the real screen"); }
 
-		fbImage = Image.createImage(fw, fh);
+		fbImage = Image.createImage(fw, fh, 0xFF000000);
 		fbGraphics = (Graphics) fbImage.getGraphics();
 	}
 
 	public void disposeFrameBuffer() { fbGraphics = null; fbImage = null; }
 
-	// Copies from the virtual screen (back buffer) to the currently set FrameBuffer
+	// Copies from the virtual screen to the currently set FrameBuffer
 	public void copyArea(int sx, int sy, int fw, int fh, int tx, int ty)
 	{
 		if(fbImage == null) { throw new IllegalStateException("FrameBuffer is not ready!"); }
-		if(sx < 0 || sy < 0 || fw > fbImage.getWidth() || fh > fbImage.getHeight()) { throw new IllegalArgumentException("Invalid position and/or size received"); }
+		if(sx < 0 || sy < 0) { throw new IllegalArgumentException("Invalid position received"); }
+		if(fw > fbImage.getWidth() || fh > fbImage.getHeight())
+		{
+			throw new IllegalArgumentException("Received size larger than the FrameBuffer");
+		}
 
 		if(Mobile.getDisplay().getCurrent() != this) { return; }
 
-		// Areas that go out of bounds must be discarded.
-		if(sx + fw > getVirtualWidth()) { fw = getVirtualWidth() - sx; }
-		if(sy + fh > getVirtualHeight()) { fh = getVirtualHeight() - sy; }
+		// Anything outside of the virtual screen is just discarded (hardware does the
+		// same, and apps rely on it: they copy the whole screen even when the virtual
+		// screen of the target handset is a couple of pixels smaller).
+		int width = Math.min(fw, getVirtualWidth() - sx);
+		int height = Math.min(fh, getVirtualHeight() - sy);
 
-		// Nothing to draw.
-		if(fw <= 0 || fh <= 0) { return; }
+		if(width <= 0 || height <= 0) { return; }
 
-		graphics.copyToFrameBuffer(fbImage, sx, sy, fw, fh, tx, ty, 0);
+		virtualScreenGraphics.copyToFrameBuffer(fbImage.getCanvas(), sx, sy, width, height, tx, ty, 0);
 	}
 
-	// TODO: This should copy from an area of the virtual screen into another to allow features like scrolling, but is untested
+	// This copies from an area of the virtual screen into another to allow features like scrolling
 	public void copyFullScreen(int tx, int ty)
 	{
-		if(fbImage == null) { throw new IllegalStateException("FrameBuffer is not ready!"); }
 		if(Mobile.getDisplay().getCurrent() != this) { return; }
 
-		// Stuff that goes out of screen is just discarded
-		int sx = (tx < 0) ? -tx : 0;
-		int sy = (ty < 0) ? -ty : 0;
-		int width  = getVirtualWidth() - Math.abs(tx);
-		int height = getVirtualHeight() - Math.abs(ty);
+		final int sx = (tx < 0) ? -tx : 0;
+		final int sy = (ty < 0) ? -ty : 0;
+		final int width  = getVirtualWidth() - sx;
+		final int height = getVirtualHeight() - sy;
 
-		if (width > 0 && height > 0) { graphics.copyArea(sx, sy, width, height, tx, ty); }
+		if (width > 0 && height > 0) { virtualScreenGraphics.copyArea(sx, sy, width, height, tx, ty); }
 	}
 
 	public synchronized void drawFrameBuffer(final int tx, final int ty)
@@ -109,13 +135,13 @@ public abstract class SpriteCanvas extends Canvas
 		fbTx = tx;
 		fbTy = ty;
 
-		// Transfers the framebuffer's data to the real screen according to 
+		// Transfers the framebuffer's data to the real screen according to
 		// the spec, and basically seems to be a synchronized blit to screen so
 		// we must do that then clear any pending repaints. Fixes UNO, and no
 		// regressions were found on GEOBLASTER ZeroX and SD Gundam Battle.
 		synchronized(paintLock)
 		{
-			Mobile.getPlatform().getLcdFrontbufferGraphics().drawImage(fbImage, fbTx, fbTy);
+			Mobile.getPlatform().getLcdFrontbufferGraphics().drawImage(fbImage, fbTx, fbTy, Graphics.TOP | Graphics.LEFT);
 			if (!fullscreen && !commands.isEmpty()) { paintCommandsBar(); }
 			Mobile.getDisplay().clearPendingRepaint();
 			needsRepaint = false;
@@ -188,8 +214,8 @@ public abstract class SpriteCanvas extends Canvas
 				pixels[ry * 8 + rx] = palettes[(colorId + (offset * 32)) & 0xFF];
 			}
 		}
-		// Draws directly onto the virtual screen (back buffer)
-		graphics.drawRGB(pixels, 0, 8, x * 8, y * 8, 8, 8, true);
+		// Draws directly onto the virtual screen
+		virtualScreenGraphics.drawRGB(pixels, 0, 8, x * 8, y * 8, 8, 8, true);
 	}
 
 	public void drawSpriteChar(short command, short x, short y)
@@ -234,8 +260,4 @@ public abstract class SpriteCanvas extends Canvas
 		// This one draws to the FrameBuffer
 		fbGraphics.drawRGB(pixels, 0, 8, x, y, 8, 8, true);
 	}
-
-	public static int getVirtualHeight() { return Mobile.lcdHeight; }
-
-	public static int getVirtualWidth() { return Mobile.lcdWidth; }
 }

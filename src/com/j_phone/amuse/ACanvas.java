@@ -28,29 +28,16 @@ public abstract class ACanvas extends SpriteCanvas implements SequenceInterface
 		super(numPalettes, numPatterns);
 		createFrameBuffer(fw, fh);
 	}
-	public static int getVirtualWidth() { return Mobile.lcdWidth; }
 
-	public static int getVirtualHeight() { return Mobile.lcdHeight; }
+	public static int getVirtualWidth() { return SpriteCanvas.getVirtualWidth(); }
+
+	public static int getVirtualHeight() { return SpriteCanvas.getVirtualHeight(); }
 
 	public void scroll(int dx, int dy)
 	{
 		if (dx == 0 && dy == 0) { return; }
 
-		int vw = getVirtualWidth();
-		int vh = getVirtualHeight();
-
-		int sx = (dx > 0) ? 0 : -dx;
-		int sy = (dy > 0) ? 0 : -dy;
-		int w  = vw - Math.abs(dx);
-		int h  = vh - Math.abs(dy);
-
-		if (w > 0 && h > 0)
-		{
-			int tx = (dx > 0) ? dx : 0;
-			int ty = (dy > 0) ? dy : 0;
-
-			copyFullScreen(dx, dy);
-		}
+		copyFullScreen(dx, dy);
 	}
 
 	public void flush(int tx, int ty) { drawFrameBuffer(tx, ty); }

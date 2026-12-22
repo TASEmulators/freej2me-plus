@@ -60,11 +60,11 @@ public abstract class PhraseTrackBase
 
 	public void play(int loop)
 	{
-		if(player == null) { throw new RuntimeException("Cannot play: null player"); }
+		if(player == null) { return; }
 		if(loop == 0) { loop = -1; } // Loop as 0 means infinite looping here
 
 		// Armored Core 3 sets an already playing player to play again.
-		if(player.getState() >= Player.STARTED) { player.stop(); }
+		if(player.getState() >= Player.STARTED) { return; }
 
 		player.setLoopCount(loop);
 		player.setMediaTime(0); // Play starts from the beginning of the track
@@ -80,7 +80,7 @@ public abstract class PhraseTrackBase
 
 	public void stop()
 	{
-		if(player == null) { throw new RuntimeException("Cannot stop: null player"); }
+		if(player == null) { return; }
 
 		player.stop();
 		player.setMediaTime(0);
@@ -92,7 +92,7 @@ public abstract class PhraseTrackBase
 
 	public void pause()
 	{
-		if(player == null) { throw new RuntimeException("Cannot pause: null player"); }
+		if(player == null) { return; }
 
 		player.stop();
 		paused = true;
@@ -103,7 +103,7 @@ public abstract class PhraseTrackBase
 
 	public void resume()
 	{
-		if(player == null) { throw new RuntimeException("Cannot resume: null player"); }
+		if(player == null) { return; }
 
 		((PlatformPlayer)player).setPhraseListener(listener);
 		player.start();
