@@ -52,11 +52,7 @@ public abstract class PhraseTrackBase
 
 	public PhraseTrackBase(int id) { ID = id; }
 
-	public void play()
-	{
-		play(1);
-		paused = false;
-	}
+	public void play() { play(1); }
 
 	public void play(int loop)
 	{
@@ -64,7 +60,7 @@ public abstract class PhraseTrackBase
 		if(loop == 0) { loop = -1; } // Loop as 0 means infinite looping here
 
 		// Armored Core 3 sets an already playing player to play again.
-		if(player.getState() >= Player.STARTED) { return; }
+		if(player.getState() != Player.PREFETCHED) { return; }
 
 		player.setLoopCount(loop);
 		player.setMediaTime(0); // Play starts from the beginning of the track

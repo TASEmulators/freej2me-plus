@@ -1026,6 +1026,9 @@ public final class SMAFDecoder
 			for(int i = 0; i < channelData.length; i++) { channelData[i].velocity = 127; }
 		}
 
+		// Reset the chip's voice registers, SMAF files CAN write directly to them.
+		for(int i = 0; i < vmaPitchLow.length; i++) { vmaPitchLow[i] = 0x40; vmaActiveNote[i] = -1; vmaLastGateTime[i] = 0; }
+
 		while (offset < data.length)
 		{
 			if(formatType == (byte) 0x00) // Handy Phone format
@@ -1771,7 +1774,7 @@ public final class SMAFDecoder
 						offset++; // Move out of offset containing 0xF7 or the last byte according to size (in case there's no 0xF7), as the next one is the next status byte
 
 						Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " + "SysEx event received");
-						// TODO: Maybe use this SysEx for something?
+						writeVoiceRegister(exclusiveMessage, totalDuration);
 					}
 					else
 					{
@@ -1851,7 +1854,99 @@ public final class SMAFDecoder
 			}
 		}
 
+		// Nothing supersedes the last gate write, so it is closed here
+		int gateTimeMs = timeBasetoMs(TimeBase_G);
+
+		for(int i = 0; i < vmaActiveNote.length; i++) { stopVoiceRegisterNote(i, vmaLastGateTime[i] + gateTimeMs); }
+
 		Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " +"Sequence data end reached. Returning.");
+	}
+
+	// These direct voice register write methods and fields were built entirely against Super Bomberman, so
+	// there's definitely a lot of guessing since i have no access to a real MA-x chip.
+	// 
+	// For example: The voice may be an FM voice defined by the VOIC chunk and that has no MIDI equivalent
+	// nor does FJ2ME+ have any FM Voices bundled with those chips, and the exact workings of the two
+	// registers are not documented anywhere I could find, so the aim here
+	// is only to keep what we can use to generate a sound right away... so basically notes. Everything
+	// else is reused from the prior chip state (including bank changes, program changes, etc)
+	private static final int[] vmaPitchLow = new int[16];     // 0xB<n> value per channel, the pitch parameter's low byte
+	private static final int[] vmaActiveNote = new int[16];   // Note currently sounding on a register, -1 = none
+	private static final int[] vmaLastGateTime = new int[16]; // When that note began, for stopping the last one of a sequence
+	private static final int VMA_OCTAVE_BASE = 36;            // Same base the note events use for octave 0, C2
+	private static final int VMA_OCTAVE_MASK = 0x03;          // 0xC<n> low nibble bits 3-2: octave
+	private static final int VMA_NOTE_MASK = 0x03;            // 0xC<n> low nibble bits 1-0: note inside that octave
+
+	// Stops a note that is currently playing on the chip's given channel
+	private static void stopVoiceRegisterNote(int index, int totalDuration)
+	{
+		if(index < 0 || index >= vmaActiveNote.length || vmaActiveNote[index] < 0) { return; }
+
+		int channel = index + handyChannelIdx;
+		int endTime = Math.max(totalDuration, vmaLastGateTime[index] + timeBasetoMs(TimeBase_G));
+
+		if(channel < channelData.length)
+		{
+			try
+			{
+				ShortMessage gateOff = new ShortMessage();
+				gateOff.setMessage(ShortMessage.NOTE_OFF, channel, vmaActiveNote[index], 0);
+				track.add(new MidiEvent(gateOff, endTime));
+			}
+			catch (InvalidMidiDataException e) { Mobile.log(Mobile.LOG_ERROR, SMAFDecoder.class.getName() + ": " + "Failed to close voice register note: " + e.getMessage()); }
+		}
+
+		vmaActiveNote[index] = -1;
+	}
+
+	private static void writeVoiceRegister(List<Byte> exclusiveMessage, int totalDuration)
+	{
+		// Only the short register write form is supported, longer messages
+		// with the same header are voice dumps, and we don't have FM voices to
+		// begin with, so...
+		if(exclusiveMessage.size() != 5) { return; }
+		if(exclusiveMessage.get(0) != (byte) 0x43 || exclusiveMessage.get(1) != (byte) 0x03 || exclusiveMessage.get(2) != (byte) 0x90) { return; }
+
+		int register = exclusiveMessage.get(3) & 0xFF;
+		int value = exclusiveMessage.get(4) & 0xFF;
+		int index = register & 0x0F;
+
+		if(index >= vmaPitchLow.length) { return; }
+
+		if((register & 0xF0) == 0xB0) // Low byte of the pitch parameter
+		{
+			vmaPitchLow[index] = value;
+			return;
+		}
+
+		// High nibble of the pitch parameter, MIDI doesn't have a direct equivalent so we drop it.
+		if((register & 0xF0) != 0xC0) { return; }
+
+		int channel = index + handyChannelIdx;
+
+		// Whatever is sounding is now over, as either the gate is being
+		// released, or this write re-keys the voice
+		stopVoiceRegisterNote(index, totalDuration);
+
+		if((value & 0x20) == 0) { return; }
+
+		int octave = (value >> 2) & VMA_OCTAVE_MASK;
+		int noteValue = value & VMA_NOTE_MASK;
+		int noteNumber = (VMA_OCTAVE_BASE + (octave * 12) + noteValue) + (12 * channelData[channel].octaveShift);
+		int velocity = channelData[channel].velocity;
+
+		try
+		{
+			Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " + "Adding voice register note " + noteNumber + " to channel " + channel + " at " + totalDuration + "ms");
+
+			ShortMessage gateOn = new ShortMessage();
+			gateOn.setMessage(ShortMessage.NOTE_ON, channel, noteNumber, velocity);
+			track.add(new MidiEvent(gateOn, totalDuration));
+
+			vmaActiveNote[index] = noteNumber;
+			vmaLastGateTime[index] = totalDuration;
+		}
+		catch (InvalidMidiDataException e) { Mobile.log(Mobile.LOG_ERROR, SMAFDecoder.class.getName() + ": " + "Failed to build voice register note: " + e.getMessage()); }
 	}
 
 	private static String getContentCodeType(int codeType)
