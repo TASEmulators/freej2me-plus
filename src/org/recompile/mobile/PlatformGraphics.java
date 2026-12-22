@@ -44,8 +44,6 @@ public abstract class PlatformGraphics implements DirectGraphics,
 	com.nttdocomo.opt.ui.j3d.Graphics3D, com.vodafone.v10.graphics.j3d.Graphics3D,
 	com.nec.mascotcapsule.v3.Graphics3D, com.j_phone.amuse.j3d.Graphics3D
 {
-	private static final int FP_FACTOR = 16;
-
 	// Gaussian blur kernel (7x7) for Motorola's FunLights
 	protected static final byte[] gaussianKernel =
 	{
@@ -61,15 +59,18 @@ public abstract class PlatformGraphics implements DirectGraphics,
 	// Scale factor
 	private static final int GAUSSIAN_SCALE_FACTOR = 159;
 
-	public static final int BASELINE = 64;
-	public static final int BOTTOM   = 32;
-	public static final int DOTTED   = 1;
+	// Anchoring constants
 	public static final int HCENTER  = 1;
+	public static final int VCENTER  = 2;
 	public static final int LEFT     = 4;
 	public static final int RIGHT    = 8;
-	public static final int SOLID    = 0;
 	public static final int TOP      = 16;
-	public static final int VCENTER  = 2;
+	public static final int BOTTOM   = 32;
+	public static final int BASELINE = 64;
+
+	// Border Stroke Styles
+	public static final int SOLID    = 0;
+	public static final int DOTTED   = 1;
 
 	/*
 	 * DirectGraphics rotations are counter-clockwise compared to MIDP's clockwise, flipping
