@@ -487,7 +487,7 @@ public final class FJGUI
 	final JCheckBox fantasyZoneFix = new JCheckBox(Internationalization.textFor("ui.compat.fantasyzone.title", "Fix for Fantasy Zone 176x208 mirroring"), false);
 	final JCheckBox transToOriginOnReset = new JCheckBox(Internationalization.textFor("ui.compat.gfxreset.title", "Translate to origin on Graphics reset"), false);
 	final JCheckBox immediateRepaints = new JCheckBox(Internationalization.textFor("ui.compat.repaints.title", "Process Canvas repaints immediately"), false);
-	final JCheckBox repaintOnSetCurrent = new JCheckBox(Internationalization.textFor("ui.compat.setcurrent.title", "Repaint on MIDP Display setCurrent"), false);
+	final JCheckBox repaintOnSetCurrent = new JCheckBox(Internationalization.textFor("ui.compat.setcurrent.title", "Repaint on Display setCurrent"), false);
 	final JCheckBox doNotTranslateDrawRGB = new JCheckBox(Internationalization.textFor("ui.compat.drawrgb.title", "Don't translate drawRGB calls"), false);
 	final JCheckBox overridePlatChecks = new JCheckBox(Internationalization.textFor("ui.compat.platform.title", "Override Mobile Platform checks"), true);
 	final JCheckBox siemensFriendlyDrawing = new JCheckBox(Internationalization.textFor("ui.compat.siemens.title", "Siemens-friendly drawing methods"), false);
@@ -720,7 +720,7 @@ public final class FJGUI
 			Internationalization.textFor("ui.compat.gfxreset.desc", "Some apps rely on the graphics object being translated to the origin before every draw as opposed to managing that state themselves. This compatibility setting helps with that, and any case where the drawn area keeps moving in any given direction for unknown reasons.")));
 		gridPanel.add(createSettingCard(immediateRepaints, Internationalization.textFor("ui.compat.repaints.title", "Process Canvas repaints immediately"),
 			Internationalization.textFor("ui.compat.repaints.desc", "By default, J2ME expects canvas repaints to be queued up, and applications can either request serviceRepaints() or use serial calls to synchronize rendering. However, this setting may help cases where an app is freezing by deadlocking on event sync.")));
-		gridPanel.add(createSettingCard(repaintOnSetCurrent, Internationalization.textFor("ui.compat.setcurrent.title", "Repaint on MIDP Display setCurrent"),
+		gridPanel.add(createSettingCard(repaintOnSetCurrent, Internationalization.textFor("ui.compat.setcurrent.title", "Repaint on Display setCurrent"),
 			Internationalization.textFor("ui.compat.setcurrent.desc", "By default, J2ME never explicitly makes a Canvas repaint itself when it is brought to the screen (set as current), the apps should do so when appropriate. This setting forces repaints to happen in that case, fixing apps that would get stuck in a blank or black screen at boot.")));
 		gridPanel.add(createSettingCard(makeFieldsVolatile, Internationalization.textFor("ui.compat.volatile.title", "Make all MIDlet fields volatile"),
 			Internationalization.textFor("ui.compat.volatile.desc", "Marking fields as volatile helps with thread visibility and fixes multiple instances of deadlocks and random freezing. So far, this flag fixes far more apps than it breaks, so it's enabled by default... try disabling if you find an app that freezes and other flags don't help it.")));

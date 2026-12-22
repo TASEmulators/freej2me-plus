@@ -920,8 +920,8 @@ struct retro_core_option_v2_definition core_options[] =
 	},
 	{
 		"freej2me_compatrepaintonsetcurrent",
-		"Compatibility Settings > Repaint on MIDP Display setCurrent",
-		"Repaint on MIDP Display setCurrent",
+		"Compatibility Settings > Repaint on Display setCurrent",
+		"Repaint on Display setCurrent",
 		"By default, J2ME never explicitly makes a Canvas repaint itself when it is brought to the screen (set as current), the apps should do so when appropriate. This setting forces repaints to happen in that case, fixing apps that would get stuck in a blank or black screen at boot.",
 		"By default, J2ME never explicitly makes a Canvas repaint itself when it is brought to the screen (set as current), the apps should do so when appropriate. This setting forces repaints to happen in that case, fixing apps that would get stuck in a blank or black screen at boot.",
 		"compat_settings",
@@ -1671,7 +1671,7 @@ struct retro_core_option_definition core_options_v1 [] =
 	},
 	{
 		"freej2me_compatrepaintonsetcurrent",
-		"Repaint on MIDP Display setCurrent",
+		"Repaint on Display setCurrent",
 		"By default, J2ME never explicitly makes a Canvas repaint itself when it is brought to the screen (set as current), the apps should do so when appropriate. This setting forces repaints to happen in that case, fixing apps that would get stuck in a blank or black screen at boot.",
 		{
 			{ "on",  "Enabled"            },
@@ -1979,7 +1979,7 @@ static const struct retro_variable vars[] =
 	},
 	{ /* Force Canvas to repaint on MIDP setCurrent */
 		"freej2me_compatrepaintonsetcurrent",
-		"Repaint on MIDP Display setCurrent; off|on"
+		"Repaint on Display setCurrent; off|on"
 	},
 	{ /* Make all MIDlet fields volatile */
 		"freej2me_compatMakeFieldsVolatile",

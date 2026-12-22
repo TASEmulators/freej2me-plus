@@ -277,12 +277,7 @@ public class Display
 		try
 		{
 			// Star requires initializing the canvas before any paint.
-			if (current instanceof Canvas && Mobile.DoJaVersion > 51)
-			{
-				Canvas canvas = (Canvas) current;
-				canvas.initStar();
-				if(Mobile.compatRepaintOnSetCurrent) { canvas.repaint(); }
-			}
+			if (current instanceof Canvas && Mobile.DoJaVersion > 51) { ((Canvas)current).initStar(); }
 			
 			// Unlike MIDP, don't flush to screen. As Doja states: "if a frame
 			// transition occurs while the buffer has not yet been flushed, the
@@ -292,6 +287,7 @@ public class Display
 			// So we're extending that for everything (other Frame types are
 			// implemented by FJ2ME+ itself), and don't explicitly flush
 			// because that's the Refresh Thread's job.
+			if(Mobile.compatRepaintOnSetCurrent) { ((Canvas)current).repaint(); }
 		}
 		catch (Exception e)
 		{
