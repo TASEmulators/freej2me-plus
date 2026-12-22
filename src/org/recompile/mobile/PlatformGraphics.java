@@ -403,9 +403,9 @@ public abstract class PlatformGraphics implements DirectGraphics,
 			int vAlign = anchor & (TOP | BOTTOM | BASELINE | VCENTER);
 
 			// no hAlign flag set? Default to LEFT
-			if(hAlign == 0) { hAlign = LEFT; }
+			if(hAlign == 0) { hAlign = LEFT; anchor |= LEFT; }
 			// no vAlign flag set? Default to TOP
-			if(vAlign == 0) { vAlign = TOP; }
+			if(vAlign == 0) { vAlign = TOP; anchor |= TOP; }
 
 			if (hAlign != LEFT && hAlign != HCENTER && hAlign != RIGHT)
 			{
@@ -417,7 +417,7 @@ public abstract class PlatformGraphics implements DirectGraphics,
 			}
 			if (anchor != (hAlign | vAlign))
 			{
-				throw new IllegalArgumentException("Invalid anchor combination");
+				throw new IllegalArgumentException("Invalid anchor combination:" + anchor + " " + hAlign + " " + vAlign);
 			}
 		}
 
@@ -889,9 +889,9 @@ public abstract class PlatformGraphics implements DirectGraphics,
 			int vAlign = anchor & (TOP | BOTTOM | BASELINE | VCENTER);
 
 			// no hAlign flag set? Default to LEFT
-			if(hAlign == 0) { hAlign = LEFT; }
+			if(hAlign == 0) { hAlign = LEFT; anchor |= LEFT; }
 			// no vAlign flag set? Default to TOP
-			if(vAlign == 0) { vAlign = TOP; }
+			if(vAlign == 0) { vAlign = TOP; anchor |= TOP; }
 
 			if (hAlign != LEFT && hAlign != HCENTER && hAlign != RIGHT)
 			{
@@ -903,7 +903,7 @@ public abstract class PlatformGraphics implements DirectGraphics,
 			}
 			if (anchor != (hAlign | vAlign))
 			{
-				throw new IllegalArgumentException("Invalid anchor combination: " + anchor + " " + vAlign);
+				throw new IllegalArgumentException("Invalid anchor combination:" + anchor + " " + hAlign + " " + vAlign);
 			}
 		}
 
