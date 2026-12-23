@@ -161,6 +161,8 @@ public abstract class PhraseTrackBase
 		if(getState() == PLAYING) { throw new RuntimeException("Cannot set Phrase when the player is running"); }
 		if(p == null) { throw new NullPointerException("Cannot set a null phrase"); }
 
+		if(player != null) { player.close(); player = null; }
+		
 		try
 		{
 			phrase = p;
@@ -178,6 +180,8 @@ public abstract class PhraseTrackBase
 	{
 		if(getState() == PLAYING) { throw new RuntimeException("Cannot set AudioPhrase when the player is running"); }
 		if(p == null) { throw new NullPointerException("Cannot set a null AudioPhrase"); }
+
+		if(player != null) { player.close(); player = null; }
 
 		try
 		{
