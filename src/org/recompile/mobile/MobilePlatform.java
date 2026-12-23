@@ -929,7 +929,7 @@ public class MobilePlatform
 			 * Load up everything needed to play sound before the jar opens to minimize ingame stutters
 			 * this basically just loads up the synthesizers, as they're the biggest troublemakers.
 			 */
-			javax.microedition.media.Manager.prepareMediaEngine();
+			if(Mobile.sound) { javax.microedition.media.Manager.prepareMediaEngine(); }
 
 			loader.start();
 		}

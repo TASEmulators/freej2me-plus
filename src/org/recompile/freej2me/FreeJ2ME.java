@@ -745,6 +745,7 @@ public class FreeJ2ME
 
 	private boolean settingsChanged(boolean fromGUI)
 	{
+		if(fjGUI == null || !fjGUI.hasLoadedFile()) { return false; }
 		boolean hasRotated = Mobile.updateSettings();
 
 		boolean needsResChange = Mobile.lcdWidth != lcdWidth || Mobile.lcdHeight != lcdHeight || hasRotated;

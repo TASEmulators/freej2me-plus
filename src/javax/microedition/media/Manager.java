@@ -168,7 +168,7 @@ public class Manager
 
 	public static void playTone(final int note, int duration, int volume) throws MediaException
 	{
-		if(Mobile.sound == false) { return; }
+		if(!Mobile.sound) { return; }
 
 		Mobile.log(Mobile.LOG_DEBUG, Manager.class.getName() + ": " + "Play Tone");
 

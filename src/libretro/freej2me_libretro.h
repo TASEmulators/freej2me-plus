@@ -416,8 +416,8 @@ struct retro_core_option_v2_definition core_options[] =
 		"freej2me_sound",
 		"System > Virtual Phone Sound (Core Restart required)",
 		"Virtual Phone Sound (Core Restart required)",
-		"Enables or disables the virtual phone's ability to load and play audio samples/tones. Some games require support for codecs not yet implemented, or have issues that can be worked around by disabling audio in FreeJ2ME. If a game doesn't run or has issues during longer sessions, try disabling this option.",
-		"Enables or disables the virtual phone's ability to load and play audio samples/tones. Some games require support for codecs not yet implemented, or have issues that can be worked around by disabling audio in FreeJ2ME. If a game doesn't run or has issues during longer sessions, try disabling this option.",
+		"Enables or disables the virtual phone's ability to load and play audio samples/tones. Some games require support for codecs not yet implemented, or have issues that can be worked around by disabling audio in FreeJ2ME. Reduces memory usage by a decent amount, and if a game doesn't run or has issues during longer sessions, try disabling this option.",
+		"Enables or disables the virtual phone's ability to load and play audio samples/tones. Some games require support for codecs not yet implemented, or have issues that can be worked around by disabling audio in FreeJ2ME. Reduces memory usage by a decent amount, and if a game doesn't run or has issues during longer sessions, try disabling this option.",
 		"system_settings",
 		{
 			{ "on",  "On"  },
@@ -1266,7 +1266,7 @@ struct retro_core_option_definition core_options_v1 [] =
 	{
 		"freej2me_sound",
 		"Virtual Phone Sound (Core Restart required)",
-		"Enables or disables the virtual phone's ability to load and play audio samples/tones. Some games require support for codecs not yet implemented, or have issues that can be worked around by disabling audio in FreeJ2ME (ID Software games such as DOOM II RPG having memory leaks with MIDI samples being one example). If a game doesn't run or has issues during longer sessions, try disabling this option.",
+		"Enables or disables the virtual phone's ability to load and play audio samples/tones. Some games require support for codecs not yet implemented, or have issues that can be worked around by disabling audio in FreeJ2ME. Reduces memory usage by a decent amount, and if a game doesn't run or has issues during longer sessions, try disabling this option.",
 		{
 			{ "on",  "On"  },
 			{ "off", "Off" },

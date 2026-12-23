@@ -339,12 +339,12 @@ public class Config
 			sysSettings.put("textfont", "Default");
 			sysSettings.put("netplayDeviceName", "FreeJ2ME-Plus");
 			sysSettings.put("lang", "auto");
-			// AWT Inputs
-			updateAWTInputs();
 			saveSystemConfig();
 		}
 		readConfig(sFile, sysSettings);
 		cleanSystemSettings();
+		// AWT Inputs
+		updateAWTInputs();
 	}
 
 	public void saveConfig() { saveFile(cFile, settings); }

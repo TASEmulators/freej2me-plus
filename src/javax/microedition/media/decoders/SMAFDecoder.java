@@ -1773,7 +1773,7 @@ public final class SMAFDecoder
 						}
 						offset++; // Move out of offset containing 0xF7 or the last byte according to size (in case there's no 0xF7), as the next one is the next status byte
 
-						Mobile.log(Mobile.LOG_DEBUG, SMAFDecoder.class.getName() + ": " + "SysEx event received");
+						Mobile.log(Mobile.LOG_WARNING, SMAFDecoder.class.getName() + ": " + "SysEx event received (app might be doing something unsupported)");
 						writeVoiceRegister(exclusiveMessage, totalDuration);
 					}
 					else
