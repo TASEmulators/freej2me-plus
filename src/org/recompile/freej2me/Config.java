@@ -20,6 +20,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Vector;
 
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
@@ -106,6 +107,12 @@ public class Config
 
 	public HashMap<String, String> settings = new HashMap<String, String>(48);
 	public HashMap<String, String> sysSettings = new HashMap<String, String>(16);
+
+	// How many apps File > Open Recent remembers. Does anyone need more than 5?
+	// Gonna wait for that, don't want to clutter FJ2ME+'s sys config too much.
+	public static final int MAX_RECENT_APPS = 5;
+
+	public final Vector<String> recentApps = new Vector<String>();
 
 	public Config()
 	{
@@ -343,11 +350,55 @@ public class Config
 		}
 		readConfig(sFile, sysSettings);
 		cleanSystemSettings();
+		loadRecentApps();
 		// AWT Inputs
 		updateAWTInputs();
 	}
 
 	public void saveConfig() { saveFile(cFile, settings); }
+
+	private void loadRecentApps()
+	{
+		for (int i = 0; i < MAX_RECENT_APPS; i++)
+		{
+			String app = sysSettings.get("recentApp" + i);
+			if (app == null) { break; }
+
+			recentApps.addElement(app);
+		}
+	}
+
+	public void addRecentApp(String path)
+	{
+		while (recentApps.removeElement(path)) { } // Don't list the same app more than once
+
+		recentApps.insertElementAt(path, 0);
+		while (recentApps.size() > MAX_RECENT_APPS) { recentApps.removeElementAt(recentApps.size() - 1); }
+
+		saveRecentApps();
+	}
+
+	public void clearRecentApps()
+	{
+		recentApps.clear();
+		saveRecentApps();
+	}
+
+	private void saveRecentApps()
+	{
+		// Some safeguards because a recent app will come here before a jar loads,
+		// so the system dir may not exist yet.
+		File dir = new File(systemPath);
+		if (!dir.exists()) { dir.mkdirs(); }
+
+		for (int i = 0; i < MAX_RECENT_APPS; i++)
+		{
+			if (i < recentApps.size()) { sysSettings.put("recentApp" + i, recentApps.elementAt(i)); }
+			else { sysSettings.remove("recentApp" + i); }
+		}
+
+		saveSystemConfig();
+	}
 
 	public void saveSystemConfig() { saveFile(sFile, sysSettings); }
 

@@ -59,6 +59,7 @@ import javax.swing.ButtonGroup;
 import javax.swing.JButton;
 import javax.swing.JCheckBox;
 import javax.swing.JCheckBoxMenuItem;
+import javax.swing.JComponent;
 import javax.swing.JDialog;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
@@ -294,6 +295,7 @@ public final class FJGUI
 	final JMenuItem compatSettingsMenu = new JMenuItem(Internationalization.textFor("ui.compat.title", "Compatibility Settings"));
 	final JMenuItem netplayMenu = new JMenuItem(Internationalization.textFor("ui.menu.file.netplay", "Netplay - Find Players"));
 	final JMenuItem saveManagerMenu = new JMenuItem(Internationalization.textFor("ui.menu.file.saves", "Save Manager"));
+	final JMenu recentMenu = new JMenu(Internationalization.textFor("ui.menu.file.recent", "Open Recent"));
 
 	final JMenuItem showPlayer = new JMenuItem(Internationalization.textFor("ui.menu.file.player", "J2ME Media Player"));
 
@@ -1305,6 +1307,8 @@ public final class FJGUI
 		//add menu items to menus
 		fileMenu.add(openMenuItem);
 		fileMenu.add(openSpMenuItem);
+		fileMenu.add(recentMenu);
+		updateRecentMenu();
 		fileMenu.add(netplayMenu);
 		fileMenu.add(saveManagerMenu);
 		fileMenu.add(restartMenuItem);
@@ -1651,6 +1655,57 @@ public final class FJGUI
 		}
 	}
 
+	private void updateRecentMenu()
+	{
+		recentMenu.removeAll();
+
+		for (int i = 0; i < config.recentApps.size(); i++)
+		{
+			String path = config.recentApps.elementAt(i);
+			File file = loadRecentFile(path);
+
+			if (file == null || !file.isFile()) { continue; }
+
+			JMenuItem item = new JMenuItem(file.getName());
+			item.setToolTipText(path);
+			item.setActionCommand("Recent");
+			item.putClientProperty("recentPath", path);
+			item.addActionListener(menuItemListener);
+			recentMenu.add(item);
+		}
+
+		recentMenu.setEnabled(recentMenu.getItemCount() > 0);
+		if (recentMenu.getItemCount() == 0) { return; }
+
+		recentMenu.addSeparator();
+
+		JMenuItem clear = new JMenuItem(Internationalization.textFor("ui.menu.file.recent.clear", "Clear List"));
+		clear.setActionCommand("ClearRecent");
+		clear.addActionListener(menuItemListener);
+		recentMenu.add(clear);
+	}
+
+	private static File loadRecentFile(String path)
+	{
+		try
+		{
+			java.net.URI uri = new java.net.URI(path);
+			if (uri.getScheme() != null) { return new File(uri); }
+		}
+		catch (Exception e) { }
+
+		return new File(path);
+	}
+
+	/** Remembers an app in File > Open Recent. */
+	private void addAsRecent(String path)
+	{
+		if (config == null || path == null) { return; }
+
+		config.addRecentApp(path);
+		updateRecentMenu();
+	}
+
 	private void updateRadioGroup(JCheckBoxMenuItem[] options, String[] values, String settingKey, boolean isSysSetting)
 	{
 		String currentValue = isSysSetting ? config.sysSettings.get(settingKey) : config.settings.get(settingKey);
@@ -1689,9 +1744,30 @@ public final class FJGUI
 						loadJarFile(jarfile);
 					} else {
 						Mobile.getPlatform().fileName = jarfile;
+						addAsRecent(jarfile);
 						showRestartDialog(false);
 					}
 				}
+			}
+			else if (command.equals("Recent"))
+			{
+				String path = (String)((JComponent)a.getSource()).getClientProperty("recentPath");
+				if (path == null) { return; }
+
+				jarfile = path;
+
+				if (!hasLoadedFile()) { loadJarFile(jarfile); }
+				else
+				{
+					Mobile.getPlatform().fileName = jarfile;
+					addAsRecent(jarfile);
+					showRestartDialog(false);
+				}
+			}
+			else if (command.equals("ClearRecent"))
+			{
+				config.clearRecentApps();
+				updateRecentMenu();
 			}
 			else if (command.equals("OpenSp"))
 			{
@@ -1913,6 +1989,7 @@ public final class FJGUI
 	{
 		jarfile = jarpath;
 		fileLoaded = true;
+		addAsRecent(jarpath);
 		firstLoad = true;
 		optionMenu.setEnabled(true);
 		debugMenu.setEnabled(true);
