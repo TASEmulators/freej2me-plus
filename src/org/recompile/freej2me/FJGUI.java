@@ -78,6 +78,7 @@ import javax.swing.border.TitledBorder;
 import org.recompile.mobile.Mobile;
 import org.recompile.mobile.MobilePlatform;
 import org.recompile.freej2me.debug.ObjectMemoryViewerDialog;
+import org.recompile.freej2me.saves.SaveManager;
 import org.recompile.freej2me.gamepad.GamepadReader;
 import org.recompile.freej2me.gamepad.MacGamepadReader;
 import org.recompile.freej2me.gamepad.LinuxGamepadReader;
@@ -292,6 +293,7 @@ public final class FJGUI
 	final JMenuItem mapInputs = new JMenuItem(Internationalization.textFor("ui.menu.file.inputs", "Manage Inputs"));
 	final JMenuItem compatSettingsMenu = new JMenuItem(Internationalization.textFor("ui.compat.title", "Compatibility Settings"));
 	final JMenuItem netplayMenu = new JMenuItem(Internationalization.textFor("ui.menu.file.netplay", "Netplay - Find Players"));
+	final JMenuItem saveManagerMenu = new JMenuItem(Internationalization.textFor("ui.menu.file.saves", "Save Manager"));
 
 	final JMenuItem showPlayer = new JMenuItem(Internationalization.textFor("ui.menu.file.player", "J2ME Media Player"));
 
@@ -774,6 +776,7 @@ public final class FJGUI
 		mapInputs.setActionCommand("MapInputs");
 		compatSettingsMenu.setActionCommand("CompatSettings");
 		netplayMenu.setActionCommand("Netplay");
+		saveManagerMenu.setActionCommand("SaveManager");
 		swingButtons[3].setActionCommand("ApplyInputs");
 		swingButtons[4].setActionCommand("CancelInputs");
 		swingButtons[5].setActionCommand("CloseCompat");
@@ -783,6 +786,7 @@ public final class FJGUI
 		openMenuItem.addActionListener(menuItemListener);
 		openSpMenuItem.addActionListener(menuItemListener);
 		netplayMenu.addActionListener(menuItemListener);
+		saveManagerMenu.addActionListener(menuItemListener);
 		restartMenuItem.addActionListener(menuItemListener);
 		closeMenuItem.addActionListener(menuItemListener);
 		bgFgMenuItem.addActionListener(menuItemListener);
@@ -1296,11 +1300,13 @@ public final class FJGUI
 		restartMenuItem.setEnabled(false);
 		pauseRes.setEnabled(false);
 		scrShot.setEnabled(false);
+		saveManagerMenu.setEnabled(true); // This is only usable with no app loaded.
 
 		//add menu items to menus
 		fileMenu.add(openMenuItem);
 		fileMenu.add(openSpMenuItem);
 		fileMenu.add(netplayMenu);
+		fileMenu.add(saveManagerMenu);
 		fileMenu.add(restartMenuItem);
 		fileMenu.add(closeMenuItem);
 		fileMenu.addSeparator();
@@ -1713,6 +1719,12 @@ public final class FJGUI
 				dialog.setLocationRelativeTo(main);
 				dialog.setVisible(true);
 			}
+			else if(command.equals("SaveManager"))
+			{
+				SaveManagerDialog dialog = new SaveManagerDialog(main, new File(Mobile.getPlatform().dataPath, "rms"));
+				dialog.setLocationRelativeTo(main);
+				dialog.setVisible(true);
+			}
 			else if(command.equals("ChangeResolution"))
 			{
 				// Highlight the resolution currently in use.
@@ -1909,6 +1921,9 @@ public final class FJGUI
 		restartMenuItem.setEnabled(true);
 		pauseRes.setEnabled(true);
 		scrShot.setEnabled(true);
+		// Save manager needs to be disabled. Since a loaded suite keeps its records in memory,
+		// modifying those in the manager has a risk, so just disable the feature outright.
+		saveManagerMenu.setEnabled(false);
 
 		main.setResizable(true);
 	}

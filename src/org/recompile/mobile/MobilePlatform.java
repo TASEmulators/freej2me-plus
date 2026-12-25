@@ -74,7 +74,7 @@ public class MobilePlatform
 	public MIDletLoader loader;
 	public static Displayable displayable;
 
-	public String dataPath = "";
+	public String dataPath = ".";
 	public static String fileName = null;
 	public static String spFileName = null;
 	private static String kjxJadFileName = null; // Static so that we can delete the extracted jar and jad files if needed

@@ -1088,6 +1088,13 @@ public class RecordStore
 	// These two are used so that FreeJ2ME-Plus matches SquirrelJME's save layout
 	public static final String generateBaseName(String owner, String name)
 	{
+		return generateBaseName(owner, Mobile.getPlatform().loader.suitename, name);
+	}
+
+	// Same naming, with the suite passed in rather than taken from the loader, so that names can also
+	// be generated for a suite that isn't loaded yet (pretty much only used by the save manager).
+	public static final String generateBaseName(String owner, String suiteName, String name)
+	{
 		String base64Encoded = "";
 
 		try
@@ -1098,7 +1105,7 @@ public class RecordStore
 		}
 		catch (Exception e) { Mobile.log(Mobile.LOG_ERROR, RecordStore.class.getName() + ": Failed to properly encode the recordStore's disk name!"); }
 
-		return String.format("%08x%02d%s", ownerHashcode(owner, Mobile.getPlatform().loader.suitename), name.length(), base64Encoded);
+		return String.format("%08x%02d%s", ownerHashcode(owner, suiteName), name.length(), base64Encoded);
 	}
 
 	public static final int ownerHashcode(String owner, String name) { return name.hashCode() ^ owner.hashCode(); }
@@ -1123,6 +1130,37 @@ public class RecordStore
 		}
 	}
 	
+	// Returns a Base64-encoded dir name converted to its original string for
+	// visualization in the Save Manager.
+	public static String parseBaseDirName(String dirName)
+	{
+		if (dirName == null || dirName.length() < 10 || dirName.indexOf('_') != 8) { return null; }
+
+		String hashPart = dirName.substring(0, 8);
+
+		for (int i = 0; i < hashPart.length(); i++)
+		{
+			char c = hashPart.charAt(i);
+			if ((c < '0' || c > '9') && (c < 'a' || c > 'f')) { return null; }
+		}
+
+		String b64 = dirName.substring(9).replace('-', '+').replace('_', '/');
+		if (b64.length() == 0 || (b64.length() % 4) == 1) { return null; }
+
+		while ((b64.length() % 4) != 0) { b64 += "="; }
+
+		try
+		{
+			String decoded = new String(Base64Util.decode(b64), "UTF-8");
+
+			if (!String.format("%08x", decoded.hashCode()).equals(hashPart)) { return null; }
+			if (!dirName.equals(generateDirName(decoded))) { return null; }
+
+			return decoded;
+		}
+		catch (Exception e) { return null; }
+	}
+
 	private static File resolveRmsDir(String suiteName, boolean createIfMissing) throws RecordStoreException
 	{
 		File rmsRoot = new File(Mobile.getPlatform().dataPath + "./rms");
