@@ -472,18 +472,16 @@ public class PlatformPlayer implements Player
 
 	public void notifyListeners(String event, Object eventData)
 	{
-		// Paused events will never happen for these three
+		// Paused events will never happen for these four
 
 		for(int i=0; i<listeners.size(); i++)
 		{
-			if(event == PlayerListener.LOOPED) { event = PlayerListener.END_OF_MEDIA; }
-			listeners.get(i).playerUpdate(this, event, eventData);
+			listeners.get(i).playerUpdate(this, (event == PlayerListener.LOOPED) ? PlayerListener.END_OF_MEDIA : event, eventData);
 		}
 
 		for(int i=0; i < siemensListeners.size(); i++)
 		{
-			if(event == PlayerListener.LOOPED) { event = PlayerListener.END_OF_MEDIA; }
-			siemensListeners.get(i).playerUpdate((com.siemens.mp.media.Player) this, event, eventData);
+			siemensListeners.get(i).playerUpdate((com.siemens.mp.media.Player) this, (event == PlayerListener.LOOPED) ? PlayerListener.END_OF_MEDIA : event, eventData);
 		}
 
 		if(nokiaListener != null)
