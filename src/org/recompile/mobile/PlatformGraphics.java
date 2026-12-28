@@ -425,7 +425,7 @@ public abstract class PlatformGraphics implements DirectGraphics,
 		x = AnchorX(x, image.getWidth(), anchor);
 		y = AnchorY(y, image.getHeight(), anchor);
 
-		drawRGB(image.getDataBuffer(), 0, image.getWidth(), x, y, image.getWidth(), image.getHeight(), true);
+		drawRGB(image.getDataBuffer(), 0, image.getWidth(), x, y, image.getWidth(), image.getHeight(), image.hasAlpha());
 	}
 
 	public void drawImage(Image image, int x, int y)
@@ -536,7 +536,7 @@ public abstract class PlatformGraphics implements DirectGraphics,
 		{
 			x = AnchorX(x, subw, anchor);
 			y = AnchorY(y, subh, anchor);
-			drawRGB(image.getDataBuffer(), subx + (suby * image.getWidth()), image.getWidth(), x, y, subw, subh, true);
+			drawRGB(image.getDataBuffer(), subx + (suby * image.getWidth()), image.getWidth(), x, y, subw, subh, image.hasAlpha());
 		}
 		else
 		{

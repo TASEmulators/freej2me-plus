@@ -46,11 +46,46 @@ public class PlatformImage
 
 	private boolean is2bpp = false; // SIEMENS: False = 1bpp, True = 2bpp
 
+	/*
+	 * Image's current alpha mode. 0 means it is currently unknown (will be checked in the
+	 * hasAlpha() call), 1 means that the image is fully opaque (which in turn means
+	 * drawImage and drawRegion can skip alpha blending entirely) and 2 means the image
+	 * has at least one transparent pixel, so alpha blending must be done.
+	 */
+	private byte alphaMode = 0;
+
 	public BufferedImage getCanvas() { return canvas; }
 
 	public int[] getDataBuffer() { return dataBuffer; }
 
-	public void setCanvas(BufferedImage newCanvas) { canvas = newCanvas; }
+	public void setCanvas(BufferedImage newCanvas) { canvas = newCanvas; alphaMode = 0; }
+
+	public boolean hasAlpha()
+	{
+		// Mutable images can be drawn to at any time, and with any alpha
+		// value, we force blending on those to be safe.
+		if(isMutable) { return true; }
+
+		if(alphaMode == 0)
+		{
+			final int[] data = dataBuffer;
+
+			// Start by assuming the whole image is opaque.
+			alphaMode = 1;
+
+			if(data != null)
+			{
+				for(int i = 0; i < data.length; i++)
+				{
+					// We got a pixel with transparency on it, thus we need
+					// blending.
+					if((data[i] >>> 24) != 0xFF) { alphaMode = 2; break; }
+				}
+			}
+		}
+
+		return alphaMode == 2;
+	}
 
 	/*
 	 * Previously these reused the same graphics object, but this lead to issues due
