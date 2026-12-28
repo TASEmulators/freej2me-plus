@@ -208,20 +208,6 @@ public class Mobile
 	public static boolean MCV3ShowTimeMetrics = false;
 	public static boolean MCV3ShowHeapUsage = false;
 
-	// Keycode modifiers
-	public static boolean blackberry89 = false;
-	public static boolean kddi = false;
-	public static boolean lg = false;
-	public static boolean motorola = false;
-	public static boolean motoV8 = false;
-	public static boolean motoTriplets = false;
-	public static boolean motoA1000 = false;
-	public static boolean motoIDEN = false;
-	public static boolean nokiaKeyboard = false;
-	public static boolean sagem = false;
-	public static boolean siemens = false;
-	public static boolean skt = false;
-
 	/*
 	 * For AWTGUI, the input array is as follows:    [LeftSoft, RightSoft, Up, Left, Fire, Right, Down, 1, 2, 3, 4, 5, 6, 7, 8, 9, *, 0, #, CLR, Fast-Forward, Screenshot, Pause/Resume, BG/FG]
 	 * While on Libretro, it's:                      [Up, Down, Left, Right, 9, 7, 0, Fire, RightSoft, LeftSoft, 1,  3,  *,  #,  2,  4,  6,  8,  5, CLR] // Fast-Forward, pause/resume, and screenshot are frontend-governed. BG/FG is not supported because we are out of gamepad keys
@@ -229,6 +215,116 @@ public class Mobile
 	 */
 	private static final int[] awtguiKeycodes      = {9,  8,    0,     2,    7, 3, 1, 10,    14,         11,     15, 18, 16,  5, 17,  4, 12,  6, 13, 19, 20, 21, 22, 23, 24};
 	private static final String[] keyArray = {"Up", "Down", "Left", "Right", "9", "7", "0", "Fire", "RightSoft", "LeftSoft", "1", "3", "*", "#", "2", "4", "6", "8", "5", "CLR", "Fast Forward", "Screenshot", "MIDlet Pause/Resume", "MIDlet FG/BG", "Next Frame"};
+
+	// Key constants for addressing the vendor keycode matrix below. Mostly here
+	// to improve readability compared to just hardcoding indices in getMobileKey() and others.
+	public static final byte KEY_UP    = 0;
+	public static final byte KEY_DOWN  = 1;
+	public static final byte KEY_LEFT  = 2;
+	public static final byte KEY_RIGHT = 3;
+	public static final byte KEY_9     = 4;
+	public static final byte KEY_7     = 5;
+	public static final byte KEY_0     = 6;
+	public static final byte KEY_FIRE  = 7;
+	public static final byte KEY_SOFT2 = 8;
+	public static final byte KEY_SOFT1 = 9;
+	public static final byte KEY_1     = 10;
+	public static final byte KEY_3     = 11;
+	public static final byte KEY_STAR  = 12;
+	public static final byte KEY_POUND = 13;
+	public static final byte KEY_2     = 14;
+	public static final byte KEY_4     = 15;
+	public static final byte KEY_6     = 16;
+	public static final byte KEY_8     = 17;
+	public static final byte KEY_5     = 18;
+	public static final byte KEY_CLR   = 19;
+	public static final byte KEY_AMOUNT = 20; // Amount of keys each layout has.
+
+	// Vendor-specific keycode overrides. These follow the libretro indexing (up, down, left, right...)
+	private static final int[][] vendorKeycodes =
+	{
+		// Nokia/Sony Ericsson/Default
+		{
+			-1, -2, -3, -4, Canvas.KEY_NUM9, Canvas.KEY_NUM7, Canvas.KEY_NUM0,
+			-5, -7, -6, Canvas.KEY_NUM1, Canvas.KEY_NUM3, Canvas.KEY_STAR, Canvas.KEY_POUND, Canvas.KEY_NUM2, Canvas.KEY_NUM4,
+			Canvas.KEY_NUM6, Canvas.KEY_NUM8, Canvas.KEY_NUM5, Canvas.KEY_CLR,
+		},
+		// Blackberry 8220, 8520, 8800, 8900, 9000, 9500 keycodes
+		{
+			1, 6, 2, 5, Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE,
+			100, 112, 113, Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE,
+			Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE, -88,
+		},
+		// KDDI
+		{
+			1, 6, 2, 5, Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE,
+			8, 21, 20, Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE,
+			Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE, 8,
+		},
+		// LG
+		{
+			-1, -2, -3, -4, Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE,
+			-5, -203, -202, Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE,
+			Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE, -204,
+		},
+		// Motorola E1000/Alcatel/Softbank
+		{
+			-1, -6, -2, -5, Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE,
+			-20, -22, -21, Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE,
+			Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE, 8,
+		},
+		// Motorola Triplets
+		{
+			1, 6, 2, 5, Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE,
+			20, 22, 21, Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE,
+			Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE, 8,
+		},
+		// Motorola V8
+		{
+			-1, -2, -3, -4, Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE,
+			-5, -22, -21, Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE,
+			Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE, 8,
+		},
+		// Motorola A1000
+		{
+			-1, -2, -3, -4, Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE,
+			13, -11, -10, Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE,
+			Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE, 8,
+		},
+		// Motorola iDEN
+		{
+			-1, -6, -2, -5, Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE,
+			-23, -22, -21, Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE,
+			Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE, 8,
+		},
+		// Nokia Keyboard
+		{
+			-1, -2, -3, -4, 110, 118, 109,
+			-5, -7, -6, 114, 121, 117, 106, 116, 102,
+			104, 98, 103, 8,
+		},
+		// Sagem
+		{
+			-1, -2, -3, -4, Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE,
+			-5, -6, -7, Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE,
+			Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE, 8,
+		},
+		// Siemens
+		{
+			-59, -60, -61, -62, Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE,
+			-26, -4, -1, Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE,
+			Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE, 8,
+		},
+		// SKT
+		{
+			Canvas.KEY_UP, Canvas.KEY_DOWN, Canvas.KEY_LEFT, Canvas.KEY_RIGHT, Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE,
+			Canvas.KEY_FIRE, Canvas.KEY_COMR, Canvas.KEY_COML, Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE,
+			Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE, Canvas.KEY_CLR,
+		}
+	};
+
+	// FreeJ2ME-Plus starts with the default Nokia/SE layout.
+	private static int currentKeylayout = 0;
 
 	// Set whether audio should be enabled or not. Can work around jars that crash FreeJ2ME due to audio
 	public static boolean sound = true;
@@ -258,143 +354,6 @@ public class Mobile
 	// Vibration support for Libretro
 	public static int vibrationDuration = 0;
 	public static int vibrationStrength = 0xFFFF;
-
-	// Blackberry 8220, 8520, 8800, 8900, 9000, 9500 keycodes
-	public static final int BLACKBERRY89_UP    = 1;
-	public static final int BLACKBERRY89_DOWN  = 6;
-	public static final int BLACKBERRY89_LEFT  = 2;
-	public static final int BLACKBERRY89_RIGHT = 5;
-	public static final int BLACKBERRY89_SOFT1 = 113;
-	public static final int BLACKBERRY89_SOFT2 = 112;
-	public static final int BLACKBERRY89_FIRE = 100;
-	public static final int BLACKBERRY89_CLR = -88;
-	//public static final int BLACKBERRY89_NUM0  = 109;
-	//public static final int BLACKBERRY89_NUM1  = 114;
-	//public static final int BLACKBERRY89_NUM2  = 116;
-	//public static final int BLACKBERRY89_NUM3  = 121;
-	//public static final int BLACKBERRY89_NUM4  = 102;
-	//public static final int BLACKBERRY89_NUM5  = 103;
-	//public static final int BLACKBERRY89_NUM6  = 104;
-	//public static final int BLACKBERRY89_NUM7  = 118;
-	//public static final int BLACKBERRY89_NUM8  = 98;
-	//public static final int BLACKBERRY89_NUM9  = 110;
-	//public static final int BLACKBERRY89_STAR  = 117;
-	//public static final int BLACKBERRY89_POUND = 106;
-	
-	//KDDI keycodes
-	public static final int KDDI_UP    = 1;
-	public static final int KDDI_DOWN  = 6;
-	public static final int KDDI_LEFT  = 2;
-	public static final int KDDI_RIGHT = 5;
-	public static final int KDDI_SOFT1 = 20;
-	public static final int KDDI_SOFT2 = 21;
-	public static final int KDDI_FIRE  = 8; // TODO, ELEVATOR ACTION doesn't use this key for anything, CLR takes its place so let's duplicate for now
-	public static final int KDDI_CLR   = 8;
-
-	//LG keycodes
-	public static final int LG_UP    = -1;
-	public static final int LG_DOWN  = -2;
-	public static final int LG_LEFT  = -3;
-	public static final int LG_RIGHT = -4;
-	public static final int LG_SOFT1 = -202;
-	public static final int LG_SOFT2 = -203;
-	public static final int LG_FIRE  = -5;
-	public static final int LG_CLR   = -204;
-
-	//Motorola E1000/Alcatel/Softbank keycodes
-	public static final int MOTOROLA_UP    = -1;
-	public static final int MOTOROLA_DOWN  = -6;
-	public static final int MOTOROLA_LEFT  = -2;
-	public static final int MOTOROLA_RIGHT = -5;
-	public static final int MOTOROLA_SOFT1 = -21;
-	public static final int MOTOROLA_SOFT2 = -22;
-	public static final int MOTOROLA_FIRE  = -20;
-
-	//Motorola V8 keycodes
-	public static final int MOTOV8_UP    = -1;
-	public static final int MOTOV8_DOWN  = -2;
-	public static final int MOTOV8_LEFT  = -3;
-	public static final int MOTOV8_RIGHT = -4;
-	public static final int MOTOV8_SOFT1 = -21;
-	public static final int MOTOV8_SOFT2 = -22;
-	public static final int MOTOV8_FIRE  = -5;
-
-	//Motorola Triplets keycodes
-	public static final int TRIPLETS_UP    = 1;
-	public static final int TRIPLETS_DOWN  = 6;
-	public static final int TRIPLETS_LEFT  = 2;
-	public static final int TRIPLETS_RIGHT = 5;
-	public static final int TRIPLETS_SOFT1 = 21;
-	public static final int TRIPLETS_SOFT2 = 22;
-	public static final int TRIPLETS_FIRE  = 20;
-
-	//Motorola A1000 keycodes
-	public static final int MOTOA1000_UP    = -1;
-	public static final int MOTOA1000_DOWN  = -2;
-	public static final int MOTOA1000_LEFT  = -3;
-	public static final int MOTOA1000_RIGHT = -4;
-	public static final int MOTOA1000_SOFT1 = -10;
-	public static final int MOTOA1000_SOFT2 = -11;
-	public static final int MOTOA1000_FIRE  =  13;
-
-	//Motorola iDEN keycodes (TODO: More research, too few apps that use this)
-	public static final int MOTOIDEN_UP    = -1;
-	public static final int MOTOIDEN_DOWN  = -6;
-	public static final int MOTOIDEN_LEFT  = -2;
-	public static final int MOTOIDEN_RIGHT = -5;
-	public static final int MOTOIDEN_SOFT1 = -21;
-	public static final int MOTOIDEN_SOFT2 = -22;
-	public static final int MOTOIDEN_FIRE  = -23;
-
-	//Nokia keycodes
-	public static final int NOKIA_UP    = -1; // KEY_UP_ARROW = -1;
-	public static final int NOKIA_DOWN  = -2; // KEY_DOWN_ARROW = -2;
-	public static final int NOKIA_LEFT  = -3; // KEY_LEFT_ARROW = -3;
-	public static final int NOKIA_RIGHT = -4; // KEY_RIGHT_ARROW = -4;
-	public static final int NOKIA_SOFT1 = -6; // KEY_SOFTKEY1 = -6; (Left Soft)
-	public static final int NOKIA_SOFT2 = -7; // KEY_SOFTKEY2 = -7; (Right Soft)
-	public static final int NOKIA_SOFT3 = -5; // KEY_SOFTKEY3 = -5; (Fire)
-	public static final int NOKIA_END   = -11; // KEY_END = -11;
-	public static final int NOKIA_SEND  = -10; // KEY_SEND = -10;
-
-	//Nokia keyboard keycodes
-	public static final int NOKIAKB_UP    = -1; // KEY_UP_ARROW = -1;
-	public static final int NOKIAKB_DOWN  = -2; // KEY_DOWN_ARROW = -2;
-	public static final int NOKIAKB_LEFT  = -3; // KEY_LEFT_ARROW = -3;
-	public static final int NOKIAKB_RIGHT = -4; // KEY_RIGHT_ARROW = -4;
-	public static final int NOKIAKB_SOFT1 = -6; // KEY_SOFTKEY1 = -6; (Left Soft)
-	public static final int NOKIAKB_SOFT2 = -7; // KEY_SOFTKEY2 = -7; (Right Soft)
-	public static final int NOKIAKB_SOFT3 = -5; // KEY_SOFTKEY3 = -5; (Fire)
-	public static final int NOKIAKB_NUM0  = 109;
-	public static final int NOKIAKB_NUM1  = 114;
-	public static final int NOKIAKB_NUM2  = 116;
-	public static final int NOKIAKB_NUM3  = 121;
-	public static final int NOKIAKB_NUM4  = 102;
-	public static final int NOKIAKB_NUM5  = 103;
-	public static final int NOKIAKB_NUM6  = 104;
-	public static final int NOKIAKB_NUM7  = 118;
-	public static final int NOKIAKB_NUM8  = 98;
-	public static final int NOKIAKB_NUM9  = 110;
-	public static final int NOKIAKB_STAR  = 117;
-	public static final int NOKIAKB_POUND = 106;
-
-	//Sagem keycodes (just nokia with inverted softkeys)
-	public static final int SAGEM_UP    = -1; // KEY_UP_ARROW = -1;
-	public static final int SAGEM_DOWN  = -2; // KEY_DOWN_ARROW = -2;
-	public static final int SAGEM_LEFT  = -3; // KEY_LEFT_ARROW = -3;
-	public static final int SAGEM_RIGHT = -4; // KEY_RIGHT_ARROW = -4;
-	public static final int SAGEM_SOFT1 = -7; // KEY_SOFTKEY1 = -7; (Left Soft)
-	public static final int SAGEM_SOFT2 = -6; // KEY_SOFTKEY2 = -6; (Right Soft)
-	public static final int SAGEM_SOFT3 = -5; // KEY_SOFTKEY3 = -5; (Fire)
-
-	//Siemens keycodes
-	public static final int SIEMENS_UP    = -59;
-	public static final int SIEMENS_DOWN  = -60;
-	public static final int SIEMENS_LEFT  = -61;
-	public static final int SIEMENS_RIGHT = -62;
-	public static final int SIEMENS_SOFT1 = -1;
-	public static final int SIEMENS_SOFT2 = -4;
-	public static final int SIEMENS_FIRE  = -26;
 
 	public static MobilePlatform getPlatform() { return platform; }
 
@@ -440,587 +399,122 @@ public class Mobile
 
 	public static final int getMobileKey(int keycode)
 	{
-		// These keys are overridden by the modifier variables (comments simulate the Libretro interface with a NS Pro Controller)
-		if(blackberry89)
-		{
-			switch(keycode)
-			{
-				case 0:  return BLACKBERRY89_UP; // Up
-				case 1:  return BLACKBERRY89_DOWN; // Down
-				case 2:  return BLACKBERRY89_LEFT; // Left
-				case 3:  return BLACKBERRY89_RIGHT; // Right
-				case 7:  return BLACKBERRY89_FIRE; // Y
-				case 8:  return BLACKBERRY89_SOFT2; // Start
-				case 9:  return BLACKBERRY89_SOFT1; // Select
-				case 19: return BLACKBERRY89_CLR;
-			}
-		}
-		if(kddi)
-		{
-			switch(keycode)
-			{
-				case 0:  return KDDI_UP; // Up
-				case 1:  return KDDI_DOWN; // Down
-				case 2:  return KDDI_LEFT; // Left
-				case 3:  return KDDI_RIGHT; // Right
-				case 7:  return KDDI_FIRE; // Y
-				case 8:  return KDDI_SOFT2; // Start
-				case 9:  return KDDI_SOFT1; // Select
-				case 19: return KDDI_CLR;
-			}
-		}
-		if(lg)
-		{
-			switch(keycode)
-			{
-				case 0:  return LG_UP; // Up
-				case 1:  return LG_DOWN; // Down
-				case 2:  return LG_LEFT; // Left
-				case 3:  return LG_RIGHT; // Right
-				case 7:  return LG_FIRE; // Y
-				case 8:  return LG_SOFT2; // Start
-				case 9:  return LG_SOFT1; // Select
-				case 19: return LG_CLR;
-			}
-		}
-		if(motorola)
-		{
-			switch(keycode)
-			{
-				case 0: return MOTOROLA_UP; // Up
-				case 1: return MOTOROLA_DOWN; // Down
-				case 2: return MOTOROLA_LEFT; // Left
-				case 3: return MOTOROLA_RIGHT; // Right
-				case 7: return MOTOROLA_FIRE; // Y
-				case 8: return MOTOROLA_SOFT2; // Start
-				case 9: return MOTOROLA_SOFT1; // Select
-			}
-		}
-		if(motoTriplets)
-		{
-			switch(keycode)
-			{
-				case 0: return TRIPLETS_UP; // Up
-				case 1: return TRIPLETS_DOWN; // Down
-				case 2: return TRIPLETS_LEFT; // Left
-				case 3: return TRIPLETS_RIGHT; // Right
-				case 7: return TRIPLETS_FIRE; // Y
-				case 8: return TRIPLETS_SOFT2; // Start
-				case 9: return TRIPLETS_SOFT1; // Select
-			}
-		}
-		if(motoV8)
-		{
-			switch(keycode)
-			{
-				case 0: return MOTOV8_UP; // Up
-				case 1: return MOTOV8_DOWN; // Down
-				case 2: return MOTOV8_LEFT; // Left
-				case 3: return MOTOV8_RIGHT; // Right
-				case 7: return MOTOV8_FIRE; // Y
-				case 8: return MOTOV8_SOFT2; // Start
-				case 9: return MOTOV8_SOFT1; // Select
-			}
-		}
-		if(motoA1000)
-		{
-			switch(keycode)
-			{
-				case 0: return MOTOA1000_UP; // Up
-				case 1: return MOTOA1000_DOWN; // Down
-				case 2: return MOTOA1000_LEFT; // Left
-				case 3: return MOTOA1000_RIGHT; // Right
-				case 7: return MOTOA1000_FIRE; // Y
-				case 8: return MOTOA1000_SOFT2; // Start
-				case 9: return MOTOA1000_SOFT1; // Select
-			}
-		}
-		if(motoIDEN)
-		{
-			switch(keycode)
-			{
-				case 0: return MOTOIDEN_UP; // Up
-				case 1: return MOTOIDEN_DOWN; // Down
-				case 2: return MOTOIDEN_LEFT; // Left
-				case 3: return MOTOIDEN_RIGHT; // Right
-				case 7: return MOTOIDEN_FIRE; // Y
-				case 8: return MOTOIDEN_SOFT2; // Start
-				case 9: return MOTOIDEN_SOFT1; // Select
-			}
-		}
-		if(nokiaKeyboard)
-		{
-			switch(keycode)
-			{
-				case 0:  return NOKIAKB_UP; // Up
-				case 1:  return NOKIAKB_DOWN; // Down
-				case 2:  return NOKIAKB_LEFT; // Left
-				case 3:  return NOKIAKB_RIGHT; // Right
-				case 4:  return NOKIAKB_NUM9; // A
-				case 5:  return NOKIAKB_NUM7; // B
-				case 6:  return NOKIAKB_NUM0; // X
-				case 7:  return NOKIAKB_SOFT3; // Y
-				case 8:  return NOKIAKB_SOFT2; // Start
-				case 9:  return NOKIAKB_SOFT1; // Select
-				case 10: return NOKIAKB_NUM1; // L
-				case 11: return NOKIAKB_NUM3; // R
-				case 12: return NOKIAKB_STAR; // L2
-				case 13: return NOKIAKB_POUND; // R2
-				case 14: return NOKIAKB_NUM2; // Up (Analog)
-				case 15: return NOKIAKB_NUM4; // Left (Analog)
-				case 16: return NOKIAKB_NUM6; // Right (Analog)
-				case 17: return NOKIAKB_NUM8; // Down (Analog)
-				case 18: return NOKIAKB_NUM5; // User-Mappable (often same as case 7)
-			}
-		}
-		if(sagem)
-		{
-			switch(keycode)
-			{
-				case 0: return SAGEM_UP; // Up
-				case 1: return SAGEM_DOWN; // Down
-				case 2: return SAGEM_LEFT; // Left
-				case 3: return SAGEM_RIGHT; // Right
-				case 7: return SAGEM_SOFT3; // Y
-				case 8: return SAGEM_SOFT2; // Start
-				case 9: return SAGEM_SOFT1; // Select
-			}
-		}
-		if(siemens)
-		{
-			switch(keycode)
-			{
-				case 0: return SIEMENS_UP; // Up
-				case 1: return SIEMENS_DOWN; // Down
-				case 2: return SIEMENS_LEFT; // Left
-				case 3: return SIEMENS_RIGHT; // Right
-				case 7: return SIEMENS_FIRE; // Y
-				case 8: return SIEMENS_SOFT2; // Start
-				case 9: return SIEMENS_SOFT1; // Select
-			}
-		}
-		if(skt)
-		{
-			switch(keycode)
-			{
-				case 0: return Canvas.KEY_UP; // Up
-				case 1: return Canvas.KEY_DOWN; // Down
-				case 2: return Canvas.KEY_LEFT; // Left
-				case 3: return Canvas.KEY_RIGHT; // Right
-				case 7: return Canvas.KEY_FIRE; // Y
-				case 8: return Canvas.KEY_COML; // Start
-				case 9: return Canvas.KEY_COMR; // Select
-				case 19: return Canvas.KEY_CLR; // SKT's CLR key is specific to it (value 8)
-			}
-		}
+		if (keycode < 0 || keycode >= KEY_AMOUNT) { return 0; }
+		
+		int keyval = vendorKeycodes[currentKeylayout][keycode];
 
-		// J2ME Canvas standard keycodes (not exactly standard, just the most common mappings), to match against any keys not covered above.
-		switch(keycode)
-		{
-			case 0:  return NOKIA_UP; // Up
-			case 1:  return NOKIA_DOWN; // Down
-			case 2:  return NOKIA_LEFT; // Left
-			case 3:  return NOKIA_RIGHT; // Right
-			case 4:  return Canvas.KEY_NUM9; // A
-			case 5:  return Canvas.KEY_NUM7; // B
-			case 6:  return Canvas.KEY_NUM0; // X
-			case 7:  return NOKIA_SOFT3; // Y
-			case 8:  return NOKIA_SOFT2; // Start
-			case 9:  return NOKIA_SOFT1; // Select
-			case 10: return Canvas.KEY_NUM1; // L
-			case 11: return Canvas.KEY_NUM3; // R
-			case 12: return Canvas.KEY_STAR; // L2
-			case 13: return Canvas.KEY_POUND; // R2
-			case 14: return Canvas.KEY_NUM2; // Up (Analog)
-			case 15: return Canvas.KEY_NUM4; // Left (Analog)
-			case 16: return Canvas.KEY_NUM6; // Right (Analog)
-			case 17: return Canvas.KEY_NUM8; // Down (Analog)
-			case 18: return Canvas.KEY_NUM5; // User-Mappable (often same as case 7)
-			case 19: return KDDI_CLR; // KDDI's CLR key is used for some non-KDDI jars
-		}
-
-		// If a matching key wasn't found, return 0;
-		return 0;
+		// If we get a MIN_VALUE from the get go, it is probably due to the
+		// vendor in question not overriding a given key (most of them use the
+		// default numpad values), so in this case, get the keycode from the
+		// default mapping which is the one that maps against Canvas directly
+		// and is also our default starting layout to begin with.
+		if(keyval == Integer.MIN_VALUE) { keyval = vendorKeycodes[0][keycode]; }
+		
+		// Is keyval still MIN_VALUE? If so, that means we do not have a matching
+		// keycode, return 0 like Canvas expects in such scenarios.
+		return (keyval == Integer.MIN_VALUE ? 0 : keyval);
 	}
 
-	// This is just for a correct handling of Canvas.getGameAction(), though it didn't fix some siemens jars that still get stuck in the LCDUI menu
+	// This is just for a vendor-independent handling of Canvas.getGameAction()
 	public static final int getGameAction(int keycode)
 	{
-		// NOTE: Canvas doesn't support SOFT keys by default. Those cases are all returning NOKIA softkeys to abstract lcdui's menu navigation
-		if (blackberry89)
-		{
-			switch(keycode)
-			{
-				case BLACKBERRY89_UP:    return Canvas.UP; // Up
-				case BLACKBERRY89_DOWN:  return Canvas.DOWN; // Down
-				case BLACKBERRY89_LEFT:  return Canvas.LEFT; // Left
-				case BLACKBERRY89_RIGHT: return Canvas.RIGHT; // Right
-				case BLACKBERRY89_FIRE:  return Canvas.FIRE; // Y
-				case BLACKBERRY89_SOFT1: return Canvas.GAME_A;
-				case BLACKBERRY89_SOFT2: return Canvas.GAME_B;
-			}
-		}
-		if (kddi)
-		{
-			switch(keycode)
-			{
-				case KDDI_UP:    return Canvas.UP; // Up
-				case KDDI_DOWN:  return Canvas.DOWN; // Down
-				case KDDI_LEFT:  return Canvas.LEFT; // Left
-				case KDDI_RIGHT: return Canvas.RIGHT; // Right
-				case KDDI_FIRE:  return Canvas.FIRE; // Y
-				case KDDI_SOFT1: return Canvas.GAME_A;
-				case KDDI_SOFT2: return Canvas.GAME_B;
-			}
-		}
-		if (lg)
-		{
-			switch (keycode)
-			{
-				case LG_UP:    return Canvas.UP; // Up
-				case LG_DOWN:  return Canvas.DOWN; // Down
-				case LG_LEFT:  return Canvas.LEFT; // Left
-				case LG_RIGHT: return Canvas.RIGHT; // Right
-				case LG_FIRE:  return Canvas.FIRE; // Y
-			}
-		}
-		if (motorola)
-		{
-			switch (keycode)
-			{
-				case MOTOROLA_UP:    return Canvas.UP; // Up
-				case MOTOROLA_DOWN:  return Canvas.DOWN; // Down
-				case MOTOROLA_LEFT:  return Canvas.LEFT; // Left
-				case MOTOROLA_RIGHT: return Canvas.RIGHT; // Right
-				case MOTOROLA_FIRE:  return Canvas.FIRE; // Y
-			}
-		}
-		if (motoTriplets)
-		{
-			switch (keycode)
-			{
-				case TRIPLETS_UP:    return Canvas.UP; // Up
-				case TRIPLETS_DOWN:  return Canvas.DOWN; // Down
-				case TRIPLETS_LEFT:  return Canvas.LEFT; // Left
-				case TRIPLETS_RIGHT: return Canvas.RIGHT; // Right
-				case TRIPLETS_FIRE:  return Canvas.FIRE; // Y
-			}
-		}
-		if (motoV8)
-		{
-			switch (keycode)
-			{
-				case MOTOV8_UP:    return Canvas.UP; // Up
-				case MOTOV8_DOWN:  return Canvas.DOWN; // Down
-				case MOTOV8_LEFT:  return Canvas.LEFT; // Left
-				case MOTOV8_RIGHT: return Canvas.RIGHT; // Right
-				case MOTOV8_FIRE:  return Canvas.FIRE; // Y
+		int gameAction = 0;
 
-			}
-		}
-		if (motoA1000)
+		for (; gameAction < KEY_AMOUNT; gameAction++)
 		{
-			switch (keycode)
+			if (vendorKeycodes[currentKeylayout][gameAction] == keycode)
 			{
-				case MOTOA1000_UP:    return Canvas.UP; // Up
-				case MOTOA1000_DOWN:  return Canvas.DOWN; // Down
-				case MOTOA1000_LEFT:  return Canvas.LEFT; // Left
-				case MOTOA1000_RIGHT: return Canvas.RIGHT; // Right
-				case MOTOA1000_FIRE:  return Canvas.FIRE; // Y
-			}
-		}
-		if (motoIDEN)
-		{
-			switch (keycode)
-			{
-				case MOTOIDEN_UP:    return Canvas.UP; // Up
-				case MOTOIDEN_DOWN:  return Canvas.DOWN; // Down
-				case MOTOIDEN_LEFT:  return Canvas.LEFT; // Left
-				case MOTOIDEN_RIGHT: return Canvas.RIGHT; // Right
-				case MOTOIDEN_FIRE:  return Canvas.FIRE; // Y
-			}
-		}
-		if (nokiaKeyboard)
-		{
-			switch (keycode)
-			{
-				case NOKIAKB_UP:    return Canvas.UP; // Up
-				case NOKIAKB_DOWN:  return Canvas.DOWN; // Down
-				case NOKIAKB_LEFT:  return Canvas.LEFT; // Left
-				case NOKIAKB_RIGHT: return Canvas.RIGHT; // Right
-				case NOKIAKB_NUM9:  return Canvas.GAME_D; // A
-				case NOKIAKB_NUM7:  return Canvas.GAME_C; // B
-				case NOKIAKB_SOFT3: return Canvas.FIRE; // Y
-				case NOKIAKB_NUM1:  return Canvas.GAME_A; // L
-				case NOKIAKB_NUM3:  return Canvas.GAME_B; // R
-				case NOKIAKB_NUM5:  return Canvas.FIRE;
-				case NOKIAKB_NUM2:  return Canvas.UP;
-				case NOKIAKB_NUM8:  return Canvas.DOWN;
-				case NOKIAKB_NUM4:  return Canvas.LEFT;
-				case NOKIAKB_NUM6:  return Canvas.RIGHT;
-				case NOKIAKB_NUM0:  return Canvas.KEY_NUM0;
-				case NOKIAKB_STAR:  return Canvas.KEY_STAR;
-				case NOKIAKB_POUND: return Canvas.KEY_POUND;
-			}
-		}
-		if (sagem)
-		{
-			switch (keycode)
-			{
-				case SAGEM_UP:    return Canvas.UP; // Up
-				case SAGEM_DOWN:  return Canvas.DOWN; // Down
-				case SAGEM_LEFT:  return Canvas.LEFT; // Left
-				case SAGEM_RIGHT: return Canvas.RIGHT; // Right
-				case SAGEM_SOFT3: return Canvas.FIRE; // Y
-			}
-		}
-		if (siemens)
-		{
-			switch (keycode)
-			{
-				case SIEMENS_UP:    return Canvas.UP; // Up
-				case SIEMENS_DOWN:  return Canvas.DOWN; // Down
-				case SIEMENS_LEFT:  return Canvas.LEFT; // Left
-				case SIEMENS_RIGHT: return Canvas.RIGHT; // Right
-				case SIEMENS_FIRE:  return Canvas.FIRE; // Y
-			}
-		}
-		if (skt)
-		{
-			switch (keycode)
-			{
-				case Canvas.KEY_UP:    return Canvas.UP; // Up
-				case Canvas.KEY_DOWN:  return Canvas.DOWN; // Down
-				case Canvas.KEY_LEFT:  return Canvas.LEFT; // Left
-				case Canvas.KEY_RIGHT: return Canvas.RIGHT; // Right
-				case Canvas.KEY_FIRE:  return Canvas.FIRE; // Y
+				break; // We found a matching key value for the current vendor!
 			}
 		}
 
-		// J2ME Canvas standard keycodes, to match against any keys not covered above (Canvas does not handle left/right soft keys).
-		switch (keycode)
+		// Vendor doesn't have a mapping for the key? Could very well be a
+		// numpad one, which isn't mapped on them but is on the default mapping.
+		if (gameAction == KEY_AMOUNT)
 		{
-			case NOKIA_UP:         return Canvas.UP;
-			case NOKIA_DOWN:       return Canvas.DOWN;
-			case NOKIA_LEFT:       return Canvas.LEFT;
-			case NOKIA_RIGHT:      return Canvas.RIGHT;
-			case Canvas.KEY_NUM2:  return Canvas.UP;
-			case Canvas.KEY_NUM8:  return Canvas.DOWN;
-			case Canvas.KEY_NUM4:  return Canvas.LEFT;
-			case Canvas.KEY_NUM6:  return Canvas.RIGHT;
-			case Canvas.KEY_NUM9:  return Canvas.GAME_D;
-			case Canvas.KEY_NUM7:  return Canvas.GAME_C;
-			case Canvas.KEY_NUM5:  return Canvas.FIRE;
-			case Canvas.KEY_NUM1:  return Canvas.GAME_A;
-			case Canvas.KEY_NUM3:  return Canvas.GAME_B;
-			case Canvas.KEY_NUM0:  return Canvas.KEY_NUM0;
-			case Canvas.KEY_STAR:  return Canvas.KEY_STAR;
-			case Canvas.KEY_POUND: return Canvas.KEY_POUND;
-			case NOKIA_SOFT3:      return Canvas.FIRE;
+			for (int key = 0; key < KEY_AMOUNT; key++)
+			{
+				if (vendorKeycodes[0][key] == keycode) { gameAction = key; break; }
+			}
 		}
 
-		// If a matching key wasn't found, return 0;
+		// Does the resulting key map to a game action though?
+		switch (gameAction)
+		{
+			case KEY_UP:    return Canvas.UP;
+			case KEY_DOWN:  return Canvas.DOWN;
+			case KEY_LEFT:  return Canvas.LEFT;
+			case KEY_RIGHT: return Canvas.RIGHT;
+			case KEY_2:     return Canvas.UP;
+			case KEY_8:     return Canvas.DOWN;
+			case KEY_4:     return Canvas.LEFT;
+			case KEY_6:     return Canvas.RIGHT;
+			case KEY_9:     return Canvas.GAME_D;
+			case KEY_7:     return Canvas.GAME_C;
+			case KEY_5:     return Canvas.FIRE;
+			case KEY_1:     return Canvas.GAME_A;
+			case KEY_3:     return Canvas.GAME_B;
+			case KEY_0:     return Canvas.KEY_NUM0;
+			case KEY_STAR:  return Canvas.KEY_STAR;
+			case KEY_POUND: return Canvas.KEY_POUND;
+			case KEY_FIRE:  return Canvas.FIRE;
+		}
+
+		// If a matching key wasn't found, return 0.
 		return 0;
 	}
 
-	// The difference between this and getGameAction is that the num keys and arrow keys are separated here.
+	// The difference between this and getGameAction is that the num keys and
+	// arrow keys are separated here, and soft keys are allowed. Why? LCDUI
+	// needs softkeys for its Command Bar while TextBox and TextField use
+	// arrow keys to write text (arcade-like system) whereas the numpad allows
+	// navigation in and out of them since those fields steal the arrows' focus.
 	public static final int getCanvasAction(int keycode)
 	{
-		// NOTE: Canvas doesn't support SOFT keys by default. Those cases are all returning NOKIA softkeys to abstract lcdui's menu navigation
-		if (blackberry89)
+		int gameAction = 0;
+
+		for (; gameAction < KEY_AMOUNT; gameAction++)
 		{
-			switch(keycode)
+			if (vendorKeycodes[currentKeylayout][gameAction] == keycode)
 			{
-				case BLACKBERRY89_UP:    return Canvas.UP; // Up
-				case BLACKBERRY89_DOWN:  return Canvas.DOWN; // Down
-				case BLACKBERRY89_LEFT:  return Canvas.LEFT; // Left
-				case BLACKBERRY89_RIGHT: return Canvas.RIGHT; // Right
-				case BLACKBERRY89_FIRE:  return Canvas.FIRE; // Y
-				case BLACKBERRY89_SOFT1: return Canvas.KEY_SOFT_LEFT; // Start   (gameAction is GAME_A, but we go with the special keys for CanvasAction)
-				case BLACKBERRY89_SOFT2: return Canvas.KEY_SOFT_RIGHT; // Select (gameAction is GAME_B, but we go with the special keys for CanvasAction)
-			}
-		}
-		if (kddi)
-		{
-			switch(keycode)
-			{
-				case KDDI_UP:    return Canvas.UP; // Up
-				case KDDI_DOWN:  return Canvas.DOWN; // Down
-				case KDDI_LEFT:  return Canvas.LEFT; // Left
-				case KDDI_RIGHT: return Canvas.RIGHT; // Right
-				case KDDI_FIRE:  return Canvas.FIRE; // Y
-				case KDDI_SOFT1: return Canvas.KEY_SOFT_LEFT; // Start   (gameAction is GAME_A, but we go with the special keys for CanvasAction)
-				case KDDI_SOFT2: return Canvas.KEY_SOFT_RIGHT; // Select (gameAction is GAME_B, but we go with the special keys for CanvasAction)
-			}
-		}
-		if (lg)
-		{
-			switch (keycode)
-			{
-				case LG_UP: return Canvas.UP; // Up
-				case LG_DOWN: return Canvas.DOWN; // Down
-				case LG_LEFT: return Canvas.LEFT; // Left
-				case LG_RIGHT: return Canvas.RIGHT; // Right
-				case LG_FIRE: return Canvas.FIRE; // Y
-				case LG_SOFT1: return Canvas.KEY_SOFT_LEFT;
-				case LG_SOFT2: return Canvas.KEY_SOFT_RIGHT;
-			}
-		}
-		if (motorola)
-		{
-			switch (keycode)
-			{
-				case MOTOROLA_UP: return Canvas.UP; // Up
-				case MOTOROLA_DOWN: return Canvas.DOWN; // Down
-				case MOTOROLA_LEFT: return Canvas.LEFT; // Left
-				case MOTOROLA_RIGHT: return Canvas.RIGHT; // Right
-				case MOTOROLA_FIRE: return Canvas.FIRE; // Y
-				case MOTOROLA_SOFT1: return Canvas.KEY_SOFT_LEFT;
-				case MOTOROLA_SOFT2: return Canvas.KEY_SOFT_RIGHT;
-			}
-		}
-		if (motoTriplets)
-		{
-			switch (keycode)
-			{
-				case TRIPLETS_UP: return Canvas.UP; // Up
-				case TRIPLETS_DOWN: return Canvas.DOWN; // Down
-				case TRIPLETS_LEFT: return Canvas.LEFT; // Left
-				case TRIPLETS_RIGHT: return Canvas.RIGHT; // Right
-				case TRIPLETS_FIRE: return Canvas.FIRE; // Y
-				case TRIPLETS_SOFT1: return Canvas.KEY_SOFT_LEFT;
-				case TRIPLETS_SOFT2: return Canvas.KEY_SOFT_RIGHT;
-			}
-		}
-		if (motoV8)
-		{
-			switch (keycode)
-			{
-				case MOTOV8_UP: return Canvas.UP; // Up
-				case MOTOV8_DOWN: return Canvas.DOWN; // Down
-				case MOTOV8_LEFT: return Canvas.LEFT; // Left
-				case MOTOV8_RIGHT: return Canvas.RIGHT; // Right
-				case MOTOV8_FIRE: return Canvas.FIRE; // Y
-				case MOTOV8_SOFT1: return Canvas.KEY_SOFT_LEFT;
-				case MOTOV8_SOFT2: return Canvas.KEY_SOFT_RIGHT;
-			}
-		}
-		if (motoA1000)
-		{
-			switch (keycode)
-			{
-				case MOTOA1000_UP: return Canvas.UP; // Up
-				case MOTOA1000_DOWN: return Canvas.DOWN; // Down
-				case MOTOA1000_LEFT: return Canvas.LEFT; // Left
-				case MOTOA1000_RIGHT: return Canvas.RIGHT; // Right
-				case MOTOA1000_FIRE: return Canvas.FIRE; // Y
-				case MOTOA1000_SOFT1: return Canvas.KEY_SOFT_LEFT;
-				case MOTOA1000_SOFT2: return Canvas.KEY_SOFT_RIGHT;
-			}
-		}
-		if (motoIDEN)
-		{
-			switch (keycode)
-			{
-				case MOTOIDEN_UP: return Canvas.UP; // Up
-				case MOTOIDEN_DOWN: return Canvas.DOWN; // Down
-				case MOTOIDEN_LEFT: return Canvas.LEFT; // Left
-				case MOTOIDEN_RIGHT: return Canvas.RIGHT; // Right
-				case MOTOIDEN_FIRE: return Canvas.FIRE; // Y
-				case MOTOIDEN_SOFT1: return Canvas.KEY_SOFT_LEFT;
-				case MOTOIDEN_SOFT2: return Canvas.KEY_SOFT_RIGHT;
-			}
-		}
-		if (nokiaKeyboard)
-		{
-			switch (keycode)
-			{
-				case NOKIAKB_UP:    return Canvas.UP; // Up
-				case NOKIAKB_DOWN:  return Canvas.DOWN; // Down
-				case NOKIAKB_LEFT:  return Canvas.LEFT; // Left
-				case NOKIAKB_RIGHT: return Canvas.RIGHT; // Right
-				case NOKIAKB_NUM9:  return Canvas.KEY_NUM9; // A
-				case NOKIAKB_NUM7:  return Canvas.KEY_NUM7; // B
-				case NOKIAKB_SOFT3: return Canvas.FIRE; // Y
-				case NOKIAKB_NUM1:  return Canvas.KEY_NUM1; // L
-				case NOKIAKB_NUM3:  return Canvas.KEY_NUM3; // R
-				case NOKIAKB_NUM5:  return Canvas.KEY_NUM5;
-				case NOKIAKB_NUM2:  return Canvas.KEY_NUM2;
-				case NOKIAKB_NUM8:  return Canvas.KEY_NUM8;
-				case NOKIAKB_NUM4:  return Canvas.KEY_NUM4;
-				case NOKIAKB_NUM6:  return Canvas.KEY_NUM6;
-				case NOKIAKB_NUM0:  return Canvas.KEY_NUM0;
-				case NOKIAKB_STAR:  return Canvas.KEY_STAR;
-				case NOKIAKB_POUND: return Canvas.KEY_POUND;
-				case NOKIAKB_SOFT1: return Canvas.KEY_SOFT_LEFT;
-				case NOKIAKB_SOFT2: return Canvas.KEY_SOFT_RIGHT;
-			}
-		}
-		if (sagem)
-		{
-			switch (keycode)
-			{
-				case SAGEM_UP:    return Canvas.UP; // Up
-				case SAGEM_DOWN:  return Canvas.DOWN; // Down
-				case SAGEM_LEFT:  return Canvas.LEFT; // Left
-				case SAGEM_RIGHT: return Canvas.RIGHT; // Right
-				case SAGEM_SOFT3: return Canvas.FIRE; // Y
-				case SAGEM_SOFT1: return Canvas.KEY_SOFT_LEFT;
-				case SAGEM_SOFT2: return Canvas.KEY_SOFT_RIGHT;
-			}
-		}
-		if (siemens)
-		{
-			switch (keycode)
-			{
-				case SIEMENS_UP:    return Canvas.UP; // Up
-				case SIEMENS_DOWN:  return Canvas.DOWN; // Down
-				case SIEMENS_LEFT:  return Canvas.LEFT; // Left
-				case SIEMENS_RIGHT: return Canvas.RIGHT; // Right
-				case SIEMENS_FIRE:  return Canvas.FIRE; // Y
-				case SIEMENS_SOFT1: return Canvas.KEY_SOFT_LEFT;
-				case SIEMENS_SOFT2: return Canvas.KEY_SOFT_RIGHT;
-			}
-		}
-		if (skt)
-		{
-			switch (keycode)
-			{
-				case Canvas.KEY_UP:    return Canvas.UP; // Up
-				case Canvas.KEY_DOWN:  return Canvas.DOWN; // Down
-				case Canvas.KEY_LEFT:  return Canvas.LEFT; // Left
-				case Canvas.KEY_RIGHT: return Canvas.RIGHT; // Right
-				case Canvas.KEY_FIRE:  return Canvas.FIRE; // Y
-				case Canvas.KEY_COML:  return Canvas.KEY_SOFT_LEFT;
-				case Canvas.KEY_COMR:  return Canvas.KEY_SOFT_RIGHT;
+				break; // We found a matching key value for the current vendor!
 			}
 		}
 
-		// J2ME Canvas standard keycodes, to match against any keys not covered above (Canvas does not handle left/right soft keys).
-		switch (keycode)
+		// Vendor doesn't have a mapping for the key? Could very well be a
+		// numpad one, which isn't mapped on them but is on the default mapping.
+		if (gameAction == KEY_AMOUNT)
 		{
-			case NOKIA_UP:         return Canvas.UP;
-			case NOKIA_DOWN:       return Canvas.DOWN;
-			case NOKIA_LEFT:       return Canvas.LEFT;
-			case NOKIA_RIGHT:      return Canvas.RIGHT;
-			case Canvas.KEY_NUM2:  return Canvas.KEY_NUM2;
-			case Canvas.KEY_NUM8:  return Canvas.KEY_NUM8;
-			case Canvas.KEY_NUM4:  return Canvas.KEY_NUM4;
-			case Canvas.KEY_NUM6:  return Canvas.KEY_NUM6;
-			case Canvas.KEY_NUM9:  return Canvas.KEY_NUM9;
-			case Canvas.KEY_NUM7:  return Canvas.KEY_NUM7;
-			case Canvas.KEY_NUM5:  return Canvas.KEY_NUM5;
-			case Canvas.KEY_NUM1:  return Canvas.KEY_NUM1;
-			case Canvas.KEY_NUM3:  return Canvas.KEY_NUM3;
-			case Canvas.KEY_NUM0:  return Canvas.KEY_NUM0;
-			case Canvas.KEY_STAR:  return Canvas.KEY_STAR;
-			case Canvas.KEY_POUND: return Canvas.KEY_POUND;
-			case NOKIA_SOFT3:      return Canvas.FIRE;
-			case NOKIA_SOFT1:      return Canvas.KEY_SOFT_LEFT;
-			case NOKIA_SOFT2:      return Canvas.KEY_SOFT_RIGHT;
+			for (int key = 0; key < KEY_AMOUNT; key++)
+			{
+				if (vendorKeycodes[0][key] == keycode) { gameAction = key; break; }
+			}
+		}
+		
+		switch (gameAction)
+		{
+			case KEY_UP:    return Canvas.UP;
+			case KEY_DOWN:  return Canvas.DOWN;
+			case KEY_LEFT:  return Canvas.LEFT;
+			case KEY_RIGHT: return Canvas.RIGHT;
+			case KEY_2:     return Canvas.KEY_NUM2;
+			case KEY_8:     return Canvas.KEY_NUM8;
+			case KEY_4:     return Canvas.KEY_NUM4;
+			case KEY_6:     return Canvas.KEY_NUM6;
+			case KEY_9:     return Canvas.KEY_NUM9;
+			case KEY_7:     return Canvas.KEY_NUM7;
+			case KEY_5:     return Canvas.KEY_NUM5;
+			case KEY_1:     return Canvas.KEY_NUM1;
+			case KEY_3:     return Canvas.KEY_NUM3;
+			case KEY_0:     return Canvas.KEY_NUM0;
+			case KEY_STAR:  return Canvas.KEY_STAR;
+			case KEY_POUND: return Canvas.KEY_POUND;
+			case KEY_FIRE:  return Canvas.FIRE;
+			case KEY_SOFT1: return Canvas.KEY_SOFT_LEFT;
+			case KEY_SOFT2: return Canvas.KEY_SOFT_RIGHT;
 		}
 
-		// If a matching key wasn't found, return 0;
+		// If a matching key wasn't found, return 0.
 		return 0;
 	}
 
@@ -1150,30 +644,19 @@ public class Mobile
 		if(limitFPS > 0) { getPlatform().requiredFrametime = 1000000000 / limitFPS;}
 
 		String phone = config.settings.get("phone");
-		blackberry89 = false;
-		kddi = false;
-		lg = false;
-		motorola = false;
-		motoTriplets = false;
-		motoV8 = false;
-		motoA1000 = false;
-		motoIDEN = false;
-		nokiaKeyboard = false;
-		sagem = false;
-		siemens = false;
-		skt = false;
-		if(phone.equals("BlackBerry89"))  { blackberry89 = true;}
-		if(phone.equals("KDDI"))          { kddi = true;}
-		if(phone.equals("LG"))            { lg = true;}
-		if(phone.equals("Motorola"))      { motorola = true;}
-		if(phone.equals("MotoTriplets"))  { motoTriplets = true;}
-		if(phone.equals("MotoV8"))        { motoV8 = true;}
-		if(phone.equals("MotoA1000"))     { motoA1000 = true;}
-		if(phone.equals("MotoiDEN"))      { motoIDEN = true;}
-		if(phone.equals("NokiaKeyboard")) { nokiaKeyboard = true;}
-		if(phone.equals("Sagem"))         { sagem = true;}
-		if(phone.equals("Siemens"))       { siemens = true;}
-		if(phone.equals("SKT"))           { skt = true;}
+		currentKeylayout = 0;
+		if(phone.equals("BlackBerry89"))  { currentKeylayout = 1; }
+		if(phone.equals("KDDI"))          { currentKeylayout = 2; }
+		if(phone.equals("LG"))            { currentKeylayout = 3; }
+		if(phone.equals("Motorola"))      { currentKeylayout = 4; }
+		if(phone.equals("MotoTriplets"))  { currentKeylayout = 5; }
+		if(phone.equals("MotoV8"))        { currentKeylayout = 6; }
+		if(phone.equals("MotoA1000"))     { currentKeylayout = 7; }
+		if(phone.equals("MotoiDEN"))      { currentKeylayout = 8; }
+		if(phone.equals("NokiaKeyboard")) { currentKeylayout = 9; }
+		if(phone.equals("Sagem"))         { currentKeylayout = 10; }
+		if(phone.equals("Siemens"))       { currentKeylayout = 11; }
+		if(phone.equals("SKT"))           { currentKeylayout = 12; }
 
 		String lcdBacklightColor = config.settings.get("backlightcolor");
 		if(lcdBacklightColor.equals("Disabled"))    { maskIndex = 0; }
