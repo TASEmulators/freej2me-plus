@@ -328,6 +328,8 @@ public class Libretro
 
 								Mobile.config.settings.put("mcv3perspcorrmode", Integer.parseInt(cfgtokens[46]) == 1 ? "on" : "off");
 
+								Mobile.config.sysSettings.put("networking", Integer.parseInt(cfgtokens[47]) == 1 ? "on" : "off");
+
 								Mobile.config.saveConfig();
 								settingsChanged();
 							break;

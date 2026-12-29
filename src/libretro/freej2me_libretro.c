@@ -171,6 +171,7 @@ int phoneType = 0; /* 0=Standard (Nokia/Sony/Samsung), 1=LG, 2=Motorola/SoftBank
 int backlightColor = 1; /* 0=Disabled, 1=Green, etc. */
 int gameFPS = 60; /* Auto(0), 60, 55, 50, 45, 40, 35, 30, 25, 20, 15, 10 */
 int soundEnabled; /* also acts as a boolean */
+int networkingEnabled; /* also acts as a boolean */
 int customMidi; /* Also acts as a boolean */
 int numSynths = 4; 
 int customFont; /* Also acts as a boolean */
@@ -412,6 +413,14 @@ static void check_variables()
 	{
 		if (!strcmp(var.value, "off"))     { soundEnabled = 0; }
 		else if (!strcmp(var.value, "on")) { soundEnabled = 1; }
+	}
+
+	
+	var.key = "freej2me_networking";
+	if (Environ(RETRO_ENVIRONMENT_GET_VARIABLE, &var) && var.value)
+	{
+		if (!strcmp(var.value, "off"))     { networkingEnabled = 0; }
+		else if (!strcmp(var.value, "on")) { networkingEnabled = 1; }
 	}
 
 
@@ -798,12 +807,12 @@ static void check_variables()
 	/* Prepare a string to pass those core options to the Java app */
 	options_update = malloc(sizeof(char) * PIPE_MAX_LEN);
 
-	snprintf(options_update, PIPE_MAX_LEN, "FJ2ME_LR_OPTS:|%lux%lu|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d", screenRes[0], screenRes[1],
+	snprintf(options_update, PIPE_MAX_LEN, "FJ2ME_LR_OPTS:|%lux%lu|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d", screenRes[0], screenRes[1],
 		rotateScreen, phoneType, gameFPS, soundEnabled, customMidi, dumpAudioStreams, loggingLevel, spdHackNoAlpha, backlightColor, compatFantasyZoneFix,
 		compatTransToOriginOnGFXReset, customFont, fontOffset, dumpGraphicsData, deleteTemporaryKJXFiles, m3gUntextured, m3gWireframe, spdFrameRateUnlock, compatImmediateRepaintCalls,
 		compatOverridePlatCheck, compatSiemensFriendlyDraw, spdHackM3GHalfRes, dojaVersion, compatIgnoreVolumeChanges, spdHackMCV3HalfRes, spdHackMCV3NoLight, compatMCV3HorFovFix, mcv3Heap,
 		mcv3TimeStats,M3GAntiAliasMode, M3GBilinearMode, M3GDitheringMode, M3GPerspCorrMode, M3GPerspCorrFact, M3GMipmapMode, M3GDisableFog, compatRepaintOnSetCurrent,compatNightBikeFix, compatNoTranslateDrawRGB,
-		numSynths, spdHackNoPCMUpsampling, compatMakeFieldsVolatile, compatUnsyncMethods, MCV3PerspCorrMode);
+		numSynths, spdHackNoPCMUpsampling, compatMakeFieldsVolatile, compatUnsyncMethods, MCV3PerspCorrMode, networkingEnabled);
 	
 	optstrlen = strlen(options_update);
 

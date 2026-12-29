@@ -33,6 +33,7 @@ import java.io.IOException;
 
 import javax.bluetooth.LocalDevice;
 import javax.bluetooth.impls.NetworkTransport;
+import javax.bluetooth.impls.WanLink;
 import javax.swing.BorderFactory;
 import javax.swing.DefaultListModel;
 import javax.swing.JButton;
@@ -59,13 +60,17 @@ public class NetplayDialog extends JDialog
 	private final DefaultListModel<NetworkTransport.PeerAnnouncement> peerListModel;
 	private final JList<NetworkTransport.PeerAnnouncement> peerList;
 	private final JLabel localInfoLabel;
+	private final JLabel internetLabel;
 	private final JLabel localBroadcastLabel;
 	private final JLabel statusLabel;
+	private String relayProblem;
 	private final JButton refreshButton;
 	private final JButton connectButton;
 	private final JButton setDevNameButton;
+	private final JButton setRelayButton;
 	private final JButton closeButton;
 	private final JTextArea deviceName;
+	private final JTextArea relayAddr;
 	private final Timer autoRefreshTimer;
 
 	private Config config;
@@ -82,18 +87,21 @@ public class NetplayDialog extends JDialog
 		peerList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
 
 		localInfoLabel = new JLabel(" ");
+		internetLabel = new JLabel(" ");
 		localBroadcastLabel = new JLabel(" ");
 		statusLabel = new JLabel(" ");
 
 		refreshButton = new JButton(Internationalization.textFor("ui.btn.refresh", "Refresh"));
 		connectButton = new JButton(Internationalization.textFor("ui.btn.connect", "Connect"));
 		setDevNameButton = new JButton(Internationalization.textFor("ui.btn.setname", "Set Name"));
+		setRelayButton = new JButton(Internationalization.textFor("ui.btn.setrelay", "Set Relay"));
 		connectButton.setEnabled(false);
 		closeButton = new JButton(Internationalization.textFor("ui.btn.close", "Close"));
 
 		FJGUI.flattenButton(refreshButton);
 		FJGUI.flattenButton(connectButton);
 		FJGUI.flattenButton(setDevNameButton);
+		FJGUI.flattenButton(setRelayButton);
 		FJGUI.flattenButton(closeButton);
 
 		deviceName = new JTextArea(config.sysSettings.get("netplayDeviceName"));
@@ -102,6 +110,13 @@ public class NetplayDialog extends JDialog
 		deviceName.setBackground(new Color(238, 238, 238));
 		deviceName.setFont(new Font("Dialog", Font.BOLD | Font.ITALIC, 12));
 		deviceName.setBorder(BorderFactory.createEtchedBorder());
+
+		relayAddr = new JTextArea(config.sysSettings.get("netplayRendezvous"));
+		relayAddr.setRows(1);
+		relayAddr.setForeground(Color.BLACK);
+		relayAddr.setBackground(new Color(238, 238, 238));
+		relayAddr.setFont(new Font("Dialog", Font.BOLD | Font.ITALIC, 12));
+		relayAddr.setBorder(BorderFactory.createEtchedBorder());
 
 		refreshButton.addActionListener(new ActionListener()
 		{
@@ -114,6 +129,10 @@ public class NetplayDialog extends JDialog
 		setDevNameButton.addActionListener(new ActionListener()
 		{
 			public void actionPerformed(ActionEvent e) { setNewDeviceName(); }
+		});
+		setRelayButton.addActionListener(new ActionListener()
+		{
+			public void actionPerformed(ActionEvent e) { setNewRelayAddr(); }
 		});
 		closeButton.addActionListener(new ActionListener()
 		{
@@ -139,10 +158,17 @@ public class NetplayDialog extends JDialog
 		devNamePanel.add(deviceName, BorderLayout.CENTER);
 		devNamePanel.add(setDevNameButton, BorderLayout.EAST);
 
+		JPanel relayNamePanel = new JPanel(new BorderLayout(6, 6));
+		relayNamePanel.add(new JLabel(Internationalization.textFor("ui.netplay.relayaddr", "Relay Address:")), BorderLayout.WEST);
+		relayNamePanel.add(relayAddr, BorderLayout.CENTER);
+		relayNamePanel.add(setRelayButton, BorderLayout.EAST);
+
 		JPanel headerPanel = new JPanel(new BorderLayout(0, 4));
 		headerPanel.add(localInfoLabel, BorderLayout.SOUTH);
 		headerPanel.add(localBroadcastLabel, BorderLayout.CENTER);
-		devNamePanel.add(headerPanel, BorderLayout.SOUTH);
+		headerPanel.add(internetLabel, BorderLayout.NORTH);
+		devNamePanel.add(relayNamePanel, BorderLayout.SOUTH);
+		relayNamePanel.add(headerPanel, BorderLayout.SOUTH);
 		mainPanel.add(devNamePanel, BorderLayout.NORTH);
 
 		JScrollPane scrollPane = new JScrollPane(peerList);
@@ -190,6 +216,32 @@ public class NetplayDialog extends JDialog
 		FJGUI.packDialog(this, 480, 340);
 	}
 
+	private void setNewRelayAddr()
+	{
+		// Check if the relay address is valid, WanLink handles the connection,
+		// so that's where we also do the validation.
+		String spec = relayAddr.getText().trim();
+		String problem = WanLink.checkSpec(spec);
+
+		// There is a problem with the address, keep it as is and mark it red
+		// so that the user has a better indicator that it's invalid.
+		if (problem != null)
+		{
+			relayAddr.setForeground(Color.RED);
+			relayProblem = Internationalization.textFor("ui.netplay.badaddr", "not a valid relay address (host[:port[:port]])");
+			updatelocalInfoLabel();
+			return;
+		}
+
+		relayAddr.setForeground(Color.BLACK);
+		relayProblem = null;
+		relayAddr.setText(spec);
+		config.updateSysSetting("netplayRendezvous", spec);
+		NetworkTransport.restartWan();
+		updatelocalInfoLabel();
+		refreshPeers();
+	}
+
 	private void setNewDeviceName()
 	{
 		// Sanitize device name: ASCII only, no special chars aside from "-" and
@@ -205,6 +257,11 @@ public class NetplayDialog extends JDialog
 		deviceName.setText(devName);
 		
 		config.updateSysSetting("netplayDeviceName", devName);
+
+		// Sync this instance's name on the rendezvous server so that people
+		// looking at the internet list can see the name the user just typed.
+		WanLink wan = WanLink.getInstance();
+		if (wan != null) { wan.rename(devName); }
 	}
 
 	private void updatelocalInfoLabel()
@@ -214,6 +271,9 @@ public class NetplayDialog extends JDialog
 		{
 			localInfoLabel.setText(Internationalization.textFor("ui.netplay.nolan", "Bluetooth LAN transport is not available."));
 			localBroadcastLabel.setText(Internationalization.textFor("ui.netplay.nobroadcast", "Broadcasting disabled"));
+			internetLabel.setText(Internationalization.textFor("ui.netplay.nointernet", "Internet play: off"));
+			relayAddr.setForeground((relayProblem == null) ? Color.BLACK : Color.RED);
+			appendNote(relayProblem);
 			return;
 		}
 
@@ -222,9 +282,48 @@ public class NetplayDialog extends JDialog
 		localInfoLabel.setText(Internationalization.textFor("ui.netplay.thisdevice", "This device:") + " " + transport.getLocalBtAddr() + " @ "
 			+ transport.getLocalIp() + ":" + transport.getAnnouncePort());
 		localBroadcastLabel.setText(Internationalization.textFor("ui.netplay.broadcast", "Broadcasting:") + " " + broadcasting);
+
+		WanLink wan = WanLink.getInstance();
+		String note = relayProblem;
+		boolean unknownHost = false;
+		if (wan == null)
+		{
+			String off = Internationalization.textFor("ui.netplay.nointernet", "Internet play: off");
+			internetLabel.setText(Mobile.enableNetworking
+				? off + " (" + Internationalization.textFor("ui.netplay.norelay", "set the relay address above to enable") + ")"
+				: off + " (" + Internationalization.textFor("ui.netplay.netdisabled", "networking disabled in FreeJ2ME-Plus") + ")");
+		}
+		else
+		{
+			// If the host wasn't resolved, notify as such, otherwise the user
+			// will see a constant "retrying" indicator that amounts to nothing.
+			unknownHost = !wan.isConnected() && wan.isUnresolvable();
+			if (unknownHost && note == null)
+			{
+				note = Internationalization.textFor("ui.netplay.badhost", "unknown host - the relay name does not resolve");
+				relayAddr.setForeground(Color.RED);
+			}
+			
+			String key = wan.getIdentity().getPubkey();
+			internetLabel.setText(Internationalization.textFor("ui.netplay.internet", "Internet play:")
+				+ " " + key.substring(0, 8) + " @ " + wan.getServerHost() + ":" + wan.getControlPort()
+				+ (wan.isConnected() || unknownHost ? "" : Internationalization.textFor("ui.netplay.reconnecting", " (offline, retrying)")));
+		}
+
+		relayAddr.setForeground((relayProblem != null || unknownHost) ? Color.RED : Color.BLACK);
+		appendNote(note);
 	}
 
-	private void refreshPeers()
+	// Appends the relay problem (if any) to the netplay indicator (better than
+	// duplicating code around)
+	private void appendNote(String note)
+ 	{
+		if (note == null) { return; }
+ 		internetLabel.setText("<html>" + internetLabel.getText().replace("&", "&amp;").replace("<", "&lt;")
+			+ "<br>" + note + "</html>");
+ 	}
+
+	void refreshPeers()
 	{
 		final NetworkTransport transport = NetworkTransport.getInstance();
 		if (transport == null)
@@ -240,6 +339,17 @@ public class NetplayDialog extends JDialog
 		{
 			public void run() { transport.sendProbe(); }
 		}, "Netplay-Probe").start();
+
+		// Do the same over the internet.
+		final WanLink wan = WanLink.getInstance();
+		
+		if (wan != null)
+		{
+			new Thread(new Runnable()
+			{
+				public void run() { wan.refreshPeers(); }
+			}, "Netplay-Wan-List").start();
+		}
 
 		repopulatePeerList();
 	}
@@ -304,14 +414,20 @@ public class NetplayDialog extends JDialog
 			return;
 		}
 
-		String endpoint = peer.ip + ":" + peer.port;
+		String endpoint = peer.isRemote()
+			? peer.btAddr : peer.ip + ":" + peer.port;
 		String message = "Join " + peer.friendlyName;
 		if (hasJarInfo && !jarFile.getName().equalsIgnoreCase(peer.jarFilename))
 		{
 			message += " -> ( " + jarHint +  " )";
 		}
 		message	+= "?\n\nYour JAR/KJX: " + jarFile.getName() + "\n";
-		message	+= "Player endpoint: " + endpoint + "\n\n";
+		message	+= "Player endpoint: " + endpoint + "\n";
+		if (peer.isRemote())
+		{
+			message += "Connection: over the internet (relay)\n";
+		}
+		message += "\n";
 		message	+= "FreeJ2ME-Plus will restart to load the game and connect.";
 		
 

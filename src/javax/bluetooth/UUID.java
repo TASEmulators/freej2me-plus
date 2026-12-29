@@ -82,6 +82,12 @@ public class UUID
 		return (int) (h ^ (h >>> 32));
 	}
 
+	// Prints the full, padded UUID string. We need this for Netplay
+	public String toFullString()
+	{
+		return String.format("%08X%08X%08X%08X", UUIDval[0], UUIDval[1], UUIDval[2], UUIDval[3]);
+	}
+
 	@Override
 	public String toString()
 	{

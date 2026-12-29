@@ -121,6 +121,9 @@ public class FreeJ2ME
 	// FreeJ2ME GUI
 	private FJGUI fjGUI;
 
+	// --rendezvous argument from the command line.
+	private static String rendezvousOverride = null;
+
 	public static void main(String args[])
 	{
 		Mobile.clearOldLog();
@@ -361,6 +364,15 @@ public class FreeJ2ME
 			argIndex++;
 		}
 
+		// Internet play: --rendezvous=host[:controlPort[:relayPort]] allows overriding
+		// the online play rendezvous server on launch. If this argument is passed with
+		// an empty string, online play is disabled entirely.
+		if (args.length > argIndex && args[argIndex].startsWith("--rendezvous="))
+		{
+			rendezvousOverride = args[argIndex].substring("--rendezvous=".length());
+			argIndex++;
+		}
+
 		// UI language override works the same way as netplay.
 		if (args.length > argIndex && args[argIndex].startsWith("--lang="))
 		{
@@ -407,6 +419,13 @@ public class FreeJ2ME
 		// Load the system settings on boot, we use it to set the UI language
 		// and netplay name
 		Mobile.config.loadSystemSettings();
+
+		if (rendezvousOverride != null)
+		{
+			Mobile.config.updateSysSetting("netplayRendezvous", rendezvousOverride);
+			Mobile.log(Mobile.LOG_INFO, FreeJ2ME.class.getName() + ": " + "Rendezvous server set to \""
+				+ rendezvousOverride + "\"");
+		}
 		Internationalization.init((langOverride != null) ? langOverride : Mobile.config.sysSettings.get("lang"));
 
 		fjGUI = new FJGUI(Mobile.config);

@@ -94,6 +94,11 @@ public class Mobile
 	public static int DoJaVersion = 200; // Default DoJa to "Star 2.0" (values are 10, 20, 30, 35, 40, etc for doja x.x, and multiples of 100 are Star)
 	public static boolean usingMessagingAPI = false;
 
+	// Whether this instance is allowed to connect to the internet. J2ME is a
+	// long-discontinued platform, so apps that do connect to the internet have
+	// an inherent risk to them, hence this is disabled by default.
+	public static boolean enableNetworking = false;
+
 	// Mobile should contain flags to any and all "speedhacks" present in FreeJ2ME
 	public static boolean noAlphaOnBlankImages = false;
 	public static boolean noPCMUpsampling = false;
@@ -620,9 +625,9 @@ public class Mobile
 
 		dumpGraphicsObjects = config.sysSettings.get("dumpGraphicsObjects").equals("on");
 
-		String soundEnabled = config.sysSettings.get("sound");
-		sound = false;
-		if(soundEnabled.equals("on")) { sound = true; }
+		sound = config.sysSettings.get("sound").equals("on");
+
+		enableNetworking = config.sysSettings.get("networking").equals("on");
 
 		String midiSoundfont = config.sysSettings.get("soundfont");
 		if(midiSoundfont.equals("Custom") && useCustomMidi == false)      { useCustomMidi = true;  Manager.changeCustomMidi(); }

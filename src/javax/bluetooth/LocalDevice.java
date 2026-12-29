@@ -16,6 +16,7 @@
 */
 package javax.bluetooth;
 
+import java.util.HashMap;
 import java.util.Hashtable;
 import javax.microedition.io.Connection;
 import javax.bluetooth.impls.RFCOMMConnectionNotifierImpl;
@@ -64,6 +65,15 @@ public class LocalDevice
 
 	private static String generateVirtualAddress()
 	{
+		HashMap<String, String> settings = (Mobile.config == null) ? null : Mobile.config.sysSettings;
+		if (settings != null)
+		{
+			String pubkey = netplay.wan.DeviceIdentity.makeIdentity(settings,
+				new Runnable() { public void run() { Mobile.config.saveSystemConfig(); } }).getPubkey();
+			String addr = NetworkTransport.wanAddress(pubkey);
+			if (addr != null && addr.length() == 12) { return addr; }
+		}
+	
 		long randPart = System.nanoTime() & 0xFFFFFFFFFFL;
 		return String.format("02%010X", randPart);
 	}

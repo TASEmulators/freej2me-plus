@@ -301,6 +301,7 @@ public final class FJGUI
 
 	final JCheckBoxMenuItem fullScreen = new JCheckBoxMenuItem(Internationalization.textFor("ui.menu.file.fullscreen", "Toggle Fullscreen (Ctrl+Alt+F)"), false);
 	final JCheckBoxMenuItem enableAudio = new JCheckBoxMenuItem(Internationalization.textFor("ui.menu.settings.audio", "Enable Audio"), true);
+	final JCheckBoxMenuItem enableNetworking = new JCheckBoxMenuItem(Internationalization.textFor("ui.menu.settings.networking", "Enable Networking"), false);
 	final JCheckBoxMenuItem useCustomMidi = new JCheckBoxMenuItem(Internationalization.textFor("ui.menu.settings.soundfont", "Use custom midi soundfont"), false);
 
 	final JCheckBoxMenuItem[] exclusiveSynths =
@@ -1177,6 +1178,7 @@ public final class FJGUI
 			public void run() { showRestartDialog(guiReady); }
 		});
 		setSysToggle(enableAudio, "sound");
+		setSysToggle(enableNetworking, "networking");
 		setSysToggle(deleteTemporaryKJXFiles, "deleteTempKJXFiles");
 		setSysToggle(dumpAudioData, "dumpAudioStreams");
 		setSysToggle(dumpGraphicsData, "dumpGraphicsObjects");
@@ -1254,6 +1256,11 @@ public final class FJGUI
 				else if (sysSettingKey.equals("M3GWireframe"))         { Mobile.M3GRenderWireframe = state; }
 				else if (sysSettingKey.equals("MCV3ShowHeapUsage"))    { Mobile.MCV3ShowHeapUsage = state; }
 				else if (sysSettingKey.equals("MCV3ShowTimeMetrics"))  { Mobile.MCV3ShowTimeMetrics = state; }
+				else if (sysSettingKey.equals("networking"))
+				{
+					Mobile.enableNetworking = state;
+					javax.bluetooth.impls.NetworkTransport.restartWan();
+				}
 			}
 		});
 	}
@@ -1309,31 +1316,31 @@ public final class FJGUI
 		fileMenu.add(openSpMenuItem);
 		fileMenu.add(recentMenu);
 		updateRecentMenu();
-		fileMenu.add(netplayMenu);
-		fileMenu.add(saveManagerMenu);
+		fileMenu.addSeparator();
 		fileMenu.add(restartMenuItem);
 		fileMenu.add(closeMenuItem);
-		fileMenu.addSeparator();
 		fileMenu.add(scrShot);
 		fileMenu.add(pauseRes);
 		fileMenu.add(bgFgMenuItem);
 		fileMenu.addSeparator();
+		fileMenu.add(netplayMenu);
+		fileMenu.add(saveManagerMenu);
 		fileMenu.add(showPlayer);
-		fileMenu.addSeparator();
-		fileMenu.add(languageMenu);
-		for (int i = 0; i < languageOptions.length; i++) { languageMenu.add(languageOptions[i]); }
 		fileMenu.addSeparator();
 		fileMenu.add(aboutMenuItem);
 		fileMenu.add(exitMenuItem);
 
-		optionMenu.add(fullScreen);
 		optionMenu.add(enableAudio);
+		optionMenu.add(enableNetworking);
 		optionMenu.add(useCustomMidi);
-		optionMenu.add(numExclusiveSynths);
 		optionMenu.add(useCustomFont);
+		optionMenu.add(fullScreen);
+		optionMenu.addSeparator();
+		optionMenu.add(mapInputs);
 		optionMenu.add(resChangeMenuItem);
 		optionMenu.add(compatSettingsMenu);
-		optionMenu.add(mapInputs);
+		optionMenu.addSeparator();
+		optionMenu.add(numExclusiveSynths);
 		optionMenu.add(phoneType);
 		optionMenu.add(doJaVersion);
 		optionMenu.add(screenRotation);
@@ -1344,6 +1351,9 @@ public final class FJGUI
 		optionMenu.add(MCV3Settings);
 		optionMenu.add(M3GSettings);
 		optionMenu.add(speedHackMenu);
+		optionMenu.addSeparator();
+		optionMenu.add(languageMenu);
+		for (int i = 0; i < languageOptions.length; i++) { languageMenu.add(languageOptions[i]); }
 
 		MCV3Settings.add(MCV3HalfRes);
 		MCV3Settings.add(MCV3NoLighting);
@@ -1370,19 +1380,31 @@ public final class FJGUI
 		M3GSettings.add(M3GHalfRes);
 		M3GSettings.add(M3GDisableFog);
 
-		optionMenu.setEnabled(false);
+		// These only get enabled once a game is loaded.
+		fullScreen.setEnabled(false);
+		resChangeMenuItem.setEnabled(false);
+		compatSettingsMenu.setEnabled(false);
+		phoneType.setEnabled(false);
+		doJaVersion.setEnabled(false);
+		screenRotation.setEnabled(false);
+		backlightColor.setEnabled(false);
+		fpsCap.setEnabled(false);
+		unlockFPSHack.setEnabled(false);
+		fontOffset.setEnabled(false);
+		MCV3Settings.setEnabled(false);
+		M3GSettings.setEnabled(false);
+		speedHackMenu.setEnabled(false);
 
-		debugMenu.add(showFPS);
 		debugMenu.add(deleteTemporaryKJXFiles);
 		debugMenu.add(dumpAudioData);
 		debugMenu.add(dumpGraphicsData);
 		debugMenu.add(showDebugWindows);
 		debugMenu.add(viewObjectsInMemory);
+		debugMenu.addSeparator();
+		debugMenu.add(showFPS);
 		debugMenu.add(logLevel);
 		debugMenu.add(M3GDebug);
 		debugMenu.add(MCV3Debug);
-
-		debugMenu.setEnabled(false);
 
 		deleteTemporaryKJXFiles.setSelected(true);
 
@@ -1636,6 +1658,7 @@ public final class FJGUI
 		updateRadioGroup(fpsCounterPos, showFPSValues, "fpsCounterPosition", true);
 		updateRadioGroup(languageOptions, languageValues, "lang", true);
 		updateSysToggle(enableAudio, "sound");
+		updateSysToggle(enableNetworking, "networking");
 		updateSysToggle(dumpGraphicsData, "dumpGraphicsObjects");
 		updateSysToggle(dumpAudioData, "dumpAudioStreams");
 		updateSysToggle(M3GWireframe, "M3GWireframe");
@@ -1792,12 +1815,15 @@ public final class FJGUI
 			else if(command.equals("Netplay"))
 			{
 				NetplayDialog dialog = new NetplayDialog(main, netplayMenu.getText(), config);
+				dialog.pack();
 				dialog.setLocationRelativeTo(main);
 				dialog.setVisible(true);
+				dialog.refreshPeers();
 			}
 			else if(command.equals("SaveManager"))
 			{
 				SaveManagerDialog dialog = new SaveManagerDialog(main, new File(Mobile.getPlatform().dataPath, "rms"));
+				dialog.pack();
 				dialog.setLocationRelativeTo(main);
 				dialog.setVisible(true);
 			}
@@ -1991,8 +2017,8 @@ public final class FJGUI
 		fileLoaded = true;
 		addAsRecent(jarpath);
 		firstLoad = true;
-		optionMenu.setEnabled(true);
-		debugMenu.setEnabled(true);
+
+		// File menu visibility changes
 		closeMenuItem.setEnabled(true);
 		bgFgMenuItem.setEnabled(true);
 		restartMenuItem.setEnabled(true);
@@ -2001,6 +2027,21 @@ public final class FJGUI
 		// Save manager needs to be disabled. Since a loaded suite keeps its records in memory,
 		// modifying those in the manager has a risk, so just disable the feature outright.
 		saveManagerMenu.setEnabled(false);
+
+		// Option menu visibility changes
+		fullScreen.setEnabled(true);
+		resChangeMenuItem.setEnabled(true);
+		compatSettingsMenu.setEnabled(true);
+		phoneType.setEnabled(true);
+		doJaVersion.setEnabled(true);
+		screenRotation.setEnabled(true);
+		backlightColor.setEnabled(true);
+		fpsCap.setEnabled(true);
+		unlockFPSHack.setEnabled(true);
+		fontOffset.setEnabled(true);
+		MCV3Settings.setEnabled(true);
+		M3GSettings.setEnabled(true);
+		speedHackMenu.setEnabled(true);
 
 		main.setResizable(true);
 	}

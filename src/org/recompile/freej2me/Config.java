@@ -262,7 +262,9 @@ public class Config
 		if (!sysSettings.containsKey("sound")) { sysSettings.put("sound", Mobile.sound ? "on" : "off"); }
 		if (!sysSettings.containsKey("soundfont")) { sysSettings.put("soundfont", "Default"); }
 		if (!sysSettings.containsKey("textfont")) { sysSettings.put("textfont", Mobile.useCustomTextFont ? "Custom" : "Default"); }
+		if (!sysSettings.containsKey("networking")) { sysSettings.put("networking", "off"); }
 		if (!sysSettings.containsKey("netplayDeviceName")) { sysSettings.put("netplayDeviceName", "FreeJ2ME-Plus"); }
+		if (!sysSettings.containsKey("netplayRendezvous")) { sysSettings.put("netplayRendezvous", ""); }
 		if (!sysSettings.containsKey("lang")) { sysSettings.put("lang", "auto"); }
 
 		for (int i = 0; i < KEY_NAMES.length; i++)
@@ -344,12 +346,20 @@ public class Config
 			sysSettings.put("sound", "on");
 			sysSettings.put("soundfont", "Default");
 			sysSettings.put("textfont", "Default");
+			sysSettings.put("networking", "off");
 			sysSettings.put("netplayDeviceName", "FreeJ2ME-Plus");
+			sysSettings.put("netplayRendezvous", "");
 			sysSettings.put("lang", "auto");
 			saveSystemConfig();
 		}
 		readConfig(sFile, sysSettings);
 		cleanSystemSettings();
+
+		// The netplay dialog can be opened before a game is even loaded, so
+		// update its state right here (other similar sys settings may follow
+		// suit).
+		Mobile.enableNetworking = "on".equals(sysSettings.get("networking"));
+
 		loadRecentApps();
 		// AWT Inputs
 		updateAWTInputs();

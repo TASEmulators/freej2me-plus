@@ -27,8 +27,12 @@ import java.net.ServerSocket;
 import java.net.Socket;
 import java.net.SocketTimeoutException;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.LinkedBlockingQueue;
@@ -38,6 +42,9 @@ import javax.bluetooth.DiscoveryListener;
 import javax.bluetooth.RemoteDevice;
 import javax.bluetooth.ServiceRecord;
 import javax.bluetooth.UUID;
+
+import netplay.wan.DeviceIdentity;
+import netplay.wan.WanClient;
 
 import org.recompile.mobile.Mobile;
 
@@ -168,6 +175,7 @@ public class NetworkTransport
 			NetworkTransport transport = new NetworkTransport(localBtAddr, name, directPeer, directPeerPort);
 			transport.startDiscovery();
 			instance = transport;
+			startWanLink(name);
 			return transport;
 		}
 		catch (IOException e)
@@ -178,6 +186,63 @@ public class NetworkTransport
 	}
 
 	public static NetworkTransport getInstance() { return instance; }
+
+	private static void startWanLink(String friendlyName)
+	{
+		// Gate WAN connectivity behind the networking flag. Returning here lets
+		// LAN keep working as it did before, completely oblivious to this flag.
+		if (!Mobile.enableNetworking)
+		{
+			Mobile.log(Mobile.LOG_INFO, NetworkTransport.class.getName() + ": " + "Networking is disabled, working in LAN mode");
+			return;
+		}
+
+		HashMap<String, String> settings = (Mobile.config == null) ? null : Mobile.config.sysSettings;
+		String rendezvous = System.getProperty("mobile.bt.rendezvous", null);
+
+		DeviceIdentity identity = null;
+		if (settings != null)
+		{
+			if (rendezvous == null) { rendezvous = settings.get("netplayRendezvous"); }
+			if (rendezvous != null && rendezvous.trim().length() > 0)
+			{
+				identity = DeviceIdentity.makeIdentity(settings,
+					new Runnable() { public void run() { Mobile.config.saveSystemConfig(); } });
+			}
+		}
+
+		// No rendezvous endpoint specified? We have nothing to connect to.
+		if (rendezvous == null || rendezvous.trim().length() == 0) { return; }
+
+		System.setProperty("mobile.bt.rendezvous", rendezvous.trim());
+		System.setProperty("mobile.bt.name", friendlyName);
+		System.setProperty("mobile.bt.wan", Mobile.enableNetworking ? "allow" : "deny");
+
+		WanLink link = WanLink.init(identity);
+		if (link != null) { link.setLocalJar(localJarFilename, localJarMD5); }
+	}
+
+
+	// Applies whatever relay address and networking flag the emulator config
+	// holds right now.
+	public static synchronized void restartWan()
+	{
+		NetworkTransport self = instance;
+		String spec = Mobile.config.sysSettings.get("netplayRendezvous").trim();
+
+		WanLink current = WanLink.getInstance();
+		if (!Mobile.enableNetworking || spec.length() == 0)
+		{
+			if (current != null) { current.shutdown(); }
+			System.clearProperty("mobile.bt.rendezvous");
+			return;
+		}
+
+		System.setProperty("mobile.bt.rendezvous", spec);
+
+		if (current != null) { current.retarget(spec); return; }
+		if (self != null) { startWanLink(self.localFriendlyName); }
+	}
 
 	private void startDiscovery()
 	{
@@ -615,7 +680,7 @@ public class NetworkTransport
 	// Ask the broadcast thread to send an announcement round right away
 	// instead of waiting for the next periodic one. Called when something
 	// peers care about changed (service registered, loaded JAR, etc).
-	private void requestImmediateAnnounce() { announceRequested = true; }
+	public void announceNow() { announceRequested = true; }
 
 	// =====================================================================
 	// Announcement format
@@ -795,13 +860,124 @@ public class NetworkTransport
 	public String getLocalBtAddr() { return localBtAddr; }
 	public String getLocalIp() { return localIp; }
 	public String getLocalJarFilename() { return localJarFilename; }
+	public static String getLoadedJarName()
+	{
+		String n = localJarFilename;
+		if (n == null || n.length() == 0) { return "FreeJ2ME-Plus"; }
+		int dot = n.lastIndexOf('.');
+		return (dot > 0) ? n.substring(0, dot) : n;
+	}
+
 	public int getAnnouncePort() { return listenPort; }
 
 	// Get a snapshot of currently discovered peers (for display on the
 	// Netplay Dialog).
 	public PeerAnnouncement[] getDiscoveredPeers()
 	{
-		return discoveredPeers.values().toArray(new PeerAnnouncement[0]);
+		return allPeers().toArray(new PeerAnnouncement[0]);
+	}
+
+	// Online netplay section
+
+	private List<PeerAnnouncement> wanPeers()
+	{
+		WanLink wan = WanLink.getInstance();
+		if (wan == null) { return Collections.emptyList(); }
+
+		return groupRemotePeers(wan.getPeers(), wan.getServerHost(), wan.getRelayPort(),
+			wan.getIdentity().getPubkey());
+	}
+
+	static List<PeerAnnouncement> groupRemotePeers(List<WanClient.Peer> rows,
+		String relayHost, int relayPort, String selfPubkey)
+	{
+		if (rows == null || rows.isEmpty()) { return Collections.emptyList(); }
+
+		Map<String, List<ServiceInfo>> byHost = new LinkedHashMap<String, List<ServiceInfo>>();
+		Map<String, String> hostNames = new HashMap<String, String>();
+		Map<String, String[]> hostJars = new HashMap<String, String[]>();
+
+		for (WanClient.Peer row : rows)
+		{
+			if (row.pubkey == null || row.pubkey.equals(selfPubkey)) { continue; } // ourselves
+
+			List<ServiceInfo> svcs = byHost.get(row.pubkey);
+			if (svcs == null)
+			{
+				svcs = new ArrayList<ServiceInfo>();
+				byHost.put(row.pubkey, svcs);
+				hostNames.put(row.pubkey, row.hostName);
+				hostJars.put(row.pubkey, new String[] { row.jarFilename, row.jarMD5 });
+			}
+
+			svcs.add(new ServiceInfo(row.psm, row.uuid, row.gameName, relayHost, relayPort,
+				row.isL2cap, row.pubkey));
+		}
+
+		long now = System.currentTimeMillis();
+		List<PeerAnnouncement> out = new ArrayList<PeerAnnouncement>(byHost.size());
+
+		for (Map.Entry<String, List<ServiceInfo>> host : byHost.entrySet())
+		{
+			String pubkey = host.getKey();
+			String[] jar = hostJars.get(pubkey);
+			out.add(new PeerAnnouncement(wanAddress(pubkey), relayHost, relayPort,
+				hostNames.get(pubkey), (jar == null) ? "" : jar[0], (jar == null) ? "" : jar[1],
+				host.getValue().toArray(new ServiceInfo[0]), now, pubkey));
+		}
+
+		return out;
+	}
+
+	public static String wanAddress(String pubkey)
+	{
+		if (pubkey == null || pubkey.length() < 12) { return "000000000000"; }
+		return pubkey.substring(0, 12).toUpperCase(Locale.ENGLISH);
+	}
+
+	private PeerAnnouncement findPeer(String addr)
+	{
+		String wanted = normalizeAddr(addr);
+		if (wanted == null) { return null; }
+
+		PeerAnnouncement lan = discoveredPeers.get(wanted);
+		if (lan != null) { return lan; }
+
+		for (PeerAnnouncement peer : wanPeers())
+		{
+			if (peer.btAddr.equals(wanted)) { return peer; }
+		}
+		return null;
+	}
+
+	public static String wanPubkeyOf(String addr)
+	{
+		NetworkTransport self = instance;
+		if (self == null || addr == null) { return null; }
+
+		String wanted = normalizeAddr(addr);
+		for (PeerAnnouncement peer : self.wanPeers())
+		{
+			if (peer.btAddr.equals(wanted)) { return peer.pubkey; }
+		}
+		return null;
+	}
+
+	public static boolean isWanAddress(String addr) { return wanPubkeyOf(addr) != null; }
+
+	// LAN peers plus internet peers, for when we want to know "everyone who's
+	// there" without caring where they were actually from.
+	private List<PeerAnnouncement> allPeers()
+	{
+		List<PeerAnnouncement> all = new ArrayList<PeerAnnouncement>(discoveredPeers.values());
+		all.addAll(wanPeers());
+		return all;
+	}
+
+	private boolean hasPeer(String wanted)
+	{
+		if (wanted == null) { return !allPeers().isEmpty(); }
+		return findPeer(wanted) != null;
 	}
 
 	// Set the currently loaded JAR filename for netplay discovery.
@@ -820,7 +996,10 @@ public class NetworkTransport
 		}
 		Mobile.log(Mobile.LOG_INFO, NetworkTransport.class.getName() + ": " + "NetPlay App Info: " + localJarFilename + " [" + localJarMD5 + "]");
 		NetworkTransport transport = instance;
-		if (transport != null) { transport.requestImmediateAnnounce(); }
+		if (transport != null) { transport.announceNow(); }
+		
+		WanLink wan = WanLink.getInstance();
+		if (wan != null) { wan.setLocalJar(localJarFilename, localJarMD5); } // Tell the internet side about the loaded jar too
 	}
 
 	public void shutdown()
@@ -846,7 +1025,7 @@ public class NetworkTransport
 			waitForPeers();
 
 			// Iterate the live peer map (weakly consistent) taken now, after waiting.
-			for (PeerAnnouncement peer : discoveredPeers.values())
+			for (PeerAnnouncement peer : allPeers())
 			{
 				if (cancelled) { break; }
 				try
@@ -942,7 +1121,7 @@ public class NetworkTransport
 
 		// Peers should learn about the new service right away instead of
 		// waiting for the next periodic announcement round.
-		requestImmediateAnnounce();
+		announceNow();
 	}
 
 	// Remove a service previously registered on this instance so subsequent
@@ -963,17 +1142,17 @@ public class NetworkTransport
 		if (removed)
 		{
 			Mobile.log(Mobile.LOG_INFO, NetworkTransport.class.getName() + ": " + "Service unregistered: " + proto + (isL2cap ? " PSM=" : " ch=") + psm);
-			requestImmediateAnnounce();
+			announceNow();
 		}
 	}
 
 	// Retrieve the services offered by a discovered peer.
 	public ServiceInfo[] getServices(String btAddr, String uuidFilter)
 	{
-		PeerAnnouncement peer = (PeerAnnouncement) discoveredPeers.get(normalizeAddr(btAddr));
+		PeerAnnouncement peer = findPeer(btAddr);
 		if (peer == null || peer.services == null) { return new ServiceInfo[0]; }
-
 		if (uuidFilter == null) { return peer.services; }
+
 		List<ServiceInfo> filtered = new ArrayList<ServiceInfo>();
 		for (ServiceInfo svc : peer.services)
 		{
@@ -981,6 +1160,7 @@ public class NetworkTransport
 		}
 		return filtered.toArray(new ServiceInfo[0]);
 	}
+
 
 	// Waits for the discovered peer to announce its offered services.
 	public ServiceInfo[] waitForServices(String btAddr)
@@ -1011,6 +1191,12 @@ public class NetworkTransport
 				sendProbe();
 			}
 
+			if (isWanAddress(btAddr))
+			{
+				WanLink wan = WanLink.getInstance();
+				if (wan != null) { wan.refreshPeers(); }
+			}
+
 			synchronized (peerLock)
 			{
 				if (getServices(btAddr, uuidFilter).length == 0)
@@ -1034,7 +1220,7 @@ public class NetworkTransport
 	public RemoteDevice[] getRemoteDevices()
 	{
 		List<RemoteDevice> devices = new ArrayList<RemoteDevice>();
-		for (PeerAnnouncement peer : discoveredPeers.values())
+		for (PeerAnnouncement peer : allPeers())
 		{
 			try { devices.add(new LanRemoteDevice(peer.btAddr, peer.friendlyName)); }
 			catch (Exception e) { /* skip unrepresentable peer */ }
@@ -1057,8 +1243,7 @@ public class NetworkTransport
 
 		while (true)
 		{
-			if (wanted == null) { if (!discoveredPeers.isEmpty()) { return; } }
-			else if (discoveredPeers.containsKey(wanted)) { return; }
+			if (hasPeer(wanted)) { return; }
 
 			long now = System.currentTimeMillis();
 			if (now >= deadline) { return; }
@@ -1071,7 +1256,7 @@ public class NetworkTransport
 
 			synchronized (peerLock)
 			{
-				if (wanted == null ? discoveredPeers.isEmpty() : !discoveredPeers.containsKey(wanted))
+				if (!hasPeer(wanted))
 				{
 					long left = deadline - System.currentTimeMillis();
 					if (left > 0)
@@ -1170,7 +1355,46 @@ public class NetworkTransport
 			try { listener.close(); }
 			catch (IOException e) { }
 
+			WanLink wan = WanLink.getInstance();
+			if (wan != null)
+			{
+				wan.unregisterAcceptor(id);
+				wan.removeHostedService(id);
+			}
+
 			unregisterService(id, isL2cap);
+		}
+
+		void connectTo(final String token, final String joinerPubkey, final WanLink link)
+		{
+			Thread connector = new Thread("Netplay-Relay-" + id)
+			{
+				@Override
+				public void run()
+				{
+					try
+					{
+						Socket stream = link.openHostRelay(token);
+						if (closed) { stream.close(); return; }
+
+						// The server told us who is joining, so a hosted game can say where
+						// it came from. It does not hand over the joiner's friendly name -
+						// only hosts are listed with one - so that stays the placeholder the
+						// LAN path uses too.
+						Link accepted = new Link(stream);
+						accepted.describe(wanAddress(joinerPubkey), null);
+						incoming.put(accepted);
+					}
+					catch (IOException e)
+					{
+						Mobile.log(Mobile.LOG_WARNING, NetworkTransport.class.getName() + ": "
+							+ "could not take relayed connection on " + id + ": " + e.getMessage());
+					}
+					catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+				}
+			};
+			connector.setDaemon(true);
+			connector.start();
 		}
 
 		private void offer(Socket clientSocket)
@@ -1189,7 +1413,23 @@ public class NetworkTransport
 
 		String name = (serviceName != null && serviceName.length() > 0) ? serviceName
 			: (isL2cap ? "L2CAP_" + id : "RFCOMM_Ch_" + id);
-		registerService(id, uuid, getLocalIp(), listener.getLocalPort(), name, isL2cap);
+
+		String wireUuid = normalizeUuid(uuid);
+		registerService(id, wireUuid, getLocalIp(), listener.getLocalPort(), name, isL2cap);
+
+		final WanLink wan = WanLink.getInstance();
+		if (wan != null)
+		{
+			String gameName = (serviceName != null && serviceName.length() > 0) ? serviceName : getLoadedJarName();
+			wan.addHostedService(id, wireUuid, listener.getLocalPort(), gameName, isL2cap);
+			wan.registerAcceptor(id, new WanLink.RelayAcceptor()
+			{
+				public void deliver(final String token, final String joinerPubkey, final WanLink link)
+				{
+					service.connectTo(token, joinerPubkey, link);
+				}
+			});
+		}
 
 		// Fire one accept thread per published service, so a connection
 		// that never completes cannot impact any of the others.
@@ -1215,6 +1455,16 @@ public class NetworkTransport
 	{
 		if (service == null) { throw new IOException("No service to connect to"); }
 
+		if (service.isWan())
+		{
+			WanLink wan = WanLink.getInstance();
+			if (wan == null) { throw new IOException("Internet play is not available for " + btAddr); }
+
+			String token = wan.requestJoin(service.hostPubkey, service.psm);
+			if (token == null) { throw new IOException("Host " + btAddr + " did not accept the join request"); }
+			return new Link(wan.openRelay(token));
+		}
+
 		Socket socket = new Socket();
 		try
 		{
@@ -1238,8 +1488,15 @@ public class NetworkTransport
 		public final String tcpHost;
 		public final int tcpPort;
 		public final boolean isL2cap;
+		public final String hostPubkey; // For online netplay only (LAN doesn't need a public key to begin with)
 
 		public ServiceInfo(int psm, String uuid, String serviceName, String tcpHost, int tcpPort, boolean isL2cap)
+		{
+			this(psm, uuid, serviceName, tcpHost, tcpPort, isL2cap, null);
+		}
+
+		public ServiceInfo(int psm, String uuid, String serviceName, String tcpHost, int tcpPort,
+			boolean isL2cap, String hostPubkey)
 		{
 			this.psm = psm;
 			this.uuid = uuid;
@@ -1247,7 +1504,10 @@ public class NetworkTransport
 			this.tcpHost = tcpHost;
 			this.tcpPort = tcpPort;
 			this.isL2cap = isL2cap;
+			this.hostPubkey = hostPubkey;
 		}
+
+		public boolean isWan() { return hostPubkey != null; }
 	}
 
 	public static final class PeerAnnouncement
@@ -1260,8 +1520,14 @@ public class NetworkTransport
 		public final String jarMD5;
 		public final ServiceInfo[] services;
 		public volatile long lastSeen;
+		public final String pubkey; // For online netplay only (LAN doesn't need a public key to begin with)
 
 		PeerAnnouncement(String btAddr, String ip, int port, String friendlyName, String jarFilename, String jarMD5, ServiceInfo[] services, long lastSeen)
+		{
+			this(btAddr, ip, port, friendlyName, jarFilename, jarMD5, services, lastSeen, null);
+		}
+
+		PeerAnnouncement(String btAddr, String ip, int port, String friendlyName, String jarFilename, String jarMD5, ServiceInfo[] services, long lastSeen, String pubkey)
 		{
 			this.btAddr = btAddr;
 			this.ip = ip;
@@ -1271,7 +1537,10 @@ public class NetworkTransport
 			this.jarMD5 = (jarMD5 != null) ? jarMD5 : "";
 			this.services = (services != null) ? services : new ServiceInfo[0];
 			this.lastSeen = lastSeen;
+			this.pubkey = pubkey;
 		}
+
+		public boolean isRemote() { return pubkey != null; }
 
 		@Override
 		public String toString()

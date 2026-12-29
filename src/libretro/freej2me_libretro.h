@@ -420,11 +420,25 @@ struct retro_core_option_v2_definition core_options[] =
 		"Enables or disables the virtual phone's ability to load and play audio samples/tones. Some games require support for codecs not yet implemented, or have issues that can be worked around by disabling audio in FreeJ2ME. Reduces memory usage by a decent amount, and if a game doesn't run or has issues during longer sessions, try disabling this option.",
 		"system_settings",
 		{
-			{ "on",  "On"  },
-			{ "off", "Off" },
+			{ "on",  "Enabled (Default)"  },
+			{ "off", "Disabled" },
 			{ NULL, NULL },
 		},
 		"on"
+	},
+	{
+		"freej2me_networking",
+		"System > Enable Networking",
+		"Enable Networking",
+		"Enables or disables networking support within FreeJ2ME-Plus. J2ME is an old platform, so apps that connect to the internet have an inherent risk to them nowadays, hence this setting is disabled by default. Enable it if the app you're trying to run needs it (most DoJa apps do, and some SoftBank/Vodafone ones do too).",
+		"Enables or disables networking support within FreeJ2ME-Plus. J2ME is an old platform, so apps that connect to the internet have an inherent risk to them nowadays, hence this setting is disabled by default. Enable it if the app you're trying to run needs it (most DoJa apps do, and some SoftBank/Vodafone ones do too).",
+		"system_settings",
+		{
+			{ "on",  "Enabled"  },
+			{ "off", "Disabled (Default)" },
+			{ NULL, NULL },
+		},
+		"off"
 	},
 	{
 		"freej2me_midifont",
@@ -1268,11 +1282,22 @@ struct retro_core_option_definition core_options_v1 [] =
 		"Virtual Phone Sound (Core Restart required)",
 		"Enables or disables the virtual phone's ability to load and play audio samples/tones. Some games require support for codecs not yet implemented, or have issues that can be worked around by disabling audio in FreeJ2ME. Reduces memory usage by a decent amount, and if a game doesn't run or has issues during longer sessions, try disabling this option.",
 		{
-			{ "on",  "On"  },
-			{ "off", "Off" },
+			{ "on",  "Enabled (Default)"  },
+			{ "off", "Disabled" },
 			{ NULL, NULL },
 		},
 		"on"
+	},
+	{
+		"freej2me_networking",
+		"Enable Networking",
+		"Enables or disables networking support within FreeJ2ME-Plus. J2ME is an old platform, so apps that connect to the internet have an inherent risk to them nowadays, hence this setting is disabled by default. Enable it if the app you're trying to run needs it (most DoJa apps do, and some SoftBank/Vodafone ones do too).",
+		{
+			{ "on",  "Enabled"  },
+			{ "off", "Disabled (Default)" },
+			{ NULL, NULL },
+		},
+		"off"
 	},
 	{
 		"freej2me_midifont",
@@ -1850,6 +1875,10 @@ static const struct retro_variable vars[] =
 	{ /* Virtual Phone Sound */
 		"freej2me_sound",
 		"Virtual Phone Sound (Core Restart required); on|off"
+	},
+	{ /* Enable Networking */
+		"freej2me_networking",
+		"Enable Networking; off|on"
 	},
 	{ /* MIDI Soundfont */
 		"freej2me_midifont",
