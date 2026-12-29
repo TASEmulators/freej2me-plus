@@ -174,7 +174,9 @@ public class Sound
 			if(players.get(i).getState() == SOUND_PLAYING) { players.get(i).stop(); }
 		}
 
-		if(((PlatformPlayer)player).nokiaListener != listener) { ((PlatformPlayer) player).setSoundListener(this, listener); }
+		((PlatformPlayer) player).removePlayerListener(this.listener);
+		((PlatformPlayer) player).addPlayerListener(this.listener);
+		((PlatformPlayer) player).setNokiaSound(this);
 		player.setLoopCount(loop);
 		player.setMediaTime(0); // A play call always makes the media play from the beginning.
 		player.start();
@@ -196,7 +198,9 @@ public class Sound
 	{
 		if(player == null || getState() == SOUND_UNINITIALIZED || getState() == SOUND_PLAYING) { return; }
 
-		if(((PlatformPlayer)player).nokiaListener != listener) { ((PlatformPlayer) player).setSoundListener(this, listener); }
+		((PlatformPlayer) player).removePlayerListener(this.listener);
+		((PlatformPlayer) player).addPlayerListener(this.listener);
+		((PlatformPlayer) player).setNokiaSound(this);
 		player.start();
 		((PlatformPlayer.volumeControl)player.getControl("VolumeControl")).setLevel((int) (gain / 255f * 100f));
 	}
@@ -213,13 +217,20 @@ public class Sound
 		return this.gain;
 	}
 
-	public void setSoundListener(SoundListener soundListener) { this.listener = soundListener; }
+	public void setSoundListener(SoundListener soundListener)
+	{ 
+		// Sound listener is a single instance, so first we must remove the one that's currently there before adding another.
+		if(player != null) { ((PlatformPlayer) player).removePlayerListener(this.listener); }
+		this.listener = soundListener;
+	}
 
 	public void stop()
 	{
 		if(player == null || getState() == Sound.SOUND_STOPPED || getState() == Sound.SOUND_UNINITIALIZED) { return; }
 
-		if(((PlatformPlayer)player).nokiaListener != listener) { ((PlatformPlayer) player).setSoundListener(this, listener); }
+		((PlatformPlayer) player).removePlayerListener(this.listener);
+		((PlatformPlayer) player).addPlayerListener(this.listener);
+		((PlatformPlayer) player).setNokiaSound(this);
 		player.stop();
 	}
 

@@ -30,6 +30,15 @@ public interface PlayerListener
 	public static final String STOPPED  = "stopped";
 	public static final String VOLUME_CHANGED  = "volumeChanged";
 
+	// Additional Siemens listener stuff
+	public static final String BUFFERING_STARTED = "BUFFERING_STARTED";
+	public static final String BUFFERING_STOPPED = "BUFFERING_STOPPED";
+	public static final String RECORD_ERROR = "RECORD_ERROR";
+	public static final String RECORD_STARTED = "RECORD_STARTED";
+	public static final String RECORD_STOPPED = "RECORD_STOPPED";
+	public static final String SIZE_CHANGED = "SIZE_CHANGED";
+	public static final String STOPPED_AT_TIME = "STOPPED_AT_TIME";
+
 	// Additional properties for more robust DoJa listeners
 	public static final String LOOPED  = "loopedMedia";
 	public static final String SYNC    = "sync";

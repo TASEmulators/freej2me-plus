@@ -64,7 +64,8 @@ public abstract class PhraseTrackBase
 
 		player.setLoopCount(loop);
 		player.setMediaTime(0); // Play starts from the beginning of the track
-		((PlatformPlayer)player).setPhraseListener(listener);
+		((PlatformPlayer)player).removePlayerListener(listener);
+		((PlatformPlayer)player).addPlayerListener(listener);
 		player.start();
 		((PlatformPlayer.volumeControl)player.getControl("VolumeControl")).setPanpot(panpot);
 		((PlatformPlayer.volumeControl)player.getControl("VolumeControl")).setLevel(volume);
@@ -101,7 +102,8 @@ public abstract class PhraseTrackBase
 	{
 		if(player == null) { return; }
 
-		((PlatformPlayer)player).setPhraseListener(listener);
+		((PlatformPlayer)player).removePlayerListener(listener);
+		((PlatformPlayer)player).addPlayerListener(listener);
 		player.start();
 		((PlatformPlayer.volumeControl)player.getControl("VolumeControl")).setPanpot(panpot);
 		((PlatformPlayer.volumeControl)player.getControl("VolumeControl")).setLevel(volume);
@@ -154,7 +156,12 @@ public abstract class PhraseTrackBase
 
 	public int getID() { return ID; }
 
-	public void setEventListener(PhraseTrackListener l) { listener = l; }
+	public void setEventListener(PhraseTrackListener l)
+	{ 
+		// Phrase listener is a single instance, so first we must remove the one that's currently there before adding another.
+		if(player != null) { ((PlatformPlayer)player).removePlayerListener(listener); }
+		listener = l;
+	}
 
 	public void setPhrase(Phrase p)
 	{

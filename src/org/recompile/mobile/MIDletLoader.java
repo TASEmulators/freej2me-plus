@@ -1217,6 +1217,14 @@ public class MIDletLoader extends URLClassLoader
 			if (internalName.endsWith("/Graphics3D") || internalName.endsWith("/Canvas3D")) { return internalName; }
 			return "com/mascotcapsule/micro3d/v3" + internalName.substring(internalName.lastIndexOf('/'));
 		}
+
+		// Remap siemens' nonsensical JSR-135 repackages to the canonical ones
+		if (internalName.startsWith("com/siemens/mp/media/"))
+		{
+			if (internalName.endsWith("/NativePlayer")) { return internalName; }
+
+			return "javax/microedition/media/" + internalName.substring("com/siemens/mp/media/".length());
+		}
 		
 		// Remap docomostar packages to nttdocomo ones (they'll differ in some points and i'll have
 		// to bridge them, but doing this is far better than nearly duplicating a massive spec)

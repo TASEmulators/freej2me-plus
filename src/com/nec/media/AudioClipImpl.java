@@ -36,14 +36,18 @@ class AudioClipImpl extends com.samsung.util.AudioClip implements AudioClip
 
 	public void addAudioListener(AudioListener listener)
 	{
+		// NEC listener is a single instance, so first we must remove the one that's currently there before adding another.
+		if(player != null) { ((PlatformPlayer) player).removePlayerListener(this.listener); }
 		this.listener = listener;
-		if(player != null) { ((PlatformPlayer) player).setNecListener(listener, this); }
 	}
 
 	public void play() throws IllegalStateException
 	{
 		if(player.getState() < Player.PREFETCHED) { throw new IllegalStateException("Player not initialized."); }
-		if(((PlatformPlayer)player).necListener != listener) { ((PlatformPlayer) player).setNecListener(listener, this); }
+		
+		((PlatformPlayer) player).removePlayerListener(this.listener);
+		((PlatformPlayer) player).addPlayerListener(this.listener);
+		((PlatformPlayer) player).setNecClip(this);
 
 		super.play(numLoops, 4); // Max volume
 

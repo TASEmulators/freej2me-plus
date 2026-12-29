@@ -142,7 +142,9 @@ public class AudioPresenter implements MediaPresenter
 		if(mediaSound.getPlayer().getState() >= Player.STARTED) { mediaSound.getPlayer().stop(); }
 		if(mediaSound.getPlayer().getState() >= Player.REALIZED) { mediaSound.getPlayer().setMediaTime(time * 1000); }
 		if(mediaSound.getPlayer().getState() >= Player.REALIZED && mediaSound.getPlayer().getState() < Player.STARTED) { mediaSound.getPlayer().setLoopCount(loopCount); }
-		((PlatformPlayer)mediaSound.getPlayer()).setDoJaListener(listener, this);
+		((PlatformPlayer)mediaSound.getPlayer()).removePlayerListener(listener);
+		((PlatformPlayer)mediaSound.getPlayer()).addPlayerListener(listener);
+		((PlatformPlayer)mediaSound.getPlayer()).setDoJaPresenter(this);
 		((PlatformPlayer)mediaSound.getPlayer()).setDoJaRestartPending(false);
 		mediaFinished = false;
 		mediaSound.getPlayer().start();
@@ -175,8 +177,10 @@ public class AudioPresenter implements MediaPresenter
 		{ throw new UIException(UIException.ILLEGAL_STATE, "Player is in an invalid state"); }
 
 		if(!retrieveAvailablePort()) { return; }
-		
-		((PlatformPlayer)mediaSound.getPlayer()).setDoJaListener(listener, this);
+
+		((PlatformPlayer)mediaSound.getPlayer()).removePlayerListener(listener);
+		((PlatformPlayer)mediaSound.getPlayer()).addPlayerListener(listener);
+		((PlatformPlayer)mediaSound.getPlayer()).setDoJaPresenter(this);
 		((PlatformPlayer)mediaSound.getPlayer()).setDoJaRestartPending(true);
 		mediaFinished = false;
 		mediaSound.getPlayer().start();
@@ -258,7 +262,12 @@ public class AudioPresenter implements MediaPresenter
 		}
 	}
 
-	public void setMediaListener(MediaListener listener) { this.listener = listener; }
+	public void setMediaListener(MediaListener listener)
+	{ 
+		// DoJa listener is a single instance, so first we must remove the one that's currently there before adding another.
+		if(mediaSound != null && !mediaSound.isDisposed()) { ((PlatformPlayer)mediaSound.getPlayer()).removePlayerListener(this.listener); }
+		this.listener = listener;
+	}
 
 	public void setSyncEvent(int channel, int key)
 	{

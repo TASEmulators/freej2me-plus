@@ -16,4 +16,4 @@
 */
 package com.siemens.mp.media;
 
-public interface NativePlayer extends Player { }
+public interface NativePlayer extends javax.microedition.media.Player { }

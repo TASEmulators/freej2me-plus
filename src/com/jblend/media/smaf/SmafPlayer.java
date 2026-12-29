@@ -19,9 +19,6 @@ package com.jblend.media.smaf;
 import java.io.ByteArrayInputStream;
 import java.util.ArrayList;
 
-import javax.microedition.media.Player;
-import javax.microedition.media.PlayerListener;
-
 import com.jblend.media.MediaData;
 import com.jblend.media.MediaImageOperator;
 import com.jblend.media.MediaPlayer;
@@ -33,7 +30,6 @@ import org.recompile.mobile.PlatformPlayer;
 public class SmafPlayer extends MediaPlayer implements MediaImageOperator
 {
 	private PlatformPlayer player;
-	private PlayerListener bridge;
 	private int state = NO_DATA;
 
 	public SmafPlayer() { }
@@ -122,9 +118,9 @@ public class SmafPlayer extends MediaPlayer implements MediaImageOperator
 	
 	public int getState() { return state; }
 
-	public synchronized void addMediaPlayerListener(MediaPlayerListener l) { player.addMediaPlayerListener(l); }
+	public synchronized void addMediaPlayerListener(MediaPlayerListener l) { player.addPlayerListener(l); }
 
-	public synchronized void removeMediaPlayerListener(MediaPlayerListener l) { player.removeMediaPlayerListener(l); }
+	public synchronized void removeMediaPlayerListener(MediaPlayerListener l) { player.removePlayerListener(l); }
 
 	// SMAF Image is not supported at all yet.
 

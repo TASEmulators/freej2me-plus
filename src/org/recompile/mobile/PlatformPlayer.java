@@ -81,25 +81,15 @@ public class PlatformPlayer implements Player
 
 	public int state = Player.UNREALIZED;
 
-	protected Vector<PlayerListener> listeners;
-	protected Vector<com.siemens.mp.media.PlayerListener> siemensListeners;
-	protected Vector<com.kddi.media.MediaEventListener> kddiListeners;
-	protected Vector<com.jblend.media.MediaPlayerListener> jBlendListeners;
+	/* One list for every vendor's listener object, in registration order. notifyListeners() casts. */
+	protected Vector<Object> listeners;
 
-	private com.kddi.media.MediaPlayerBox kddiPlayerBox;
-
-	public SoundListener nokiaListener;
+	/* The second object that some vendor callbacks need beside their listener. */
 	private Sound nokiaSound;
-
-	private com.nttdocomo.ui.MediaListener doJaListener;
+	private com.nec.media.AudioClip necClip;
 	private com.nttdocomo.ui.AudioPresenter doJaPresenter;
 	private boolean doJaRestartPending = false;
-
-	private com.nec.media.AudioClip necClip;
-	public com.nec.media.AudioListener necListener;
-
-	private com.jblend.media.smaf.phrase.PhraseTrackListener phraseListener;
-
+	private com.kddi.media.MediaPlayerBox kddiPlayerBox;
 	private com.jblend.media.MediaPlayer JBlendPlayer;
 
 	protected boolean disableControls = false; // For when a given audio format is not supported
@@ -109,10 +99,7 @@ public class PlatformPlayer implements Player
 
 	public PlatformPlayer(InputStream stream, String type)
 	{
-		listeners = new Vector<PlayerListener>();
-		siemensListeners = new Vector<com.siemens.mp.media.PlayerListener>();
-		kddiListeners = new Vector<com.kddi.media.MediaEventListener>();
-		jBlendListeners = new Vector<com.jblend.media.MediaPlayerListener>();
+		listeners = new Vector<Object>();
 		controls = new Control[NUM_CONTROLS];
 
 		contentType = type;
@@ -283,10 +270,7 @@ public class PlatformPlayer implements Player
 		{
 			Mobile.log(Mobile.LOG_WARNING, PlatformPlayer.class.getName() + ": " + " Creating MIDI Player for locator: "+locator);
 			player = new MIDIPlayer();
-			listeners = new Vector<PlayerListener>();
-			siemensListeners = new Vector<com.siemens.mp.media.PlayerListener>();
-			kddiListeners = new Vector<com.kddi.media.MediaEventListener>();
-			jBlendListeners = new Vector<com.jblend.media.MediaPlayerListener>();
+			listeners = new Vector<Object>();
 			controls = new Control[NUM_CONTROLS];
 			controls[0] = new volumeControl(this.player); // Midi Player with Tones might not use this
 			controls[3] = new toneControl((MIDIPlayer) this.player);
@@ -295,10 +279,7 @@ public class PlatformPlayer implements Player
 		{
 			Mobile.log(Mobile.LOG_WARNING, PlatformPlayer.class.getName() + ": " + "No player for locator: "+locator);
 			player = new BasicPlayer();
-			listeners = new Vector<PlayerListener>();
-			siemensListeners = new Vector<com.siemens.mp.media.PlayerListener>();
-			kddiListeners = new Vector<com.kddi.media.MediaEventListener>();
-			jBlendListeners = new Vector<com.jblend.media.MediaPlayerListener>();
+			listeners = new Vector<Object>();
 			controls = new Control[3];
 		}
 	}
@@ -321,17 +302,10 @@ public class PlatformPlayer implements Player
 			contentType = null;
 			notifyListeners(PlayerListener.CLOSED, null);
 			listeners = null;
-			siemensListeners = null;
-			kddiListeners = null;
-			jBlendListeners = null;
 			kddiPlayerBox = null;
-			nokiaListener = null;
 			nokiaSound = null;
-			doJaListener = null;
 			doJaPresenter = null;
 			necClip = null;
-			necListener = null;
-			phraseListener = null;
 		}
 		catch (Exception e) { Mobile.log(Mobile.LOG_ERROR, PlatformPlayer.class.getName() + ": " + "Could not close player: " + e.getMessage()); e.printStackTrace(); }
 	}
@@ -360,204 +334,123 @@ public class PlatformPlayer implements Player
 		}
 	}
 
-	public void addPlayerListener(PlayerListener playerListener)
+	// Instead of the mess that was managing a bunch of different listeners,
+	// we maintain a generic list now, only casting in notifyListeners which is
+	// where we actually care for whatever listener type the ones we have are.
+	// Far easier to manager and lets vendor-specific changes be handled there
+	// instead.
+	public void addPlayerListener(Object listener)
 	{
 		if(getState() == Player.CLOSED) { throw new IllegalStateException("Cannot add PlayerListener to a CLOSED player"); }
-		if(playerListener == null) { return; }
-
-		listeners.add(playerListener);
-	}
-
-	public void setSoundListener(Sound sound, SoundListener listener) // Nokia Sound only has methods to set the Sound Listener, not remove it
-	{
-		if(getState() == Player.CLOSED) { throw new IllegalStateException("Cannot add SoundListener to an UNINITIALIZED Sound"); }
 		if(listener == null) { return; }
 
-		nokiaListener = listener;
-		nokiaSound = sound;
+		listeners.add(listener);
 	}
 
-	public void removePlayerListener(PlayerListener playerListener)
+	public void removePlayerListener(Object listener)
 	{
 		if(getState() == Player.CLOSED) { throw new IllegalStateException("Cannot remove PlayerListener from a CLOSED player"); }
-		if(playerListener == null) { return; }
+		if(listener == null) { return; }
 
-		listeners.remove(playerListener);
+		listeners.remove(listener);
 	}
 
-	// Siemens listeners
-	public void addPlayerListener(com.siemens.mp.media.PlayerListener playerListener)
-	{
-		if(getState() == Player.CLOSED) { throw new IllegalStateException("Cannot add PlayerListener to a CLOSED player"); }
-		if(playerListener == null) { return; }
+	// This signature has to exist since PlatformPlayer extends JSR-135's Player
+	public void addPlayerListener(PlayerListener listener) { addPlayerListener((Object) listener); }
 
-		siemensListeners.add(playerListener);
-	}
+	public void removePlayerListener(PlayerListener listener) { removePlayerListener((Object) listener); }
 
-	public void removePlayerListener(com.siemens.mp.media.PlayerListener playerListener)
-	{
-		if(getState() == Player.CLOSED) { throw new IllegalStateException("Cannot remove PlayerListener from a CLOSED player"); }
-		if(playerListener == null) { return; }
+	// These allow setting a companion vendor Player that gets used by their listeners' events in notifyListeners
+	public void addMediaPlayerBox(com.kddi.media.MediaPlayerBox box) { kddiPlayerBox = box; }
 
-		siemensListeners.remove(playerListener);
-	}
+	public void setNokiaSound(Sound sound) { nokiaSound = sound; }
 
-	// KDDI listeners
-	public void addMediaPlayerBox(com.kddi.media.MediaPlayerBox box) { this.kddiPlayerBox = box; }
+	public void setNecClip(com.nec.media.AudioClip clip) { necClip = clip; }
 
-	public void addPlayerListener(com.kddi.media.MediaEventListener playerListener)
-	{
-		if(getState() == Player.CLOSED) { throw new IllegalStateException("Cannot add MediaEventListener from a CLOSED player"); }
-		if(playerListener == null) { return; }
+	public void setDoJaPresenter(com.nttdocomo.ui.AudioPresenter presenter) { doJaPresenter = presenter; }
 
-		kddiListeners.add(playerListener);
-	}
+	public void setJBlendMediaPlayer(com.jblend.media.MediaPlayer player) { JBlendPlayer = player; }
 
-	public void removePlayerListener(com.kddi.media.MediaEventListener playerListener)
-	{
-		if(getState() == Player.CLOSED) { throw new IllegalStateException("Cannot remove MediaEventListener to a CLOSED player"); }
-		if(playerListener == null) { return; }
-
-		kddiListeners.remove(playerListener);
-	}
-
-	//DoJa listeners
-	public void setDoJaListener(com.nttdocomo.ui.MediaListener listener, com.nttdocomo.ui.AudioPresenter presenter) // DoJa behaves akin to Nokia in how it sets listeners
-	{
-		if(getState() == Player.CLOSED) { throw new IllegalStateException("Cannot set DoJa Listener to a CLOSED Player"); }
-
-		doJaListener = listener;
-		doJaPresenter = presenter;
-	}
-
+	// DoJa needs this in order to discern RESTARTED from PLAYING events
 	public void setDoJaRestartPending(boolean restartPending) { doJaRestartPending = restartPending; }
-
-	// JBlend/Vodafone/KDDI, etc Phrase listeners
-	public void setPhraseListener(com.jblend.media.smaf.phrase.PhraseTrackListener listener)
-	{
-		if(getState() == Player.CLOSED) { throw new IllegalStateException("Cannot set Phrase Listener to a CLOSED Player"); }
-
-		phraseListener = listener;
-	}
-
-	public void addMediaPlayerListener(com.jblend.media.MediaPlayerListener listener)
-	{
-		if(getState() == Player.CLOSED) { throw new IllegalStateException("Cannot set MediaPlayerListener to a CLOSED Player"); }
-
-		jBlendListeners.add(listener);
-	}
-
-	public void removeMediaPlayerListener(com.jblend.media.MediaPlayerListener listener)
-	{
-		if(getState() == Player.CLOSED) { throw new IllegalStateException("Cannot remove MediaPlayerListener to a CLOSED player"); }
-		if(listener == null) { return; }
-
-		jBlendListeners.remove(listener);
-	}
-
-	public void setJBlendMediaPlayer(com.jblend.media.MediaPlayer player)
-	{
-		if(getState() == Player.CLOSED) { throw new IllegalStateException("Cannot set JBlend MediaPlayer to a CLOSED player"); }
-		JBlendPlayer = player;
-	}
-
-	//NEC listeners
-	public void setNecListener(com.nec.media.AudioListener listener, com.nec.media.AudioClip clip) // NEC is similar to Nokia and DoJa
-	{
-		if(getState() == Player.CLOSED) { throw new IllegalStateException("Cannot set NEC Listener to a CLOSED Player"); }
-
-		necListener = listener;
-		necClip = clip;
-	}
 
 	public void notifyListeners(String event, Object eventData)
 	{
-		// Paused events will never happen for these four
-
 		for(int i=0; i<listeners.size(); i++)
 		{
-			listeners.get(i).playerUpdate(this, (event == PlayerListener.LOOPED) ? PlayerListener.END_OF_MEDIA : event, eventData);
-		}
+			Object listener = listeners.get(i);
 
-		for(int i=0; i < siemensListeners.size(); i++)
-		{
-			siemensListeners.get(i).playerUpdate((com.siemens.mp.media.Player) this, (event == PlayerListener.LOOPED) ? PlayerListener.END_OF_MEDIA : event, eventData);
-		}
-
-		if(nokiaListener != null)
-		{
-			if(event == PlayerListener.CLOSED) { nokiaListener.soundStateChanged(nokiaSound, Sound.SOUND_UNINITIALIZED); }
-			else if(event == PlayerListener.STARTED) { nokiaListener.soundStateChanged(nokiaSound, Sound.SOUND_PLAYING); }
-			else if(event == PlayerListener.STOPPED || event == PlayerListener.END_OF_MEDIA || event == PlayerListener.LOOPED) { nokiaListener.soundStateChanged(nokiaSound, Sound.SOUND_STOPPED); }
-		}
-
-		if(necListener != null)
-		{
-			int necData = getState() == Player.CLOSED ? 0 : (int) getMediaTime();
-			if(event == PlayerListener.STARTED) { necListener.audioAction(necClip, com.nec.media.AudioListener.AUDIO_STARTED, necData); }
-			else if(event == PlayerListener.STOPPED) { necListener.audioAction(necClip, com.nec.media.AudioListener.AUDIO_STOPPED, necData); }
-			else if(event == PlayerListener.END_OF_MEDIA || event == PlayerListener.LOOPED) { necListener.audioAction(necClip, com.nec.media.AudioListener.AUDIO_COMPLETE, necData); }
-		}
-
-		// These are more robust and have additional events
-
-		if(kddiListeners.size() > 0)
-		{
-			int kddiEvent = 0;
-			int kddiData = getState() == Player.CLOSED ? 0 : (int) getMediaTime(); // This is an optional integer argument according to KDDI docs, but let's send the current media time nonetheless
-			if(event == PlayerListener.STARTED && kddiData == 0) { kddiEvent = com.kddi.media.MediaPlayerBox.PLAY; }
-			if(event == PlayerListener.STARTED && kddiData != 0) { kddiEvent = com.kddi.media.MediaPlayerBox.RESUME; }
-			else if(event == PlayerListener.CLOSED) { kddiEvent = com.kddi.media.MediaPlayerBox.STOP; }
-			else if(event == PlayerListener.STOPPED) { kddiEvent = com.kddi.media.MediaPlayerBox.PAUSE; }
-			else if(event == PlayerListener.END_OF_MEDIA || event == PlayerListener.LOOPED) { kddiEvent = com.kddi.media.MediaPlayerBox.PAUSE; }
-
-			for(int i=0; i < kddiListeners.size(); i++)
+			if(listener instanceof PlayerListener)
 			{
-				kddiListeners.get(i).stateChanged(this.kddiPlayerBox, kddiEvent, kddiData);
+				((PlayerListener) listener).playerUpdate(this, (event == PlayerListener.LOOPED) ? PlayerListener.END_OF_MEDIA : event, eventData);
 			}
-		}
-
-		if(doJaListener != null)
-		{
-			int doJaData = getState() == Player.CLOSED ? 0 : (int) getMediaTime();
-			if(event == PlayerListener.CLOSED)
+			else if(listener instanceof SoundListener)
 			{
-				doJaRestartPending = false;
-				doJaListener.mediaAction(doJaPresenter, com.nttdocomo.ui.AudioPresenter.AUDIO_STOPPED, doJaData);
+				if(event == PlayerListener.CLOSED) { ((SoundListener) listener).soundStateChanged(nokiaSound, Sound.SOUND_UNINITIALIZED); }
+				else if(event == PlayerListener.STARTED) { ((SoundListener) listener).soundStateChanged(nokiaSound, Sound.SOUND_PLAYING); }
+				else if(event == PlayerListener.STOPPED || event == PlayerListener.END_OF_MEDIA || event == PlayerListener.LOOPED) { ((SoundListener) listener).soundStateChanged(nokiaSound, Sound.SOUND_STOPPED); }
 			}
-			else if(event == PlayerListener.STARTED)
+			else if(listener instanceof com.nec.media.AudioListener)
 			{
-				int doJaEvent = doJaRestartPending ? com.nttdocomo.ui.AudioPresenter.AUDIO_RESTARTED : com.nttdocomo.ui.AudioPresenter.AUDIO_PLAYING;
-				doJaRestartPending = false;
-				doJaListener.mediaAction(doJaPresenter, doJaEvent, doJaData);
-				if(doJaPresenter != null) { doJaPresenter.notifyMediaStarted(); }
+				int necData = getState() == Player.CLOSED ? 0 : (int) getMediaTime();
+				if(event == PlayerListener.STARTED) { ((com.nec.media.AudioListener) listener).audioAction(necClip, com.nec.media.AudioListener.AUDIO_STARTED, necData); }
+				else if(event == PlayerListener.STOPPED) { ((com.nec.media.AudioListener) listener).audioAction(necClip, com.nec.media.AudioListener.AUDIO_STOPPED, necData); }
+				else if(event == PlayerListener.END_OF_MEDIA || event == PlayerListener.LOOPED) { ((com.nec.media.AudioListener) listener).audioAction(necClip, com.nec.media.AudioListener.AUDIO_COMPLETE, necData); }
 			}
-			else if(event == PlayerListener.STOPPED)  { doJaListener.mediaAction(doJaPresenter, com.nttdocomo.ui.AudioPresenter.AUDIO_PAUSED, doJaData); }
-			else if(event == PlayerListener.END_OF_MEDIA)
+			else if(listener instanceof com.kddi.media.MediaEventListener)
 			{
-				doJaListener.mediaAction(doJaPresenter, com.nttdocomo.ui.AudioPresenter.AUDIO_COMPLETE, doJaData);
-				// DoJa apparently rewinds the sound after reaching EOM... at leas Star's Taiko no Tatsujin does
-				// expect EOM to work that way.
-				if(doJaPresenter != null) { doJaPresenter.notifyMediaCompleted(); }
+				int kddiEvent = 0;
+				int kddiData = getState() == Player.CLOSED ? 0 : (int) getMediaTime(); // This is an optional integer argument according to KDDI docs, but let's send the current media time nonetheless
+				if(event == PlayerListener.STARTED && kddiData == 0) { kddiEvent = com.kddi.media.MediaPlayerBox.PLAY; }
+				if(event == PlayerListener.STARTED && kddiData != 0) { kddiEvent = com.kddi.media.MediaPlayerBox.RESUME; }
+				else if(event == PlayerListener.CLOSED) { kddiEvent = com.kddi.media.MediaPlayerBox.STOP; }
+				else if(event == PlayerListener.STOPPED) { kddiEvent = com.kddi.media.MediaPlayerBox.PAUSE; }
+				else if(event == PlayerListener.END_OF_MEDIA || event == PlayerListener.LOOPED) { kddiEvent = com.kddi.media.MediaPlayerBox.PAUSE; }
+
+				((com.kddi.media.MediaEventListener) listener).stateChanged(this.kddiPlayerBox, kddiEvent, kddiData);
 			}
-			else if(event == PlayerListener.LOOPED) { doJaListener.mediaAction(doJaPresenter, com.nttdocomo.ui.AudioPresenter.AUDIO_LOOPED, doJaData); }
-		}
+			else if(listener instanceof com.nttdocomo.ui.MediaListener)
+			{
+				com.nttdocomo.ui.MediaListener doJaListener = (com.nttdocomo.ui.MediaListener) listener;
+				int doJaData = getState() == Player.CLOSED ? 0 : (int) getMediaTime();
 
-		if(phraseListener != null)
-		{
-			// JBlend Phrase listeners don't have events types for STOP and START, but they do have quite a few USER_* events though...
-			//if(event == PlayerListener.CLOSED) { phraseListener.mediaAction(com.nttdocomo.ui.AudioPresenter.AUDIO_STOPPED); }
-			//else if(event == PlayerListener.STARTED) { phraseListener.mediaAction(com.nttdocomo.ui.AudioPresenter.EV); }
-			if(event == PlayerListener.STOPPED)  { phraseListener.eventOccurred(com.jblend.media.smaf.phrase.PhraseEventType.EV_PAUSE); }
-			else if(event == PlayerListener.END_OF_MEDIA) { phraseListener.eventOccurred(com.jblend.media.smaf.phrase.PhraseEventType.EV_END); }
-			else if(event == PlayerListener.LOOPED) { phraseListener.eventOccurred(com.jblend.media.smaf.phrase.PhraseEventType.EV_LOOP); }
-		}
-
-		// JBlend's MediaPlayerListeners listeners on the other hand, do have those.
-		for(int i=0; i<jBlendListeners.size(); i++)
-		{
-			if(event == PlayerListener.LOOPED) { jBlendListeners.get(i).playerRepeated(JBlendPlayer); }
-			else { jBlendListeners.get(i).playerStateChanged(JBlendPlayer); }
+				if(event == PlayerListener.CLOSED)
+				{
+					doJaRestartPending = false;
+					doJaListener.mediaAction(doJaPresenter, com.nttdocomo.ui.AudioPresenter.AUDIO_STOPPED, doJaData);
+				}
+				else if(event == PlayerListener.STARTED)
+				{
+					int doJaEvent = doJaRestartPending ? com.nttdocomo.ui.AudioPresenter.AUDIO_RESTARTED : com.nttdocomo.ui.AudioPresenter.AUDIO_PLAYING;
+					doJaRestartPending = false;
+					doJaListener.mediaAction(doJaPresenter, doJaEvent, doJaData);
+					if(doJaPresenter != null) { doJaPresenter.notifyMediaStarted(); }
+				}
+				else if(event == PlayerListener.STOPPED)  { doJaListener.mediaAction(doJaPresenter, com.nttdocomo.ui.AudioPresenter.AUDIO_PAUSED, doJaData); }
+				else if(event == PlayerListener.END_OF_MEDIA)
+				{
+					doJaListener.mediaAction(doJaPresenter, com.nttdocomo.ui.AudioPresenter.AUDIO_COMPLETE, doJaData);
+					// DoJa apparently rewinds the sound after reaching EOM... at least Star's Taiko no Tatsujin does
+					// expect EOM to work that way.
+					if(doJaPresenter != null) { doJaPresenter.notifyMediaCompleted(); }
+				}
+				else if(event == PlayerListener.LOOPED) { doJaListener.mediaAction(doJaPresenter, com.nttdocomo.ui.AudioPresenter.AUDIO_LOOPED, doJaData); }
+			}
+			else if(listener instanceof com.jblend.media.smaf.phrase.PhraseTrackListener)
+			{
+				// JBlend Phrase listeners don't have events types for STOP and START, but they do have quite a few USER_* events though...
+				//if(event == PlayerListener.CLOSED) { phraseListener.mediaAction(com.nttdocomo.ui.AudioPresenter.AUDIO_STOPPED); }
+				//else if(event == PlayerListener.STARTED) { phraseListener.mediaAction(com.nttdocomo.ui.AudioPresenter.EV); }
+				if(event == PlayerListener.STOPPED)  { ((com.jblend.media.smaf.phrase.PhraseTrackListener) listener).eventOccurred(com.jblend.media.smaf.phrase.PhraseEventType.EV_PAUSE); }
+				else if(event == PlayerListener.END_OF_MEDIA) { ((com.jblend.media.smaf.phrase.PhraseTrackListener) listener).eventOccurred(com.jblend.media.smaf.phrase.PhraseEventType.EV_END); }
+				else if(event == PlayerListener.LOOPED) { ((com.jblend.media.smaf.phrase.PhraseTrackListener) listener).eventOccurred(com.jblend.media.smaf.phrase.PhraseEventType.EV_LOOP); }
+			}
+			else if(listener instanceof com.jblend.media.MediaPlayerListener)
+			{
+				// JBlend's MediaPlayerListeners listeners on the other hand, do have those.
+				if(event == PlayerListener.LOOPED) { ((com.jblend.media.MediaPlayerListener) listener).playerRepeated(JBlendPlayer); }
+				else { ((com.jblend.media.MediaPlayerListener) listener).playerStateChanged(JBlendPlayer); }
+			}
 		}
 
 		// Ties to the one above, JBlend's MediaPlayer state is separate from the listener.
@@ -1013,7 +906,7 @@ public class PlatformPlayer implements Player
 		}
 	}
 
-	public class volumeControl implements com.siemens.mp.media.control.VolumeControl // Siemens already extends javax here
+	public class volumeControl implements javax.microedition.media.control.VolumeControl
 	{
 		private boolean muted = false;
 		private BasicPlayer player; // Reference to the player this is linked to, or else we won't be able to apply changes
@@ -1237,7 +1130,7 @@ public class PlatformPlayer implements Player
 	}
 
 	/* ToneControl is also almost entirely untested right now, couldn't find a jar that uses setSequence() */
-	public class toneControl implements com.siemens.mp.media.control.ToneControl // Siemens already extends javax here too
+	public class toneControl implements javax.microedition.media.control.ToneControl
 	{
 		private MIDIPlayer player;
 
