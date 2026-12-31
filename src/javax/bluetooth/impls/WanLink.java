@@ -21,7 +21,6 @@ import java.net.Socket;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 
@@ -224,17 +223,14 @@ public final class WanLink
 		synchronized (acceptors)
 		{
 			if (psm > 0) { acceptor = acceptors.get(Integer.valueOf(psm)); }
-
-			if (acceptor == null && acceptors.size() == 1)
-			{
-				Iterator<RelayAcceptor> it = acceptors.values().iterator();
-				acceptor = it.hasNext() ? it.next() : null;
-			}
 		}
 
+		// If the requested PSM is not one we are currently hosting on, just
+		// refuse it outright rather than looking for anything else to deliver.
 		if (acceptor == null)
 		{
-			Mobile.log(Mobile.LOG_WARNING, WanLink.class.getName() + "[WAN] join request for psm " + psm + " that we do not host; ignoring");
+			Mobile.log(Mobile.LOG_WARNING, WanLink.class.getName() + "[WAN] join request for psm " + psm
+				+ " that we do not host! Refusing...");
 			return;
 		}
 

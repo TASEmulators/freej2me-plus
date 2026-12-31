@@ -536,7 +536,7 @@ public final class WanClient
 		if ("-".equals(jarMD5)) { jarMD5 = ""; }
 
 		String[] f = left.split(" ", 5);
-		if (f.length < 4) { return null; }
+		if (f.length < 5) { return null; }
 		int psm;
 		try { psm = Integer.parseInt(f[1]); }
 		catch (NumberFormatException e) { return null; }
