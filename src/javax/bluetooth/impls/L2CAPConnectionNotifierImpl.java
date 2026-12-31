@@ -66,11 +66,7 @@ public class L2CAPConnectionNotifierImpl implements L2CAPConnectionNotifier
 		RemoteDevice hostAsRemote;
 		try { hostAsRemote = new NetplayRemoteDevice(localAddr, local.getFriendlyName()); }
 		catch (Exception e) { throw new IOException("Failed to create host RemoteDevice", e); }
-		ServiceRecordImpl record = new ServiceRecordImpl(hostAsRemote, recordHandle, serviceUuid, psm, true);
-		if (serviceName != null && serviceName.length() > 0)
-		{
-			record.setAttributeValue(0x0100, new DataElement(DataElement.STRING, serviceName));
-		}
+		ServiceRecordImpl record = new ServiceRecordImpl(hostAsRemote, recordHandle, serviceUuid, psm, true, serviceName);
 		this.serviceRecord = record;
 
 		this.clientUrlTemplate = "btl2cap://" + localAddr + ":" + psm

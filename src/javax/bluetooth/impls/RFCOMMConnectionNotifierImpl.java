@@ -87,11 +87,7 @@ public class RFCOMMConnectionNotifierImpl implements StreamConnectionNotifier
 		NetworkTransport.ServiceListener published;
 		try
 		{
-			ServiceRecordImpl record = new ServiceRecordImpl(hostAsRemote, channel, serviceUuid, channel, false);
-			if (serviceName.length() > 0)
-			{
-				record.setAttributeValue(0x0100, new DataElement(DataElement.STRING, serviceName));
-			}
+			ServiceRecordImpl record = new ServiceRecordImpl(hostAsRemote, channel, serviceUuid, channel, false, serviceName);
 			this.serviceRecord = record;
 
 			NetworkTransport transport = NetworkTransport.getInstance();

@@ -35,13 +35,34 @@ public class ServiceRecordImpl implements ServiceRecord
 	private final Map<Integer, DataElement> attributes = new HashMap<Integer, DataElement>();
 	private int deviceServiceClasses;
 
-	public ServiceRecordImpl(RemoteDevice hostDevice, int recordHandle, UUID serviceUUID, int channelOrPsm, boolean isL2cap)
+	private static final UUID UUID_BROWSE_PUBLIC = new UUID(0x1002L);
+	private static final int L2CAP_PSM_RFCOMM = 0x0003;
+
+	public ServiceRecordImpl(RemoteDevice hostDevice, int recordHandle, UUID serviceUUID, int channelOrPsm,
+		boolean isL2cap, String serviceName)
 	{
 		if (hostDevice == null || serviceUUID == null) { throw new NullPointerException("Host device and service UUID cannot be null"); }
 		
 		this.hostDevice = hostDevice;
 
 		attributes.put(0x0000, new DataElement(DataElement.U_INT_4, recordHandle & 0xFFFFFFFFL));
+
+		// A record from a real SDP server carries these, and a MIDlet can also
+		// ask for any of them. So put the browse group in as well.
+		DataElement browseGroup = new DataElement(DataElement.DATSEQ);
+		browseGroup.addElement(new DataElement(DataElement.UUID, UUID_BROWSE_PUBLIC));
+		attributes.put(0x0005, browseGroup);
+
+		DataElement languageBase = new DataElement(DataElement.DATSEQ);
+		languageBase.addElement(new DataElement(DataElement.U_INT_2, 0x656EL)); // 'en'
+		languageBase.addElement(new DataElement(DataElement.U_INT_2, 0x006AL)); // UTF-8
+		languageBase.addElement(new DataElement(DataElement.U_INT_2, 0x0100L)); // base
+		attributes.put(0x0006, languageBase);
+
+		if (serviceName != null && serviceName.length() > 0)
+		{
+			attributes.put(0x0100, new DataElement(DataElement.STRING, serviceName));
+		}
 
 		DataElement classIdList = new DataElement(DataElement.DATSEQ);
 		classIdList.addElement(new DataElement(DataElement.UUID, serviceUUID));
@@ -59,6 +80,7 @@ public class ServiceRecordImpl implements ServiceRecord
 		{
 			DataElement l2capSeq = new DataElement(DataElement.DATSEQ);
 			l2capSeq.addElement(new DataElement(DataElement.UUID, UUID_L2CAP));
+			l2capSeq.addElement(new DataElement(DataElement.U_INT_2, L2CAP_PSM_RFCOMM));
 			protoList.addElement(l2capSeq);
 
 			DataElement rfcommSeq = new DataElement(DataElement.DATSEQ);
@@ -67,6 +89,11 @@ public class ServiceRecordImpl implements ServiceRecord
 			protoList.addElement(rfcommSeq);
 		}
 		attributes.put(0x0004, protoList);
+	}
+
+	public ServiceRecordImpl(RemoteDevice hostDevice, int recordHandle, UUID serviceUUID, int channelOrPsm, boolean isL2cap)
+	{
+		this(hostDevice, recordHandle, serviceUUID, channelOrPsm, isL2cap, null);
 	}
 
 	public int[] getAttributeIDs()

@@ -150,7 +150,7 @@ public final class RendezvousServer
 			try { proto = Integer.parseInt(h[1]); } catch (Exception e) { proto = -1; }
 			if (proto != PROTO_REV)
 			{
-				err(out, "badproto", "server uses protocol version " + PROTO_REV);
+				err(out, "badproto", "this server uses protocol version " + PROTO_REV);
 				return;
 			}
 			String pubkey = h[2].toLowerCase();

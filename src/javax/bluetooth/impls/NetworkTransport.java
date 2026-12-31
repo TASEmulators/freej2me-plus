@@ -1080,7 +1080,7 @@ public class NetworkTransport
 				try
 				{ 
 					results.add(new javax.bluetooth.impls.ServiceRecordImpl(targetDevice, svc.psm,
-						new UUID(svc.uuid, svc.uuid.length() <= 8), svc.psm, svc.isL2cap));
+						new UUID(svc.uuid, svc.uuid.length() <= 8), svc.psm, svc.isL2cap, svc.serviceName));
 				}
 				catch (Exception e) { Mobile.log(Mobile.LOG_ERROR, NetworkTransport.class.getName() + ": " + "Error building ServiceRecord: " + e.getMessage()); }
 			}
@@ -1102,7 +1102,7 @@ public class NetworkTransport
 				try
 				{ 
 					results.add(new javax.bluetooth.impls.ServiceRecordImpl(targetDevice, svc.psm,
-						new UUID(uuidStr, uuidStr.length() <= 8), svc.psm, svc.isL2cap));
+						new UUID(uuidStr, uuidStr.length() <= 8), svc.psm, svc.isL2cap, svc.serviceName));
 				}
 				catch (Exception e) { Mobile.log(Mobile.LOG_ERROR, NetworkTransport.class.getName() + ": " + "Error building ServiceRecord: " + e.getMessage()); }
 			}
