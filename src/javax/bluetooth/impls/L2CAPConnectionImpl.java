@@ -34,6 +34,15 @@ import javax.bluetooth.RemoteDevice;
 
 public class L2CAPConnectionImpl implements L2CAPConnection
 {
+	// L2CAP frame header is 16-bit, which also doubles as the max MTU.
+	private static final int MAXIMUM_MTU = 0xFFFF;
+
+	// A real L2CAP B-frame is Length + CID. The CID names the channel endpoint,
+	// and here the channel is the socket itself, so... just a constant
+	// representing the first dynamically allocated CID in L2CAP. Doesn't matter
+	// since we don't really process this in any way.
+	private static final int LOCAL_CID = 0x0040;
+
 	public final String url;
 	public final int mode;
 	public final String remoteAddress;
@@ -72,8 +81,9 @@ public class L2CAPConnectionImpl implements L2CAPConnection
 
 		int reqRecvMtu = getIntParam("receivemtu", DEFAULT_MTU, params);
 		int reqTxMtu = getIntParam("transmitmtu", DEFAULT_MTU, params);
-		this.receiveMtu = Math.max(MINIMUM_MTU, reqRecvMtu);
-		this.transmitMtu = Math.max(MINIMUM_MTU, reqTxMtu);
+
+		this.receiveMtu = Math.min(MAXIMUM_MTU, Math.max(MINIMUM_MTU, reqRecvMtu));
+		this.transmitMtu = Math.min(MAXIMUM_MTU, Math.max(MINIMUM_MTU, reqTxMtu));
 
 		if (accepted != null)
 		{
@@ -153,7 +163,8 @@ public class L2CAPConnectionImpl implements L2CAPConnection
 
 		synchronized (out)
 		{
-			out.writeInt(data.length);
+			out.writeShort(data.length);
+			out.writeShort(LOCAL_CID);
 			out.write(data, 0, data.length);
 			out.flush();
 		}
@@ -167,10 +178,14 @@ public class L2CAPConnectionImpl implements L2CAPConnection
 		synchronized (in)
 		{
 			int packetLen;
-			try { packetLen = in.readInt(); }
+			try { packetLen = in.readUnsignedShort(); }
 			catch (EOFException eof) { throw new IOException("Remote peer closed L2CAP connection"); }
 
 			if (packetLen < 0 || packetLen > receiveMtu) { throw new IOException("Invalid L2CAP packet length: " + packetLen); }
+
+			// Dropping the CID field, we don't care for it since it's just a 
+			// constant to actually match a L2CAP B-frame.
+			in.readUnsignedShort();
 
 			int copyLen = Math.min(packetLen, inBuf.length);
 			in.readFully(inBuf, 0, copyLen);
@@ -195,7 +210,7 @@ public class L2CAPConnectionImpl implements L2CAPConnection
 	{
 		if (closed || link == null) { throw new IOException("L2CAP connection is closed"); }
 		
-		// At minimum a 4-byte length header must be available
+		// At the very minimum the 4-byte header (length + CID) must be here.
 		return in.available() >= 4;
 	}
 
