@@ -96,7 +96,7 @@ public class AudioPresenter implements MediaPresenter
 		 * that up to 4 simultaneous sources can play at any given time. I'm not sure if 5.0,
 		 * 5.1 or Star allow for more than that, so 4 ports will be the max for now. */
 		if((Mobile.DoJaVersion <= 35 && port >= 2) || (Mobile.DoJaVersion >= 40 && port >= 4))
-		{ throw new UIException(UIException.NO_RESOURCES, "This port is not available"); }
+			{ throw new IllegalArgumentException("This port is not available"); }
 
 		// Port gets saved in the instance itself, that way we can manage
 		// ports during playback (pausing/stopping releases that port from other

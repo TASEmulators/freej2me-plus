@@ -89,7 +89,22 @@ public abstract class IApplication
 		properties = initProperties;
 	}
 
-	public String getSourceURL() { return "dojanetstub://" + properties.get("PackageURL"); }
+	public String getSourceURL() { return sourceBaseUrl(properties == null ? null : properties.get("PackageURL")); }
+
+	public static String sourceBaseUrl(String packageUrl)
+	{
+		if (packageUrl == null || packageUrl.length() == 0) { return ""; }
+		
+		int schemeEnd = packageUrl.indexOf("://");
+		if (schemeEnd < 0) { return packageUrl; }
+		
+		int authorityStart = schemeEnd + 3;
+		int pathStart = packageUrl.indexOf('/', authorityStart);
+		if (pathStart < 0) { return packageUrl + "/"; }
+		
+		int lastSlash = packageUrl.lastIndexOf('/');
+		return packageUrl.substring(0, lastSlash + 1);
+	}
 
 	public static final IApplication getCurrentApp() { return IApplication.instance; }
 

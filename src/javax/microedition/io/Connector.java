@@ -38,6 +38,11 @@ public class Connector
 
 	private static OutputStream output = null;
 
+	private static boolean isHttpUrl(String name)
+	{
+		return name.startsWith("http://") || name.startsWith("https://") || name.startsWith("dojanetstub://");
+	}
+
 	public static InputStream openInputStream(String name) throws IOException
 	{
 		if (name.startsWith("scratchpad:"))
@@ -48,6 +53,10 @@ public class Connector
 		{
 			InputConnection conn = (InputConnection) open(name, READ, false);
 			return conn.openInputStream();
+		}
+		if (isHttpUrl(name))
+		{
+			return ((HttpConnection) open(name, READ, false)).openInputStream();
 		}
 		return new InputConnectionImpl(name).openInputStream();
 	}
@@ -62,6 +71,10 @@ public class Connector
 		{
 			InputConnection conn = (InputConnection) open(name, READ, false);
 			return conn.openDataInputStream();
+		}
+		if (isHttpUrl(name))
+		{
+			return ((HttpConnection) open(name, READ, false)).openDataInputStream();
 		}
 		return new InputConnectionImpl(name).openDataInputStream();
 	}
@@ -82,13 +95,35 @@ public class Connector
 			return new InputConnectionImpl(name);
 		}
 
-		if (name.startsWith("http://") || name.startsWith("https://") || name.startsWith("socket://")) { return new HttpConnectionImpl(name); }
+		// Network connections are only permitted when networking is enabled in
+		// FreeJ2ME-Plus. Here we always return an HttpConnection, but it never
+		// really does any I/O work when the networking flag is disabled.
+		if (isHttpUrl(name)) { return new HttpConnectionImpl(name); }
+
+		// Socket connections, also gated by the networking flag.
+		if (name.startsWith("socket://") || name.startsWith("serversocket://") || name.startsWith("ssl://"))
+		{
+			if (!Mobile.enableNetworking)
+			{
+				throw new ConnectionNotFoundException("Networking is disabled: " + name);
+			}
+			if (name.startsWith("ssl://"))
+			{
+				return new SecureConnectionImpl(name, timeouts);
+			}
+			
+			// MIDP uses "socket://:port" to open a ServerSocketConnection.
+			String spec = name.startsWith("socket://") ? name.substring("socket://".length())
+				: name.substring("serversocket://".length());
+			if (name.startsWith("serversocket://") || spec.length() == 0 || spec.startsWith(":"))
+			{
+				return new ServerSocketConnectionImpl(name);
+			}
+			return new SocketConnectionImpl(name, timeouts);
+		}
 
 		// JSR-75 File Connection API
-		if (name.startsWith("file://"))
-		{
-			return new FileConnectionImpl(name, mode);
-		}
+		if (name.startsWith("file://")) { return new FileConnectionImpl(name, mode); }
 
 		// JSR-82 Bluetooth API
 		if (name.startsWith("btl2cap://localhost"))
@@ -108,14 +143,8 @@ public class Connector
 			return new javax.bluetooth.impls.RFCOMMConnectionImpl(name);
 		}
 
-		if(Mobile.usingMessagingAPI)
-		{
-			return new MessageConnectionImpl(name);
-		}
+		if(Mobile.usingMessagingAPI) { return new MessageConnectionImpl(name); }
 
-		// Stub for patched DoJa apps.
-		if(name.startsWith("dojanetstub:/")) { return new HttpConnectionImpl(name); }
-		
 		throw new ConnectionNotFoundException("Unsupported protocol: " + name);
 	}
 
@@ -130,6 +159,10 @@ public class Connector
 			OutputConnection conn = (OutputConnection) open(name, WRITE, false);
 			return conn.openDataOutputStream();
 		}
+		if (isHttpUrl(name))
+		{
+			return ((HttpConnection) open(name, WRITE, false)).openDataOutputStream();
+		}
 		return new DataOutputStream(output);
 	}
 
@@ -143,6 +176,10 @@ public class Connector
 		{
 			OutputConnection conn = (OutputConnection) open(name, WRITE, false);
 			return conn.openOutputStream();
+		}
+		if (isHttpUrl(name))
+		{
+			return ((HttpConnection) open(name, WRITE, false)).openOutputStream();
 		}
 		return output;
 	}

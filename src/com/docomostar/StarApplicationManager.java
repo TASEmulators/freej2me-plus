@@ -60,7 +60,7 @@ public final class StarApplicationManager
 		return null;
 	}
 
-	public static String getSourceURL() { return "dojanetstub://" + properties.get("PackageURL"); }
+	public static String getSourceURL() { return com.nttdocomo.ui.IApplication.sourceBaseUrl(properties == null ? null : properties.get("PackageURL")); }
 
 	public boolean allowAudioOutput()
 	{
