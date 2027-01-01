@@ -6,7 +6,7 @@ corename = "FreeJ2ME-Plus"
 categories = "Emulator"
 license = "GPLv3"
 permissions = ""
-display_version = "1.53-GIT"
+display_version = "1.54-GIT"
 
 # Hardware Information
 manufacturer = "Oracle Corporation"

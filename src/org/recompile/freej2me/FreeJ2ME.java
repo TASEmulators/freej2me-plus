@@ -984,7 +984,7 @@ public class FreeJ2ME
 
 					g.setColor(Color.BLACK);
 					g.setFont(new Font("Dialog", Font.BOLD | Font.ITALIC, 21));
-					String text = "FreeJ2ME-Plus V1.53";
+					String text = "FreeJ2ME-Plus V1.54";
 					FontMetrics metrics = g.getFontMetrics();
 					g.drawString(text, (getWidth() - metrics.stringWidth(text)) >> 1,
 						(getHeight() >> 1) - metrics.getHeight());
