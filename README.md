@@ -152,12 +152,14 @@ Alternatively it can be launched from the command line with the following argume
   - `130 -> Star 1.3`
   - `150 -> Star 1.5`
   - `200 -> Star 2.0`
-
+- `--lang=` :arrow_right: `Allows setting the language that FreeJ2ME-Plus will start with.`
+- `--netplay=` :arrow_right: `Allows pointing FreeJ2ME-Plus directly to another instance (mostly useful for LAN).`
+- `--rendezvous=` :arrow_right: `Similar to '--netplay=' but points FreeJ2ME-Plus to an online relay for online netplay.`
 <h1> </h1>
 
-Those are organized and read internally in this manner: `java -jar -Dfile.encoding=[ISO_8859_1, Shift_JIS, EUC_KR] freej2me_plus.jar 'file:///path/to/midlet.jar' 'sp=path/to/scratchpad.[sp,sp0]' fullscreen width height scale keyLayout framerate dojaversion`
+Those are organized and read internally in this manner: `java -jar -Dfile.encoding=[ISO_8859_1, Shift_JIS, EUC_KR] freej2me_plus.jar 'file:///path/to/midlet.jar' --netplay=<ip>:<port> --rendezvous=host[:controlPort[:relayPort]] --lang=ru-RU 'sp=path/to/scratchpad.[sp,sp0]' fullscreen width height scale keyLayout framerate dojaversion`
 
-Although all arguments aside from the path are optional to launch FreeJ2ME-Plus with any given app. But if you want, to, say, set the scale, you need to pass the fullscreen and width/height arguments beforehand. Only the scratchpad argument is fully optional here.
+Although all arguments aside from the path are optional to launch FreeJ2ME-Plus with any given app. But if you want, to, say, set the scale, you need to pass the fullscreen and width/height arguments beforehand. Only the language, netplay, rendezvous and scratchpad arguments are fully optional here.
 
 ### _Notes:_
 
