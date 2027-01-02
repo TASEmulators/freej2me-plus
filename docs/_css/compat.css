@@ -242,7 +242,8 @@ body {
     vertical-align: middle;
 }
 
-/* NTT DoCoMo i-appli / DoJa */
+/* NTT DoCoMo i-appli / Star / DoJa */
+.platform_star_i_appli,
 .platform_i_appli {
     background-color: rgba(180, 30, 70, 0.2);
     color: #ff70ee;
